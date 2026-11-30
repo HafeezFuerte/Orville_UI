@@ -17,6 +17,7 @@ import { OvExtraFieldsViewComponent } from '../../../../shared/components/ov-ext
 import { ScreenId } from '../../../../shared/config/screen-ids.config';
 import { PagePermissionService } from '../../../../shared/services/page-permission.service';
 import { HasPermissionDirective } from '../../../../shared/directives/has-permission.directive';
+import { NgSelectModule } from '@ng-select/ng-select';
 type DetailTab = 'overview' | 'messages' | 'notes';
 
 interface TicketNoteRow {
@@ -34,7 +35,7 @@ interface TicketNoteRow {
 @Component({
   selector: 'app-ticket-detail',
   standalone: true,
-  imports: [CommonModule, OvExtraFieldsViewComponent, NotesComponent,FormsModule, RouterModule, SharedTableComponent, ColumnMenuComponent, TranslateModule, HasPermissionDirective],
+  imports: [CommonModule, NgSelectModule,OvExtraFieldsViewComponent, NotesComponent,FormsModule, RouterModule, SharedTableComponent, ColumnMenuComponent, TranslateModule, HasPermissionDirective],
   templateUrl: './ticket-detail.component.html',
   styleUrl: './ticket-detail.component.scss'
 })
@@ -55,8 +56,10 @@ export class TicketDetailComponent {
   isAccept =false;
   ApprovalModalText:string='';
   approveComments:string='';
+  supervisor:any='';
   draftMessage = ''; 
   attachfiles:any=[];
+  managerslist:any=[];
   ticketId :any='';
   notesForm: any = {};
   attachmentsForm: any = {};
@@ -139,6 +142,7 @@ activities:any=[];
   ngOnInit() {
     this.pagePermissionService.loadPagePermissions(ScreenId.Tickets).subscribe();
     this.initializeTabs();
+    this.loadlookup(70,6,'statusOptions','','');
     this.loadlookup(2,51,'statusOptions','','');
     this.route.params.subscribe(params => {
       this.ticketId = params['code'];
@@ -248,7 +252,12 @@ activities:any=[];
       next: (res: any) => {
         if (res.statusCode == 200 && res.objResult) {
           this.toastr.success(this.translate.instant('web.facility.tickets.msgStatusUpdatedSuccess'));
-          this.showApprovalModal=false;
+          this.showApprovalModal=false; 
+          // converted ticket - workorder assign to supervisor
+          if(this.isAccept && this.supervisor!=null && this.supervisor!=""){
+            let workorder_code=res.objResult.table[0].code;
+            this.loadlookup(119,0,'',this.supervisor,workorder_code);
+          }
           setTimeout(() => {
             this.router.navigate(['/facility/tickets']);
           }, 2000);
@@ -275,6 +284,10 @@ activities:any=[];
             setTimeout(() => {
               window.location.reload();
             }, 5000);
+          }
+          else if (typeId==70){
+            let managers=res.objResult.table.filter((item:any)=> item.role_type=="M");
+            this.managerslist=managers;
           }
           else
             (this as any)[targetProperty] = res.objResult.table || [];
@@ -322,8 +335,13 @@ activities:any=[];
 
   statusClass(status: string): string {
     switch (status) {
+      case 'New':
       case 'Open':
         return 'td-chip td-chip--primary';
+      case 'Approved':
+      case 'Assigned':
+      case 'Accepted':
+          return 'td-chip td-chip--success-soft';
       case 'Rejected':
         return 'td-chip td-chip--danger-soft';
       case 'Closed':

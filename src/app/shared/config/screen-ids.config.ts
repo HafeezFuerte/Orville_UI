@@ -68,7 +68,7 @@ export enum ScreenId {
 
   // Helpdesk & Tickets
   Helpdesk = 81,
-  Tickets = 34,
+  Tickets = 33,
 
   // Visitors
   Visitors = 31,

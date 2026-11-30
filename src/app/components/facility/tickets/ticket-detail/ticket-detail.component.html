@@ -74,7 +74,7 @@
 
       <div class="border-t border-defaultborder"></div>
       <h5 class="ov-card-title !text-[16px] m-0">{{ 'web.facility.tickets.information' | translate }}</h5>
-      <div class="ov-card py-5">
+      <div class="ov-card py-5" *ngIf="currentUser?.roleCode=='A'">
         <div class="px-5 flex flex-col gap-5">
           <div class="relative">
             <label class="ov-label">{{ 'web.common.lblStatus' | translate }}</label>
@@ -207,6 +207,7 @@
                 </span>
                 <div class="min-w-0">
                   <p class="td-recent-row__title">{{ row.notes }}</p>
+                   <p class="td-recent-row__title">{{ row.createdby }}</p>
                   <p class="td-recent-row__date">{{ row.created_date |  date:'MM-dd-yyyy' }}</p>
                 </div>
               </div>
@@ -314,6 +315,12 @@
     <div class="ov-modal__header">
       <h4 class="ov-modal__title">{{ isAccept ? ('web.facility.tickets.approveRequest' | translate) : ('web.facility.tickets.declineRequest' | translate) }}</h4>
       <!-- <p class="ov-modal__sub">Send a direct message email to this Tenant.</p> -->
+    </div>
+    <div class="ov-modal__body flex flex-col gap-4">
+      <label class="ov-label">Assign Supervisor</label>
+      <ng-select [items]="managerslist" bindValue="code" bindLabel="name" [(ngModel)]="supervisor"
+        [placeholder]="'web.common.lblSelect' | translate" class="ov-select w-full" appendTo="body">
+      </ng-select>
     </div>
     <div class="ov-modal__body flex flex-col gap-4">
       <div>

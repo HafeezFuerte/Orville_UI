@@ -207,7 +207,7 @@ export class SidebarComponent {
 
           // Hide Help Desk; move Ticket under Facility; match Figma Facility order
           this.menuItems = this.moveHelpDeskTicketsUnderFacility(this.menuItems);
-          this.menuItems = this.reorderFacilityChildren(this.menuItems);
+          //this.menuItems = this.reorderFacilityChildren(this.menuItems);
         }
 
         this.menuItems = this.ensureVisitorsMenu(this.menuItems);

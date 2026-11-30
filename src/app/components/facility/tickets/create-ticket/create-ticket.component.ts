@@ -124,9 +124,9 @@ export class CreateTicketComponent {
              this.attachfiles=res.objResult.documents || [];
              if(this.attachments.length>0){
 
-              this.beforeImages = this.attachfiles.filter((d:any) => d.document_type == 30 || d.document_type_name === 'Before Image');
-              this.afterImages = this.attachfiles.filter((d:any) => d.document_type == 29 || d.document_type_name === 'After Image');
-              this.videos = this.attachfiles.filter((d:any) => d.document_type == 28);
+              this.beforeImages = this.attachfiles.filter((d:any) => d.document_type == 30  || d.document_type_name === 'Before Image');
+              this.afterImages = this.attachfiles.filter((d:any) => d.document_type == 29  || d.document_type_name === 'After Image');
+              this.videos = this.attachfiles.filter((d:any) => d.document_type == 28 || d.document_type == 27);
               }
             setTimeout(() => {
               this.form.selectedUnit = data.unit_code || null;
@@ -291,9 +291,9 @@ export class CreateTicketComponent {
   }
 
   uploadFile(file: File, documentType: string, workOrderCode: string): Observable<any> {
-    let docTypeInt = 28; // Default to Document (28)
+    let docTypeInt = 27; // Default to Document (28)
     if (documentType === 'Before Image') docTypeInt = 30; 
-    else if (documentType === 'Video') docTypeInt = 27; // Photo
+    else if (documentType === 'Video') docTypeInt = 28; // Photo
     else if (documentType === 'Attachment') docTypeInt = 28; // Document
 
     const request = {

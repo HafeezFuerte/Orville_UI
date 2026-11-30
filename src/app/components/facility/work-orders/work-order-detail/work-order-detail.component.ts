@@ -201,6 +201,7 @@ export class WorkOrderDetailComponent implements OnInit {
   ];
 
   notes: any[] = [];
+  activities: any[] = [];
 
   noteColumns = [
     { key: 'id', label: 'web.common.lblID', visible: true, useTemplate: true },
@@ -428,6 +429,23 @@ export class WorkOrderDetailComponent implements OnInit {
     const parts = name.trim().split(/\s+/);
     return parts[0].charAt(0) + (parts.length > 1 ? parts[1].charAt(0) : '');
   }
+  statusClass(status: string): string {
+    switch (status) {
+      case 'New':
+      case 'Open':
+        return 'td-chip td-chip--primary';
+      case 'Approved':
+      case 'Assigned':
+      case 'Accepted':
+          return 'td-chip td-chip--success-soft';
+      case 'Rejected':
+        return 'td-chip td-chip--danger-soft';
+      case 'Closed':
+        return 'td-chip td-chip--success-soft';
+      default:
+        return 'td-chip td-chip--soft';
+    }
+  }
   getWorkOrderDetails() {
     const currentUser = this.commonService.getCurrentUser();
     const payload = {
@@ -479,12 +497,13 @@ export class WorkOrderDetailComponent implements OnInit {
               landlord: data.landlord || '-'
             };
             this.notes= res.objResult.notes || [];
+            this.activities=res.objResult.activities || [];
             this.attachments= res.objResult.documents || []; 
             if(this.attachments.length>0){
 
-            this.beforeImages = this.attachments.filter(d => d.document_type == 30 || d.document_type_name === 'Before Image');
-            this.afterImages = this.attachments.filter(d => d.document_type == 29 || d.document_type_name === 'After Image');
-            this.videos = this.attachments.filter(d => d.document_type == 28);
+            this.beforeImages = this.attachments.filter(d => d.document_type == 30  || d.document_type_name === 'Before Image');
+            this.afterImages = this.attachments.filter(d => d.document_type == 29  || d.document_type_name === 'After Image');
+            this.videos = this.attachments.filter(d => d.document_type == 28 || d.document_type == 27);
             }
             // Map Costs if returned by API
             const costList = res.objResult.costs || res.objResult.cost || res.objResult.cost_dtls;

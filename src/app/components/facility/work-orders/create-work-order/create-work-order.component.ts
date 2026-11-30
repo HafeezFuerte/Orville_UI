@@ -255,10 +255,10 @@ export class CreateWorkOrderComponent implements OnInit {
   }
 
   uploadFile(file: File, documentType: string, workOrderCode: string): Observable<any> {
-    let docTypeInt = 28; // Default to Document (28)
+    let docTypeInt = 27; // Default to Document (28)
     if (documentType === 'Before Image') docTypeInt = 30;
     else if (documentType === 'After Image') docTypeInt = 29;
-    else if (documentType === 'Video') docTypeInt = 27; // Photo
+    else if (documentType === 'Video') docTypeInt = 28; // Photo
     else if (documentType === 'Attachment') docTypeInt = 28; // Document
 
     const request = {

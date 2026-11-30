@@ -265,7 +265,26 @@
             </div>
           </div>
         </section>
-
+        <section class="wo-section">
+          <div class="td-recent-card">
+            <h6 class="td-section-title">{{ 'web.facility.tickets.ticketActivities' | translate }}</h6>
+            <div class="td-recent-list">
+              <div class="td-recent-row" *ngFor="let row of activities">
+                <div class="td-recent-row__main">
+                  <span class="td-recent-row__icon">
+                    <img src="assets/images/action-menu/message.svg" alt="" width="20" height="20" />
+                  </span>
+                  <div class="min-w-0">
+                    <p class="td-recent-row__title">{{ row.notes }}</p>
+                     <p class="td-recent-row__title">{{ row.createdby }}</p>
+                    <p class="td-recent-row__date">{{ row.created_date |  date:'MM-dd-yyyy' }}</p>
+                  </div>
+                </div>
+                <span [ngClass]="statusClass(row.status)">{{ row.status }}</span>
+              </div>
+            </div>
+          </div>
+        </section>
         <section class="wo-section">
           <div class="flex flex-wrap items-center justify-between gap-3 mb-4">
             <h5 class="wo-section__title !mb-0">{{ 'web.facility.workOrders.lblCosts' | translate }}</h5>

@@ -146,7 +146,7 @@ export class FacilityTicketsComponent {
   constructor(private router:Router ,private toastr: ToastrService, private commontabservice: Common_TabsService,
     private commonservice: CommonService,public translate: TranslateService, public pagePermissionService: PagePermissionService) {}
 
-  ngOnInit() {
+  ngOnInit() { 
     this.pagePermissionService.loadPagePermissions(ScreenId.Tickets).subscribe();
     this.loadTickets();  
     this.loadLookup(82,41, 'statusTabs', '');
@@ -225,12 +225,14 @@ export class FacilityTicketsComponent {
             this.toastr.success(this.translate.instant('web.facility.tickets.msgMarkedInactiveSuccess')); 
             this.loadTickets();
         }else{
-          this.statusTabs.push({"id":"All","name":"All"}); 
-          this.statusTabs.push(...res.objResult.status);  
-          if(res.objResult.ticketdashboard){
-            this.metrics=res.objResult.ticketdashboard;
-           
-        }
+            if (res.objResult.status) {
+              this.statusTabs.push({ "id": "All", "name": "All" });
+              this.statusTabs.push(...res.objResult.status);
+            }
+            if (res.objResult.ticketdashboard) {
+              this.metrics = res.objResult.ticketdashboard;
+
+            }
         }
         }
         else
