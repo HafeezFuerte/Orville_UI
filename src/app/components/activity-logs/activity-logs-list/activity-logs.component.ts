@@ -6,6 +6,7 @@ import { ToastrService } from 'ngx-toastr';
 import { SharedTableComponent } from '../../../shared/components/shared-table/shared-table.component';
 import { FilterDrawerComponent } from '../../../shared/components/filter-drawer/filter-drawer.component';
 import { ACTIVITY_LOG_ROWS, ActivityLogRow } from '../activity-logs.data';
+import { ExportService } from '../../../shared/services/export.service';
 
 @Component({
   selector: 'app-activity-logs',
@@ -35,7 +36,7 @@ export class ActivityLogsComponent {
     { key: 'changes', label: 'Changes', visible: true, useTemplate: true },
   ];
 
-  constructor(private toastr: ToastrService) {}
+  constructor(private toastr: ToastrService, private exportService: ExportService) {}
 
   get visibleColumns() {
     return this.tableColumns.filter((col) => col.visible !== false);
@@ -71,7 +72,13 @@ export class ActivityLogsComponent {
   }
 
   onExport(): void {
-    this.toastr.info('Export is not connected yet.', 'Activity Logs');
+    this.exportService.open({
+      title: 'Activity Logs',
+      fileName: 'activity-logs',
+      rows: this.filteredRows,
+      columns: this.tableColumns,
+      searchKeyword: this.searchQuery,
+    });
   }
 
   toggleDrawer(show: boolean): void {

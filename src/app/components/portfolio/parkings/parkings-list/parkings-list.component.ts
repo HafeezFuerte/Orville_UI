@@ -1,5 +1,5 @@
 import { TranslateModule } from '@ngx-translate/core';
-import { Component, HostListener, OnInit } from '@angular/core';
+import { Component, HostListener, OnInit, inject } from '@angular/core';
 import { CommonModule } from '@angular/common';
 import { FormsModule, ReactiveFormsModule } from '@angular/forms';
 import { TranslateService } from '@ngx-translate/core';
@@ -29,6 +29,7 @@ export interface Parking {
 
 import { FilterDrawerComponent } from '../../../../shared/components/filter-drawer/filter-drawer.component';
 import { parkingCycleClass, parkingTypeClass, portfolioStatusClass } from '../../portfolio-status.util';
+import { ExportService } from '../../../../shared/services/export.service';
 
 @Component({
   selector: 'app-parkings-list',
@@ -38,6 +39,18 @@ import { parkingCycleClass, parkingTypeClass, portfolioStatusClass } from '../..
   styleUrl: './parkings-list.component.scss'
 })
 export class ParkingsListComponent implements OnInit {
+  private exportService = inject(ExportService);
+  exportParkings(): void {
+    this.exportService.open({
+      title: 'Parkings',
+      fileName: 'parkings',
+      featureId: 'parkings',
+      resultKey: 'parkings',
+      rows: this.paginatedParkings,
+      columns: this.tableColumns,
+      searchKeyword: this.searchQuery
+    });
+  }
   readonly portfolioStatusClass = portfolioStatusClass;
   readonly parkingTypeClass = parkingTypeClass;
   readonly parkingCycleClass = parkingCycleClass;

@@ -19,6 +19,7 @@ import {
 import { Common_TabsService } from '../../portfolio/services/common_tabs.service';
 import { CommonService } from '../../../services/common.service';
 import { DeleteConfirmationComponent } from '../../../shared/components/delete-confirmation/delete-confirmation.component';
+import { ExportService } from '../../../shared/services/export.service';
 type StatusTab = 'all' | ReminderStatus;
 type ViewMode = 'list' | 'calendar';
 
@@ -54,6 +55,7 @@ export class RemindersComponent implements OnInit {
   private router = inject(Router);
   private toastr = inject(ToastrService);
   private translate = inject(TranslateService);
+  private exportService = inject(ExportService);
 
   viewMode: ViewMode = 'list';
   statusTab: StatusTab = 'all';
@@ -537,8 +539,21 @@ export class RemindersComponent implements OnInit {
     // });
   }
 
-  exportList(): void {
-    this.toastr.info(this.translate.instant('web.reminders.msgExportDemo'), this.translate.instant('web.reminders.title'));
+  exportReminders(): void {
+    const config = {
+      title: this.translate.instant('web.reminders.export'),
+      fileName: 'Reminders',
+      featureId: 'REMINDERS',
+      resultKey: 'reminders',
+      rows: this.allRows,
+      columns: this.tableColumns.map(col => ({ key: col.key, labelKey: col.label, visible: col.visible })),
+      dateField: 'reminder_date',
+      statusField: 'status_name',
+      filter_condition: '',
+      searchKeyword: this.searchQuery,
+      extraFilterList: []
+    };
+    this.exportService.open(config);
   }
 
   onPageChange(event: { pageIndex: number; pageSize: number }): void {

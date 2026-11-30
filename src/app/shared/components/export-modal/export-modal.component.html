@@ -1,0 +1,107 @@
+<div *ngIf="config" class="ov-export-backdrop" role="presentation" (click)="close()">
+  <div class="ov-export-stack" role="dialog" aria-modal="true" aria-labelledby="ov-export-title" (click)="$event.stopPropagation()">
+    <button type="button" class="ov-modal__float-close" (click)="close()" aria-label="Close">
+      <img src="assets/images/common/close-plus.svg" alt="" width="20" height="20" class="ov-ico-x" />
+    </button>
+
+    <div class="w-full overflow-hidden rounded-2xl border border-defaultborder bg-white shadow-2xl dark:bg-bodybg">
+      <!-- Header -->
+      <div class="flex items-center justify-between gap-3 border-b border-defaultborder px-6 py-4">
+        <div>
+          <h4 id="ov-export-title" class="m-0 text-[16px] font-bold text-defaulttextcolor">
+            Export {{ config.title }}
+          </h4>
+          <p class="m-0 mt-0.5 text-xs text-textmuted">
+            Select export format, optional date range, status, and filter condition.
+          </p>
+        </div>
+      </div>
+
+      <!-- Body -->
+      <div class="flex flex-col gap-4 px-6 py-5">
+        <!-- Format Selector -->
+        <div>
+          <label class="ov-label mb-2">Export Format <span class="text-danger">*</span></label>
+          <div class="grid grid-cols-3 gap-2.5">
+            <button
+              *ngFor="let fmt of formats"
+              type="button"
+              class="ov-export-fmt"
+              [class.is-active]="selectedFormat === fmt.id"
+              (click)="selectedFormat = fmt.id">
+              <i [class]="fmt.icon + ' text-[20px]'"></i>
+              <span class="ov-export-fmt__name">{{ fmt.label }}</span>
+              <span class="ov-export-fmt__ext">{{ fmt.ext }}</span>
+            </button>
+          </div>
+        </div>
+
+        <!-- Date Range Pickers -->
+        <div class="grid grid-cols-1 gap-4 sm:grid-cols-2">
+          <div>
+            <label class="ov-label mb-1.5">Start Date</label>
+            <div class="relative">
+              <input
+                type="text"
+                appFlowbiteDatepicker
+                class="ov-input !pr-9"
+                [(ngModel)]="startDate"
+                placeholder="DD/MM/YYYY" />
+              <img src="assets/images/work-orders/calendar-week.svg" alt="" width="14" height="14" class="ov-export-date-ico" />
+            </div>
+          </div>
+          <div>
+            <label class="ov-label mb-1.5">End Date</label>
+            <div class="relative">
+              <input
+                type="text"
+                appFlowbiteDatepicker
+                class="ov-input !pr-9"
+                [(ngModel)]="endDate"
+                placeholder="DD/MM/YYYY" />
+              <img src="assets/images/work-orders/calendar-week.svg" alt="" width="14" height="14" class="ov-export-date-ico" />
+            </div>
+          </div>
+        </div>
+
+        <!-- Status Filter -->
+        <div>
+          <label class="ov-label mb-1.5">Status</label>
+          <div class="ov-seg ov-seg--solid !w-full grid grid-cols-3">
+            <button
+              *ngFor="let st of statusOptions"
+              type="button"
+              class="ov-seg__btn justify-center"
+              [class.is-active]="selectedStatus === st.id"
+              [class.text-gray-500]="selectedStatus !== st.id"
+              (click)="selectedStatus = st.id">
+              {{ st.label }}
+            </button>
+          </div>
+        </div>
+
+        <!-- Filter Condition -->
+        <div>
+          <label class="ov-label mb-1.5">Filter Condition</label>
+          <input
+            type="text"
+            class="ov-input"
+            [(ngModel)]="filterCondition"
+            placeholder="Optional keyword or condition (e.g. status=Active)" />
+        </div>
+      </div>
+
+      <!-- Footer -->
+      <div class="flex items-center justify-end gap-2 border-t border-defaultborder px-6 py-4">
+        <button type="button" class="ov-btn ov-btn-ghost" [disabled]="isExporting" (click)="close()">
+          {{ 'web.common.lblCancel' | translate }}
+        </button>
+        <button type="button" class="ov-btn ov-btn-primary" [disabled]="isExporting" (click)="onExport()">
+          <span *ngIf="isExporting" class="spinner-border spinner-border-sm me-1"></span>
+          <img *ngIf="!isExporting" src="assets/images/work-orders/download.svg" alt="" width="16" height="16" class="brightness-0 invert" />
+          Export {{ selectedFormat.toUpperCase() }}
+        </button>
+      </div>
+    </div>
+  </div>
+</div>

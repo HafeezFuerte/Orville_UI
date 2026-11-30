@@ -14,6 +14,7 @@ import { FilterDrawerComponent } from '../../../shared/components/filter-drawer/
 import { Common_TabsService } from '../../portfolio/services/common_tabs.service';
 import { DeleteConfirmationComponent } from '../../../shared/components/delete-confirmation/delete-confirmation.component';
 import { BulkImportModalComponent } from '../../../shared/components/bulk-import-modal/bulk-import-modal.component';
+import { ExportService } from '../../../shared/services/export.service';
 export interface Landlord {
   id: number;
   code: string;
@@ -42,6 +43,18 @@ export class LandlordsComponent implements OnInit, OnDestroy {
   private commonService = inject(CommonService);
   private commontabservice = inject(Common_TabsService);
   private translate = inject(TranslateService);
+  private exportService = inject(ExportService);
+  exportLandlords(): void {
+    this.exportService.open({
+      title: 'Landlords',
+      fileName: 'landlords',
+      featureId: 'LANDLORDS',
+      resultKey: 'landlords',
+      rows: this.paginatedLandlords,
+      columns: this.tableColumns,
+      searchKeyword: this.searchQuery
+    });
+  }
   currentUser: AuthPayload | null = null;
   searchQuery: string = '';
   showColumnDropdown: boolean = false;

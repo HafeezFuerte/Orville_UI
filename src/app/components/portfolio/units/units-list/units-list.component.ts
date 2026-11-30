@@ -1,5 +1,5 @@
 import { TranslateModule } from '@ngx-translate/core';
-import { Component, HostListener, OnInit, OnDestroy } from '@angular/core';
+import { Component, HostListener, OnInit, OnDestroy, inject } from '@angular/core';
 import { Subscription } from 'rxjs';
 import { CommonModule } from '@angular/common';
 import { FormsModule } from '@angular/forms';
@@ -17,6 +17,7 @@ import { FilterDrawerComponent } from '../../../../shared/components/filter-draw
 import { portfolioStatusClass } from '../../portfolio-status.util';
 import { DeleteConfirmationComponent } from '../../../../shared/components/delete-confirmation/delete-confirmation.component';
 import { BulkImportModalComponent } from '../../../../shared/components/bulk-import-modal/bulk-import-modal.component';
+import { ExportService } from '../../../../shared/services/export.service';
 
 export interface Unit {
   id: number;
@@ -57,6 +58,18 @@ export interface Unit {
   styleUrl: './units-list.component.scss'
 })
 export class UnitsListComponent implements OnInit, OnDestroy {
+  private exportService = inject(ExportService);
+  exportUnits(): void {
+    this.exportService.open({
+      title: 'Units',
+      fileName: 'units',
+      featureId: 'Units',
+      resultKey: 'units',
+      rows: this.allUnitsData?.length ? this.allUnitsData : this.paginatedUnits,
+      columns: this.tableColumns,
+      searchKeyword: this.searchQuery
+    });
+  }
   readonly portfolioStatusClass = portfolioStatusClass;
   viewMode: 'list' | 'grid' = 'list';
   categoryFilter: 'All' | 'Residential' | 'Commercial' = 'All';

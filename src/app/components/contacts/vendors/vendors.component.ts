@@ -14,6 +14,7 @@ import { FilterDrawerComponent } from '../../../shared/components/filter-drawer/
 import { Common_TabsService } from '../../portfolio/services/common_tabs.service';
 import { DeleteConfirmationComponent } from '../../../shared/components/delete-confirmation/delete-confirmation.component';
 import { BulkImportModalComponent } from '../../../shared/components/bulk-import-modal/bulk-import-modal.component';
+import { ExportService } from '../../../shared/services/export.service';
 export interface Vendor {
   id: number;
   code: string;
@@ -42,6 +43,18 @@ export class VendorsComponent implements OnInit, OnDestroy {
   private toastr = inject(ToastrService);
   private commontabservice = inject(Common_TabsService);
   private translate = inject(TranslateService);
+  private exportService = inject(ExportService);
+  exportVendors(): void {
+    this.exportService.open({
+      title: 'Vendors',
+      fileName: 'vendors',
+      featureId: 'VENDORS',
+      resultKey: 'vendors',
+      rows: this.paginatedVendors,
+      columns: this.tableColumns,
+      searchKeyword: this.searchQuery
+    });
+  }
   searchQuery: string = '';
   showColumnDropdown: boolean = false;
   openActionCode: string | number | null = null;

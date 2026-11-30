@@ -11,6 +11,7 @@ import { Common_TabsService } from '../../portfolio/services/common_tabs.service
 import { AuthPayload } from '../../common/store/login-auth-params/auth.models';
 import { CommonService } from '../../../services/common.service';
 import { ToastrService } from 'ngx-toastr';
+import { ExportService } from '../../../shared/services/export.service';
 export interface Litigation {
   id: string;
   name: string;
@@ -42,6 +43,21 @@ export class LitigationsComponent implements OnInit {
   private commontabservice =inject(Common_TabsService);
   private toastr=inject(ToastrService);
   private translate = inject(TranslateService);
+  private exportService = inject(ExportService);
+
+  exportLitigations(): void {
+    this.exportService.open({
+      title: 'Litigations',
+      fileName: 'litigations',
+      featureId: 'LEGAL_CASES',
+      resultKey: 'legal_cases',
+      rows: this.litigationsData,
+      columns: this.tableColumns,
+      dateField: 'case_date',
+      statusField: 'status_nm',
+      searchKeyword: this.searchQuery,
+    });
+  }
   searchQuery: string = '';
   isLoading: boolean = false;
   activeStatusFilter: string = 'All';

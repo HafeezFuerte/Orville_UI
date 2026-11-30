@@ -11,6 +11,7 @@ import { CommonService } from '../../../services/common.service';
 import { Common_TabsService } from '../../portfolio/services/common_tabs.service';
 import { ToastrService } from 'ngx-toastr';
 import { TranslateModule, TranslateService } from '@ngx-translate/core';
+import { ExportService } from '../../../shared/services/export.service';
 import {
   INVOICE_KPIS, 
   INVOICE_STATUS_TABS,
@@ -30,7 +31,21 @@ export class InvoicesComponent {
     private commonService: CommonService,
     private commontabservice : Common_TabsService,
     private toastr:ToastrService,
-    public translate: TranslateService) {}
+    public translate: TranslateService,
+    private exportService: ExportService) {}
+
+  exportInvoices(): void {
+    this.exportService.open({
+      title: 'Invoices',
+      fileName: 'invoices',
+      featureId: 'INVOICES',
+      resultKey: 'invoices',
+      rows: this.allRows,
+      columns: this.tableColumns,
+      statusField: 'invoice_status',
+      searchKeyword: this.searchQuery,
+    });
+  }
     isLoading:boolean=false;
   searchQuery = '';
   statusFilter:any= 'All';

@@ -1,0 +1,76 @@
+.ov-export-backdrop {
+  position: fixed;
+  inset: 0;
+  z-index: 10050;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  padding: 16px;
+  background-color: rgba(15, 23, 42, 0.58);
+}
+
+.ov-export-stack {
+  position: relative;
+  display: flex;
+  flex-direction: column;
+  align-items: flex-end;
+  gap: 10px;
+  width: 100%;
+  max-width: 540px;
+}
+
+.ov-export-fmt {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 4px;
+  padding: 12px 10px;
+  border: 1px solid rgb(var(--default-border));
+  border-radius: 10px;
+  background: transparent;
+  color: rgb(var(--default-text-color));
+  cursor: pointer;
+  transition: border-color 0.15s ease, background-color 0.15s ease, color 0.15s ease;
+
+  &:hover {
+    border-color: rgb(var(--primary));
+    background: rgb(var(--primary) / 0.04);
+  }
+
+  &.is-active {
+    border-color: rgb(var(--primary));
+    background: rgb(var(--primary) / 0.08);
+    color: rgb(var(--primary));
+  }
+}
+
+.ov-export-fmt__name {
+  font-size: 13px;
+  font-weight: 600;
+  line-height: 1.2;
+}
+
+.ov-export-fmt__ext {
+  font-size: 11px;
+  color: rgb(var(--text-muted));
+}
+
+.ov-export-date-ico {
+  position: absolute;
+  right: 12px;
+  top: 50%;
+  transform: translateY(-50%);
+  z-index: 1;
+  pointer-events: none;
+
+  :host-context([dir="rtl"]) & {
+    right: auto;
+    left: 12px;
+  }
+}
+
+:host-context(.dark) .ov-export-date-ico,
+:host-context(html.dark) .ov-export-date-ico {
+  filter: invert(1) opacity(0.7);
+}

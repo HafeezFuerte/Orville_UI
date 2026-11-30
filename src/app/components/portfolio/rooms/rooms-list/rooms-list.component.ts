@@ -1,5 +1,5 @@
 import { TranslateModule } from '@ngx-translate/core';
-import { Component, HostListener, OnInit } from '@angular/core';
+import { Component, HostListener, OnInit, inject } from '@angular/core';
 import { CommonModule } from '@angular/common';
 import { FormsModule } from '@angular/forms';
 import { TranslateService } from '@ngx-translate/core';
@@ -16,6 +16,7 @@ import { FilterDrawerComponent } from '../../../../shared/components/filter-draw
 import { portfolioStatusClass } from '../../portfolio-status.util';
 import { DeleteConfirmationComponent } from '../../../../shared/components/delete-confirmation/delete-confirmation.component';
 import { BulkImportModalComponent } from '../../../../shared/components/bulk-import-modal/bulk-import-modal.component';
+import { ExportService } from '../../../../shared/services/export.service';
 
 export interface Room {
   id: number;
@@ -56,6 +57,18 @@ export interface Room {
   styleUrl: './rooms-list.component.scss'
 })
 export class RoomsListComponent implements OnInit {
+  private exportService = inject(ExportService);
+  exportRooms(): void {
+    this.exportService.open({
+      title: 'Rooms',
+      fileName: 'rooms',
+      featureId: 'Rooms',
+      resultKey: 'rooms',
+      rows: this.allRoomsData?.length ? this.allRoomsData : this.paginatedUnits,
+      columns: this.tableColumns,
+      searchKeyword: this.searchQuery
+    });
+  }
   readonly portfolioStatusClass = portfolioStatusClass;
   viewMode: 'list' | 'grid' = 'list';
   categoryFilter: 'All' | 'Residential' | 'Commercial' = 'All';

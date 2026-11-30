@@ -1,4 +1,4 @@
-import { Component, HostListener, OnInit, OnDestroy } from '@angular/core';
+import { Component, HostListener, OnInit, OnDestroy, inject } from '@angular/core';
 import { CommonModule } from '@angular/common';
 import { FormsModule, FormBuilder } from '@angular/forms';
 import { SharedTableComponent } from '../../../shared/components/shared-table/shared-table.component';
@@ -11,6 +11,7 @@ import { Store } from '@ngrx/store';
 import { ToastrService } from 'ngx-toastr';
 import { FilterDrawerComponent } from '../../../shared/components/filter-drawer/filter-drawer.component';
 import { CommonService } from '../../../services/common.service';
+import { ExportService } from '../../../shared/services/export.service';
 export interface Contact {
   id: number;
   name: string;
@@ -29,6 +30,16 @@ export interface Contact {
   styleUrl: './all-contacts.component.scss'
 })
 export class AllContactsComponent implements OnInit, OnDestroy {
+  private exportService = inject(ExportService);
+  exportContacts(): void {
+    this.exportService.open({
+      title: 'All Contacts',
+      fileName: 'all_contacts',
+      rows: this.contacts,
+      columns: this.tableColumns,
+      searchKeyword: this.searchQuery
+    });
+  }
   searchQuery: string = '';
   showColumnDropdown: boolean = false;
   openActionCode: string | number | null = null;

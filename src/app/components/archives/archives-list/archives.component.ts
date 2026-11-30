@@ -11,6 +11,7 @@ import {
   ArchivedRecord,
   getArchivedRows,
 } from '../archives.data';
+import { ExportService } from '../../../shared/services/export.service';
 
 @Component({
   selector: 'app-archives',
@@ -52,7 +53,7 @@ export class ArchivesComponent {
     { key: 'actions', label: 'Actions', visible: true, useTemplate: true, width: '96px' },
   ];
 
-  constructor(private toastr: ToastrService) {}
+  constructor(private toastr: ToastrService, private exportService: ExportService) {}
 
   get isPropertiesTab(): boolean {
     return this.activeTab === 'properties';
@@ -163,8 +164,18 @@ export class ArchivesComponent {
     return this.selectedIds.has(id);
   }
 
+  exportArchives(): void {
+    this.exportService.open({
+      title: 'Archives',
+      fileName: 'archives',
+      rows: this.filteredRows,
+      columns: this.tableColumns,
+      searchKeyword: this.searchQuery,
+    });
+  }
+
   onExport(): void {
-    this.toastr.info('Export is not connected yet.', 'Archives');
+    this.exportArchives();
   }
 
   restoreRow(row: ArchivedRecord): void {

@@ -15,7 +15,8 @@ import { CommonService } from '../../../services/common.service';
 import { Common_TabsService } from '../../portfolio/services/common_tabs.service';
 import { ToastrService } from 'ngx-toastr';
 import { TranslateModule, TranslateService } from '@ngx-translate/core';
-import { AccountingService } from '../accounting.service'; 
+import { AccountingService } from '../accounting.service';
+import { ExportService } from '../../../shared/services/export.service';
 @Component({
   selector: 'app-cheques',
   standalone: true,
@@ -61,7 +62,22 @@ export class ChequesComponent {
   ];
   constructor(private toastr: ToastrService, private commontabservice: Common_TabsService,
     private commonservice: CommonService,public translate: TranslateService,
-    public accountingService:AccountingService) {}
+    public accountingService:AccountingService,
+    private exportService: ExportService) {}
+
+  exportCheques(): void {
+    this.exportService.open({
+      title: 'Cheques',
+      fileName: 'cheques',
+      featureId: 'CHEQUES',
+      resultKey: 'cheques',
+      rows: this.allRows,
+      columns: this.tableColumns,
+      dateField: 'created_date',
+      statusField: 'cheque_status',
+      searchKeyword: this.searchQuery,
+    });
+  }
   get visibleColumns() {
     return this.tableColumns.filter((col) => col.visible !== false);
   }

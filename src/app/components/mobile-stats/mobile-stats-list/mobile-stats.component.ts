@@ -12,6 +12,7 @@ import {
   MobileStatsTab,
   mobileStatsAudienceLabel,
 } from '../mobile-stats.data';
+import { ExportService } from '../../../shared/services/export.service';
 
 @Component({
   selector: 'app-mobile-stats',
@@ -46,7 +47,7 @@ export class MobileStatsComponent {
     { key: 'action', label: 'Action', visible: true, useTemplate: true, width: '72px' },
   ];
 
-  constructor(private toastr: ToastrService) {}
+  constructor(private toastr: ToastrService, private exportService: ExportService) {}
 
   get audienceLabel(): string {
     return mobileStatsAudienceLabel(this.activeTab);

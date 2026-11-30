@@ -17,6 +17,7 @@ import { Subscription } from 'rxjs';
 import { ScreenId } from '../../../../shared/config/screen-ids.config';
 import { PagePermissionService } from '../../../../shared/services/page-permission.service';
 import { HasPermissionDirective } from '../../../../shared/directives/has-permission.directive';
+import { ExportService } from '../../../../shared/services/export.service';
 type StatusTab = 'All' | QuotationStatus;
 
 @Component({
@@ -36,7 +37,8 @@ type StatusTab = 'All' | QuotationStatus;
   templateUrl: './quotations-list.component.html',
   styleUrl: './quotations-list.component.scss'
 })
-export class QuotationsListComponent implements OnInit, OnDestroy { 
+export class QuotationsListComponent implements OnInit, OnDestroy {
+  private exportService = inject(ExportService);
 
   searchQuery = '';
   statusFilter: StatusTab = 'All';
@@ -86,31 +88,15 @@ export class QuotationsListComponent implements OnInit, OnDestroy {
   }
 
   exportQuotations(): void {
-    const rowsSource = this.allRows || [];
-    if (!rowsSource.length) {
-      this.toastr.info('No quotation data to export');
-      return;
-    }
-    const headers = ['ID', 'Work Order ID', 'Title', 'Quotation Number', 'Vendor', 'Category', 'Status', 'Amount', 'Date', 'Validity'];
-    const rows = rowsSource.map((r: any) => [
-      r.code || '',
-      r.workorder_id || '',
-      `"${String(r.title || '').replace(/"/g, '""')}"`,
-      r.quotation_no || '',
-      `"${String(r.selected_vendors || '').replace(/"/g, '""')}"`,
-      `"${String(r.category_name || '').replace(/"/g, '""')}"`,
-      `"${String(r.status_nm || r.status || '').replace(/"/g, '""')}"`,
-      r.total_amt ?? '',
-      r.created_date || '',
-      r.estimation_date || ''
-    ]);
-    const csvContent = 'data:text/csv;charset=utf-8,' + [headers.join(','), ...rows.map((e: any[]) => e.join(','))].join('\n');
-    const link = document.createElement('a');
-    link.setAttribute('href', encodeURI(csvContent));
-    link.setAttribute('download', `quotations_${new Date().toISOString().slice(0, 10)}.csv`);
-    document.body.appendChild(link);
-    link.click();
-    document.body.removeChild(link);
+    this.exportService.open({
+      title: 'Quotations',
+      fileName: 'quotations',
+      featureId: 'QUOTATIONS',
+      resultKey: 'quotations',
+      rows: this.allRows,
+      columns: this.tableColumns,
+      searchKeyword: this.searchQuery
+    });
   }
 
   ngOnDestroy(): void {

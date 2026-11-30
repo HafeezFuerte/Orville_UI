@@ -31,6 +31,7 @@ export interface Tenant {
 import { ScreenId } from '../../../shared/config/screen-ids.config';
 import { PagePermissionService } from '../../../shared/services/page-permission.service';
 import { HasPermissionDirective } from '../../../shared/directives/has-permission.directive';
+import { ExportService } from '../../../shared/services/export.service';
 
 @Component({
   selector: 'app-tenants',
@@ -46,6 +47,7 @@ export class TenantsComponent implements OnInit, OnDestroy {
   private commontabservice = inject(Common_TabsService);
   private translate = inject(TranslateService);
   public pagePermissionService = inject(PagePermissionService);
+  private exportService = inject(ExportService);
   searchQuery: string = '';
   showColumnDropdown: boolean = false;
   openActionCode: string | number | null = null;
@@ -146,29 +148,15 @@ export class TenantsComponent implements OnInit, OnDestroy {
   }
 
   exportTenants(): void {
-    if (!this.tenants || this.tenants.length === 0) {
-      this.toastr.info('No tenant data to export');
-      return;
-    }
-    const headers = ['ID', 'Name', 'Email', 'Phone', 'Company', 'Gender', 'Status'];
-    const rows = this.tenants.map(t => [
-      t.id || t.code || '',
-      `"${(t.name || '').replace(/"/g, '""')}"`,
-      `"${(t.email || '').replace(/"/g, '""')}"`,
-      `"${(t.phoneNumber || '').replace(/"/g, '""')}"`,
-      `"${(t.company || '').replace(/"/g, '""')}"`,
-      t.gender || '',
-      t.status || ''
-    ]);
-    const csvContent = 'data:text/csv;charset=utf-8,' + [headers.join(','), ...rows.map(e => e.join(','))].join('\n');
-    const encodedUri = encodeURI(csvContent);
-    const link = document.createElement('a');
-    link.setAttribute('href', encodedUri);
-    link.setAttribute('download', `tenants_${new Date().toISOString().slice(0, 10)}.csv`);
-    document.body.appendChild(link);
-    link.click();
-    document.body.removeChild(link);
-    this.toastr.success('Tenants exported successfully');
+    this.exportService.open({
+      title: 'Tenants',
+      fileName: 'tenants',
+      featureId: 'TENANTS',
+      resultKey: 'tenants',
+      rows: this.tenants,
+      columns: this.tableColumns,
+      searchKeyword: this.searchQuery
+    });
   }
 
   loadTenants() {

@@ -1,5 +1,5 @@
 import { TranslateModule } from '@ngx-translate/core';
-import { Component, HostListener } from '@angular/core';
+import { Component, HostListener, inject } from '@angular/core';
 import { CommonModule } from '@angular/common';
 import { FormsModule } from '@angular/forms';
 import { RouterModule,Router } from '@angular/router';
@@ -13,6 +13,7 @@ import { TranslateService } from '@ngx-translate/core';
 import { ScreenId } from '../../../../shared/config/screen-ids.config';
 import { PagePermissionService } from '../../../../shared/services/page-permission.service';
 import { HasPermissionDirective } from '../../../../shared/directives/has-permission.directive';
+import { ExportService } from '../../../../shared/services/export.service';
 import {
   REQUEST_ROWS,
   RequestPriority,
@@ -35,6 +36,7 @@ type StatusTab = 'All' | RequestStatus;
   styleUrl: './requests.component.scss'
 })
 export class FacilityRequestsComponent {
+  private exportService = inject(ExportService);
   searchQuery = '';
   statusFilter: StatusTab = 'All'; 
   statusTabs:any=[];
@@ -153,29 +155,15 @@ export class FacilityRequestsComponent {
   }
 
   exportRequests(): void {
-    const rowsSource = this.allRows || [];
-    if (!rowsSource.length) {
-      this.toastr.info('No request data to export');
-      return;
-    }
-    const headers = ['ID', 'Title', 'Type', 'Property', 'Unit', 'Priority', 'Status', 'Created Date'];
-    const rows = rowsSource.map((r: any) => [
-      r.code || r.id || '',
-      `"${String(r.title || '').replace(/"/g, '""')}"`,
-      `"${String(r.type_name || r.type || '').replace(/"/g, '""')}"`,
-      `"${String(r.property || '').replace(/"/g, '""')}"`,
-      `"${String(r.unit || '').replace(/"/g, '""')}"`,
-      `"${String(r.priority || '').replace(/"/g, '""')}"`,
-      `"${String(r.status_nm || r.status || '').replace(/"/g, '""')}"`,
-      r.created_date || ''
-    ]);
-    const csvContent = 'data:text/csv;charset=utf-8,' + [headers.join(','), ...rows.map((e: any[]) => e.join(','))].join('\n');
-    const link = document.createElement('a');
-    link.setAttribute('href', encodeURI(csvContent));
-    link.setAttribute('download', `requests_${new Date().toISOString().slice(0, 10)}.csv`);
-    document.body.appendChild(link);
-    link.click();
-    document.body.removeChild(link);
+    this.exportService.open({
+      title: 'Requests',
+      fileName: 'requests',
+      featureId: 'TICKETS',
+      resultKey: 'tickets',
+      rows: this.allRows,
+      columns: this.tableColumns,
+      searchKeyword: this.searchQuery
+    });
   }
   getInitials(name: string): string {
     if (!name) return '';

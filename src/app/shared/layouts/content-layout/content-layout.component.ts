@@ -5,11 +5,12 @@ import { filter } from 'rxjs/operators';
 import { CommonModule } from '@angular/common';
 import { SharedModule } from '../../shared.module';
 import { MobileBottomNavComponent } from '../../components/mobile-bottom-nav/mobile-bottom-nav.component';
+import { ExportModalComponent } from '../../components/export-modal/export-modal.component';
 
 @Component({
     selector: 'app-content-layout',
     standalone: true,
-    imports: [CommonModule, RouterModule, SharedModule, MobileBottomNavComponent],
+    imports: [CommonModule, RouterModule, SharedModule, MobileBottomNavComponent, ExportModalComponent],
     templateUrl: './content-layout.component.html',
     styleUrl: './content-layout.component.scss',
 })

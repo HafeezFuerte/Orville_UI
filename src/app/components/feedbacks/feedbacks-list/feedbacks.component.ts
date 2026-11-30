@@ -6,6 +6,7 @@ import { ToastrService } from 'ngx-toastr';
 import { SharedTableComponent } from '../../../shared/components/shared-table/shared-table.component';
 import { FilterDrawerComponent } from '../../../shared/components/filter-drawer/filter-drawer.component';
 import { FEEDBACK_ROWS, FeedbackRow } from '../feedbacks.data';
+import { ExportService } from '../../../shared/services/export.service';
 
 @Component({
   selector: 'app-feedbacks',
@@ -36,7 +37,7 @@ export class FeedbacksComponent {
     { key: 'action', label: '', visible: true, useTemplate: true, width: '48px' },
   ];
 
-  constructor(private toastr: ToastrService) {}
+  constructor(private toastr: ToastrService, private exportService: ExportService) {}
 
   get visibleColumns() {
     return this.tableColumns.filter((col) => col.visible !== false);
@@ -78,8 +79,18 @@ export class FeedbacksComponent {
     this.pageNo = 0;
   }
 
+  exportFeedbacks(): void {
+    this.exportService.open({
+      title: 'Feedbacks',
+      fileName: 'feedbacks',
+      rows: this.filteredRows,
+      columns: this.tableColumns,
+      searchKeyword: this.searchQuery,
+    });
+  }
+
   onExport(): void {
-    this.toastr.info('Export is not connected yet.', 'Feedbacks');
+    this.exportFeedbacks();
   }
 
   toggleDrawer(show: boolean): void {

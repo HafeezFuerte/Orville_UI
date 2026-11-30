@@ -81,6 +81,8 @@
                   (click)="goToDetail(row.id)">{{ 'web.common.view' | translate }}</button>
                 <button type="button" class="block w-full border-0 bg-transparent px-3 py-2 text-start text-[14px] text-defaulttextcolor hover:bg-light"
                   (click)="goToEdit(row.id)">{{ 'web.common.edit' | translate }}</button>
+                <button type="button" class="block w-full border-0 bg-transparent px-3 py-2 text-start text-[14px] text-danger hover:bg-light"
+                  (click)="openDeleteModal(row.id)">{{ 'web.common.delete' | translate }}</button>
               </div>
             </div>
             <div *ngSwitchCase="'dateRange'" class="flex flex-col gap-1">
@@ -153,3 +155,5 @@
     </div>
   </div>
 </app-filter-drawer>
+<app-delete-confirmation *ngIf="deleteModal" (cancelled)="closeDeleteModal()" (confirmed)="deleterecord()">
+</app-delete-confirmation>

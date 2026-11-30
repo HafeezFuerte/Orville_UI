@@ -178,4 +178,11 @@ saveWorkflow(payload: any): Observable<any> {
     { headers: this.commonService.updateHeaders() }
   );
 }
+saveDownloads(payload: any): Observable<any> {
+  return this.http.post(
+    environment.apiurl + 'api/Masters/save_downloads',
+    payload,
+    { headers: this.commonService.updateHeaders() }
+  );
+}
 }

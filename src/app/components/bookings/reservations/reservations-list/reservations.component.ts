@@ -7,11 +7,12 @@ import { SharedTableComponent } from '../../../../shared/components/shared-table
 import { FilterDrawerComponent } from '../../../../shared/components/filter-drawer/filter-drawer.component';
 import { ColumnMenuComponent } from '../../../../shared/components/column-menu/column-menu.component';
 import { RESERVATION_ROWS, ReservationRow, ReservationStatus } from '../reservations.data';
-import { TranslateModule } from '@ngx-translate/core';
+import { TranslateModule, TranslateService } from '@ngx-translate/core';
 import { Common_TabsService } from '../../../portfolio/services/common_tabs.service';
 import { CommonService } from '../../../../services/common.service';
 import { ToastrService } from 'ngx-toastr';
 import { OvPaginatorComponent } from '../../../../shared/components/ov-paginator/ov-paginator.component';
+import { DeleteConfirmationComponent } from '../../../../shared/components/delete-confirmation/delete-confirmation.component';
 @Component({
   selector: 'app-reservations',
   standalone: true,
@@ -24,7 +25,8 @@ import { OvPaginatorComponent } from '../../../../shared/components/ov-paginator
     FilterDrawerComponent,
     ColumnMenuComponent,
     TranslateModule,
-    OvPaginatorComponent
+    OvPaginatorComponent,
+    DeleteConfirmationComponent
   ],
   templateUrl: './reservations.component.html'
 })
@@ -58,7 +60,7 @@ export class ReservationsComponent {
   ];
     currentUser = this.commonService.getCurrentUser();
   constructor(private router: Router,private commontabservice:Common_TabsService,private commonService:CommonService,
-    private toastr:ToastrService) {}
+    private toastr:ToastrService, private translate: TranslateService) {}
     ngOnInit() { 
       this.loadReservations();   
     }
@@ -249,8 +251,69 @@ export class ReservationsComponent {
   }
 
 
+  openActionId: string | null = null;
+  deleteModal = false;
+  deleteCode = '';
+
+  toggleRowAction(code: string, event: Event): void {
+    event.stopPropagation();
+    this.openActionId = this.openActionId === code ? null : code;
+  }
+
+  goToDetail(code: string): void {
+    this.openActionId = null;
+    void this.router.navigate(['/bookings/reservations', code]);
+  }
+
+  goToEdit(code: string): void {
+    this.openActionId = null;
+    void this.router.navigate(['/bookings/reservations/edit', code]);
+  }
+
+  openDeleteModal(code: string): void {
+    this.openActionId = null;
+    this.deleteCode = code;
+    this.deleteModal = true;
+  }
+
+  closeDeleteModal(): void {
+    this.deleteModal = false;
+    this.deleteCode = '';
+  }
+
+  deleterecord(): void {
+    if (!this.deleteCode) return;
+    const code = this.deleteCode;
+    this.deleteModal = false;
+    this.commontabservice.getMasterByType({
+      typeId: 71,
+      filterId: 23,
+      filterText: code,
+      filterText1: ''
+    }).subscribe({
+      next: (res: any) => {
+        if (res?.statusCode == 200 && res?.objResult?.table?.[0]) {
+          if (res.objResult.table[0].error_code == '-300') {
+            this.toastr.error(res.objResult.table[0].msg);
+            return;
+          }
+          this.toastr.success(res.objResult.table[0].msg || this.translate.instant('web.common.msgMarkedInactiveSuccess'));
+          this.deleteCode = '';
+          this.loadReservations();
+        } else {
+          this.toastr.error(res?.message || this.translate.instant('web.common.lblNoRecordsFound'));
+        }
+      },
+      error: (err) => {
+        console.error('Error deleting reservation:', err);
+        this.toastr.error('Failed to delete reservation');
+      }
+    });
+  }
+
   @HostListener('document:click')
   onDocumentClick(): void {
     this.showColumnDropdown = false;
+    this.openActionId = null;
   }
 }

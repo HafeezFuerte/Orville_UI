@@ -7,6 +7,7 @@ import { SharedTableComponent } from '../../../shared/components/shared-table/sh
 import { FilterDrawerComponent } from '../../../shared/components/filter-drawer/filter-drawer.component';
 import { ColumnMenuComponent } from '../../../shared/components/column-menu/column-menu.component';
 import { TranslateModule } from '@ngx-translate/core';
+import { ExportService } from '../../../shared/services/export.service';
 import {
   COLLECTION_REQUEST_ROWS,
   COLLECTION_STATUS_TABS,
@@ -52,6 +53,19 @@ export class CollectionRequestsComponent {
     { key: 'status', label: 'web.collectionRequests.colStatus', visible: true, useTemplate: true, headerClass: 'text-center', cellClass: 'text-center' },
     { key: 'createdAt', label: 'web.collectionRequests.colCreatedAt', visible: true }
   ];
+
+  constructor(private exportService: ExportService) {}
+
+  exportCollectionRequests(): void {
+    this.exportService.open({
+      title: 'Collection Requests',
+      fileName: 'collection-requests',
+      rows: this.allRows,
+      columns: this.tableColumns,
+      dateField: 'createdAt',
+      searchKeyword: this.searchQuery,
+    });
+  }
 
   get visibleColumns() {
     return this.tableColumns.filter((col) => col.visible !== false);

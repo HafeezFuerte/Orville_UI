@@ -13,6 +13,7 @@ import { ToastrService } from 'ngx-toastr';
 import { ScreenId } from '../../../shared/config/screen-ids.config';
 import { PagePermissionService } from '../../../shared/services/page-permission.service';
 import { HasPermissionDirective } from '../../../shared/directives/has-permission.directive';
+import { ExportService } from '../../../shared/services/export.service';
 
 export interface Lease {
   id: string;
@@ -41,6 +42,7 @@ export class LeasesListComponent implements OnInit {
  private toastr=inject(ToastrService);
  private translate = inject(TranslateService);
   public pagePermissionService = inject(PagePermissionService);
+  private exportService = inject(ExportService);
   searchQuery: string = '';
   isLoading: boolean = false;
   activeStatusFilter: string = 'All';
@@ -93,29 +95,15 @@ export class LeasesListComponent implements OnInit {
   }
 
   exportLeases(): void {
-    const rowsSource = this.paginatedLeases?.length ? this.paginatedLeases : this.allLeases;
-    if (!rowsSource || rowsSource.length === 0) {
-      this.toastr.info('No lease data to export');
-      return;
-    }
-    const headers = ['ID', 'Lease Name', 'Tenant', 'Unit', 'Property', 'Status', 'Rent', 'Start Date'];
-    const rows = rowsSource.map((r: any) => [
-      r.lease_code || r.id || '',
-      `"${String(r.active_lease || r.leaseName || '').replace(/"/g, '""')}"`,
-      `"${String(r.tenant || '').replace(/"/g, '""')}"`,
-      `"${String(r.unit_code || r.unit || '').replace(/"/g, '""')}"`,
-      `"${String(r.property || '').replace(/"/g, '""')}"`,
-      `"${String(r.status_nm || r.status || '').replace(/"/g, '""')}"`,
-      r.rent_amount ?? r.rent ?? '',
-      r.start_date || r.startDate || ''
-    ]);
-    const csvContent = 'data:text/csv;charset=utf-8,' + [headers.join(','), ...rows.map((e: any[]) => e.join(','))].join('\n');
-    const link = document.createElement('a');
-    link.setAttribute('href', encodeURI(csvContent));
-    link.setAttribute('download', `leases_${new Date().toISOString().slice(0, 10)}.csv`);
-    document.body.appendChild(link);
-    link.click();
-    document.body.removeChild(link);
+    this.exportService.open({
+      title: 'Leases',
+      fileName: 'leases',
+      featureId: 'leases',
+      resultKey: 'leases',
+      rows: this.allLeases?.length ? this.allLeases : this.paginatedLeases,
+      columns: this.tableColumns,
+      searchKeyword: this.searchQuery
+    });
   }
   getArabicLookupName(row:any,key:string){
     return row[(localStorage.getItem("selectedLang")=="EN" ? key : key+'_ar')];

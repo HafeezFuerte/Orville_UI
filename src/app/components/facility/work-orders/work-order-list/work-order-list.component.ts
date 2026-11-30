@@ -13,6 +13,7 @@ import { DeleteConfirmationComponent } from '../../../../shared/components/delet
 import { ScreenId } from '../../../../shared/config/screen-ids.config';
 import { PagePermissionService } from '../../../../shared/services/page-permission.service';
 import { HasPermissionDirective } from '../../../../shared/directives/has-permission.directive';
+import { ExportService } from '../../../../shared/services/export.service';
 export interface WorkOrder {
   id?: string;
   code?: string;
@@ -56,6 +57,7 @@ export class WorkOrderListComponent implements OnInit {
   private toastr = inject(ToastrService);
   public translate = inject(TranslateService);
   public pagePermissionService = inject(PagePermissionService);
+  private exportService = inject(ExportService);
   currentUser = this.commonService.getCurrentUser();
   searchQuery: string = '';
   viewMode: 'list' | 'grid' | 'board' = 'list';
@@ -303,28 +305,15 @@ export class WorkOrderListComponent implements OnInit {
   }
 
   exportWorkOrders(): void {
-    const rowsSource = this.workOrderData || [];
-    if (!rowsSource.length) {
-      this.toastr.info('No work order data to export');
-      return;
-    }
-    const headers = ['ID', 'Title', 'Property', 'Unit', 'Priority', 'Status', 'Vendor'];
-    const rows = rowsSource.map((r: any) => [
-      r.code || r.id || '',
-      `"${String(r.title || '').replace(/"/g, '""')}"`,
-      `"${String(r.property || '').replace(/"/g, '""')}"`,
-      `"${String(r.unit || '').replace(/"/g, '""')}"`,
-      `"${String(r.priority || '').replace(/"/g, '""')}"`,
-      `"${String(r.status_nm || r.status || '').replace(/"/g, '""')}"`,
-      `"${String(r.vendor_name || r.vendor || '').replace(/"/g, '""')}"`
-    ]);
-    const csvContent = 'data:text/csv;charset=utf-8,' + [headers.join(','), ...rows.map((e: any[]) => e.join(','))].join('\n');
-    const link = document.createElement('a');
-    link.setAttribute('href', encodeURI(csvContent));
-    link.setAttribute('download', `work_orders_${new Date().toISOString().slice(0, 10)}.csv`);
-    document.body.appendChild(link);
-    link.click();
-    document.body.removeChild(link);
+    this.exportService.open({
+      title: 'Work Orders',
+      fileName: 'work_orders',
+      featureId: 'WORKORDERS',
+      resultKey: 'workorders',
+      rows: this.workOrderData,
+      columns: this.tableColumns,
+      searchKeyword: this.searchQuery
+    });
   }
   loadLookup(Typeid:number,filterId: number, targetProperty: string, filterText: string) {
     this.portfolioService.getMasterByType({

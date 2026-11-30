@@ -8,6 +8,7 @@ import { SharedTableComponent } from '../../../shared/components/shared-table/sh
 import { FilterDrawerComponent } from '../../../shared/components/filter-drawer/filter-drawer.component';
 import { ColumnMenuComponent } from '../../../shared/components/column-menu/column-menu.component';
 import { OvPaginatorComponent } from '../../../shared/components/ov-paginator/ov-paginator.component';
+import { ExportService } from '../../../shared/services/export.service';
 import { COMMISSION_ROWS, CommissionKind, CommissionRow } from '../commissions.data';
 
 @Component({
@@ -55,8 +56,19 @@ export class CommissionsComponent implements OnInit {
 
   constructor(
     private route: ActivatedRoute,
-    private router: Router
+    private router: Router,
+    private exportService: ExportService
   ) {}
+
+  exportCommissions(): void {
+    this.exportService.open({
+      title: 'Commissions',
+      fileName: 'commissions',
+      rows: this.allRows,
+      columns: this.tableColumns,
+      searchKeyword: this.searchQuery,
+    });
+  }
 
   ngOnInit(): void {
     this.syncTabFromUrl();

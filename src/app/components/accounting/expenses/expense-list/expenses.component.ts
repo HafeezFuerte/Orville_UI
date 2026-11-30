@@ -11,6 +11,7 @@ import { AuthPayload } from '../../../common/store/login-auth-params/auth.models
 import { CommonService } from '../../../../services/common.service';
 import { Common_TabsService } from '../../../portfolio/services/common_tabs.service';
 import { ToastrService } from 'ngx-toastr';
+import { ExportService } from '../../../../shared/services/export.service';
 import {
   EXPENSE_KPIS,
   EXPENSE_ROWS,
@@ -31,7 +32,20 @@ export class ExpensesComponent {
     private commonService: CommonService,
     private commontabservice : Common_TabsService,
     private toastr:ToastrService,
-    public translate: TranslateService) {}
+    public translate: TranslateService,
+    private exportService: ExportService) {}
+
+  exportExpenses(): void {
+    this.exportService.open({
+      title: 'Expenses',
+      fileName: 'expenses',
+      featureId: 'EXPENSES',
+      resultKey: 'expenses',
+      rows: this.allRows,
+      columns: this.tableColumns,
+      searchKeyword: this.searchQuery,
+    });
+  }
     isLoading:boolean=false;
   searchQuery = '';
   statusFilter:any= 'All';

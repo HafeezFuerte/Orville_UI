@@ -8,6 +8,7 @@ import { SharedTableComponent } from '../../../shared/components/shared-table/sh
 import { PortfolioService } from '../../portfolio/services/portfolio.service';
 import { CommonService } from '../../../services/common.service';
 import { FilterDrawerComponent } from '../../../shared/components/filter-drawer/filter-drawer.component';
+import { ExportService } from '../../../shared/services/export.service';
 
 export interface Broadcast {
   id: string;
@@ -33,6 +34,20 @@ export class BroadcastListComponent implements OnInit {
   private router = inject(Router);
   private portfolioService = inject(PortfolioService);
   private commonService = inject(CommonService);
+  private exportService = inject(ExportService);
+
+  exportBroadcasts(): void {
+    this.exportService.open({
+      title: 'Broadcasts',
+      fileName: 'broadcasts',
+      featureId: 'BROADCASTS',
+      resultKey: 'broadcasts',
+      rows: this.broadcastData,
+      columns: this.tableColumns,
+      dateField: 'created_date',
+      searchKeyword: this.searchQuery,
+    });
+  }
 
   searchQuery: string = '';
   showColumnDropdown: boolean = false;

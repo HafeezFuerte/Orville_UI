@@ -19,6 +19,7 @@ import { TranslateService } from '@ngx-translate/core';
 import { ScreenId } from '../../../../shared/config/screen-ids.config';
 import { PagePermissionService } from '../../../../shared/services/page-permission.service';
 import { HasPermissionDirective } from '../../../../shared/directives/has-permission.directive';
+import { ExportService } from '../../../../shared/services/export.service';
 
 type StatusTab = 'All' | TicketStatus;
 type ViewMode = 'list' | 'board';
@@ -35,7 +36,8 @@ type ViewMode = 'list' | 'board';
   templateUrl: './tickets.component.html',
   styleUrl: './tickets.component.scss'
 })
-export class FacilityTicketsComponent { 
+export class FacilityTicketsComponent {
+  private exportService = inject(ExportService);
 
   searchQuery = '';
   viewMode: ViewMode = 'list';
@@ -151,29 +153,15 @@ export class FacilityTicketsComponent {
   }
 
   exportTickets(): void {
-    const rowsSource = this.allRows || [];
-    if (!rowsSource.length) {
-      this.toastr.info('No ticket data to export');
-      return;
-    }
-    const headers = ['ID', 'Title', 'Type', 'Property', 'Unit', 'Priority', 'Status', 'Created Date'];
-    const rows = rowsSource.map((r: any) => [
-      r.code || r.id || '',
-      `"${String(r.title || '').replace(/"/g, '""')}"`,
-      `"${String(r.type_name || r.type || '').replace(/"/g, '""')}"`,
-      `"${String(r.property || '').replace(/"/g, '""')}"`,
-      `"${String(r.unit || '').replace(/"/g, '""')}"`,
-      `"${String(r.priority || '').replace(/"/g, '""')}"`,
-      `"${String(r.status_nm || r.status || '').replace(/"/g, '""')}"`,
-      r.created_date || ''
-    ]);
-    const csvContent = 'data:text/csv;charset=utf-8,' + [headers.join(','), ...rows.map((e: any[]) => e.join(','))].join('\n');
-    const link = document.createElement('a');
-    link.setAttribute('href', encodeURI(csvContent));
-    link.setAttribute('download', `tickets_${new Date().toISOString().slice(0, 10)}.csv`);
-    document.body.appendChild(link);
-    link.click();
-    document.body.removeChild(link);
+    this.exportService.open({
+      title: 'Tickets',
+      fileName: 'tickets',
+      featureId: 'TICKETS',
+      resultKey: 'tickets',
+      rows: this.allRows,
+      columns: this.tableColumns,
+      searchKeyword: this.searchQuery
+    });
   }
   getInitials(name: string): string {
     if (!name) return '';

@@ -66,9 +66,20 @@
               <span *ngIf="!row.status" class="sd-empty-cell">-</span>
             </ng-container>
 
-            <button *ngSwitchCase="'action'" type="button" class="ov-icon-btn ov-icon-btn--bare" aria-label="Row actions">
-              <img src="assets/images/common/dots-vertical.svg" alt="" width="20" height="20" class="ov-action-ico" />
-            </button>
+            <div *ngSwitchCase="'action'" class="relative inline-flex" (click)="$event.stopPropagation()">
+              <button type="button" class="ov-icon-btn ov-icon-btn--bare" aria-label="Row actions" (click)="toggleRowAction(row.code, $event)">
+                <img src="assets/images/common/dots-vertical.svg" alt="" width="20" height="20" class="ov-action-ico" />
+              </button>
+              <div *ngIf="openActionId === row.code"
+                class="absolute end-0 z-20 mt-1 min-w-[132px] rounded-lg border border-defaultborder bg-white py-1 shadow-lg dark:bg-bodybg">
+                <button type="button" class="block w-full border-0 bg-transparent px-3 py-2 text-start text-[14px] text-defaulttextcolor hover:bg-light"
+                  (click)="goToDetail(row.code)">{{ 'web.common.view' | translate }}</button>
+                <button type="button" class="block w-full border-0 bg-transparent px-3 py-2 text-start text-[14px] text-defaulttextcolor hover:bg-light"
+                  (click)="goToEdit(row.code)">{{ 'web.common.edit' | translate }}</button>
+                <button type="button" class="block w-full border-0 bg-transparent px-3 py-2 text-start text-[14px] text-danger hover:bg-light"
+                  (click)="openDeleteModal(row.code)">{{ 'web.common.delete' | translate }}</button>
+              </div>
+            </div>
             <span *ngSwitchDefault>{{ row[col.key] }}</span>
           </ng-container>
         </ng-template>
@@ -98,3 +109,5 @@
     </div>
   </div>
 </app-filter-drawer>
+<app-delete-confirmation *ngIf="deleteModal" (cancelled)="closeDeleteModal()" (confirmed)="deleterecord()">
+</app-delete-confirmation>

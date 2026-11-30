@@ -9,7 +9,9 @@ import { ColumnMenuComponent } from '../../../../shared/components/column-menu/c
 import { SpaceAvailability, SpaceRow } from '../spaces.data';
 import { Common_TabsService } from '../../../portfolio/services/common_tabs.service';
 import { CommonService } from '../../../../services/common.service';
-import { TranslateModule } from '@ngx-translate/core';
+import { TranslateModule, TranslateService } from '@ngx-translate/core';
+import { ToastrService } from 'ngx-toastr';
+import { DeleteConfirmationComponent } from '../../../../shared/components/delete-confirmation/delete-confirmation.component';
 
 @Component({
   selector: 'app-spaces',
@@ -23,6 +25,7 @@ import { TranslateModule } from '@ngx-translate/core';
     SharedTableComponent,
     FilterDrawerComponent,
     ColumnMenuComponent,
+    DeleteConfirmationComponent,
     TranslateModule
   ],
   templateUrl: './spaces.component.html'
@@ -31,7 +34,9 @@ export class SpacesComponent implements OnInit {
   constructor(
     private router: Router,
     private commontabservice: Common_TabsService,
-    private commonService: CommonService
+    private commonService: CommonService,
+    private toastr: ToastrService,
+    private translate: TranslateService
   ) {}
 
   searchQuery = '';
@@ -285,6 +290,8 @@ export class SpacesComponent implements OnInit {
   }
 
   openActionId: string | null = null;
+  deleteModal = false;
+  deleteCode = '';
 
   toggleRowAction(id: string, event: Event): void {
     event.stopPropagation();
@@ -299,6 +306,47 @@ export class SpacesComponent implements OnInit {
   goToEdit(id: string): void {
     this.openActionId = null;
     void this.router.navigate(['/bookings/spaces/create'], { queryParams: { code: id } });
+  }
+
+  openDeleteModal(id: string): void {
+    this.openActionId = null;
+    this.deleteCode = id;
+    this.deleteModal = true;
+  }
+
+  closeDeleteModal(): void {
+    this.deleteModal = false;
+    this.deleteCode = '';
+  }
+
+  deleterecord(): void {
+    if (!this.deleteCode) return;
+    const code = this.deleteCode;
+    this.deleteModal = false;
+    this.commontabservice.getMasterByType({
+      typeId: 71,
+      filterId: 22,
+      filterText: code,
+      filterText1: ''
+    }).subscribe({
+      next: (res: any) => {
+        if (res?.statusCode == 200 && res?.objResult?.table?.[0]) {
+          if (res.objResult.table[0].error_code == '-300') {
+            this.toastr.error(res.objResult.table[0].msg);
+            return;
+          }
+          this.toastr.success(res.objResult.table[0].msg || this.translate.instant('web.common.msgMarkedInactiveSuccess'));
+          this.deleteCode = '';
+          this.loadSpaces();
+        } else {
+          this.toastr.error(res?.message || this.translate.instant('web.common.lblNoRecordsFound'));
+        }
+      },
+      error: (err) => {
+        console.error('Error deleting space:', err);
+        this.toastr.error('Failed to delete space');
+      }
+    });
   }
 
   @HostListener('document:click')

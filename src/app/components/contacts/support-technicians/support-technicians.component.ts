@@ -14,6 +14,7 @@ import { FilterDrawerComponent } from '../../../shared/components/filter-drawer/
 import { Common_TabsService } from '../../portfolio/services/common_tabs.service';
 import { DeleteConfirmationComponent } from '../../../shared/components/delete-confirmation/delete-confirmation.component';
 import { BulkImportModalComponent } from '../../../shared/components/bulk-import-modal/bulk-import-modal.component';
+import { ExportService } from '../../../shared/services/export.service';
 export interface Technician {
   id: number;
   code: string;
@@ -41,6 +42,18 @@ export class SupportTechniciansComponent implements OnInit, OnDestroy {
   private toastr = inject(ToastrService);
   private commontabservice = inject(Common_TabsService);
   private translate = inject(TranslateService);
+  private exportService = inject(ExportService);
+  exportTechnicians(): void {
+    this.exportService.open({
+      title: 'Support Technicians',
+      fileName: 'support_technicians',
+      featureId: 'SUPPORT_TECHNICIANS',
+      resultKey: 'support_technicians',
+      rows: this.paginatedTechnicians,
+      columns: this.tableColumns,
+      searchKeyword: this.searchQuery
+    });
+  }
   currentUser: AuthPayload | null = null;
   searchQuery: string = '';
   showColumnDropdown: boolean = false;
