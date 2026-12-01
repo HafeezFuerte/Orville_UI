@@ -36,6 +36,7 @@ export interface EmployeeSearchResponse {
 })
 export class AuthService {
   private apiUrl = `${environment.apiurl}api/UnAuthorized/login`;
+  private forgotpasswordapi = `${environment.apiurl}api/UnAuthorized/forgot_password`;
   baseUrl: string = environment.apiurl;
   commonData: any;
 
@@ -65,6 +66,27 @@ export class AuthService {
             userCode:res.objResult.user_Code,
             currencyCode: res.objResult.currency_code
           }; 
+          return res;
+        }
+      }),
+      catchError((err) => {
+        console.error('API login error:', err);
+        return throwError(() => err);
+      })
+    );
+  }
+  forgot_password(userName: string): Observable<any> {
+    const body:any = {};
+    body.username= userName;
+    body.password="password" ;
+    body.userid= 1,
+    body.company_id= 1,
+    body.clientId= "74BB6922",
+    body.source= "web",
+    body.languageid= 1;
+    return this.http.post<any>(this.forgotpasswordapi, body).pipe(
+      tap((res) => {
+        if (res["statusCode"] == "200") { 
           return res;
         }
       }),
