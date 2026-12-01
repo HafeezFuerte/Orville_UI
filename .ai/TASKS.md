@@ -5,6 +5,13 @@ Old Cursor plans were all marked completed and were not imported as active tasks
 
 ## IN PROGRESS
 
+### TASK-20261201-01 — Work Order Details exact Figma WO v3 (legacy removed)
+Owner/last agent: Cursor
+Started: 2026-12-01
+Status: All main WO tabs designed to Figma: Summary, Tasks, Plans(+child), Actuals(+child), Financial `398:8976`, Metrics `398:9689`, Related, History `398:11115`. Popups Assign / **View More `397:15346` pixel-matched** / New Task / Select→Add done. Start/Pause/Resolve still deferred. **Uncommitted.**
+Files: `work-order-detail.component.{html,scss,ts}`, `src/assets/images/work-order-detail/v3/`
+Next step: real-login QA; commit on request; next = Start/Pause/Resolve popups.
+
 ### TASK-20261024-01 — Static Messages & Table Columns Localization to i18n
 Owner/last agent: Antigravity
 Started: 2026-10-24

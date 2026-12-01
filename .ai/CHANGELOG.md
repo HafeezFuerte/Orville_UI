@@ -1,7 +1,137 @@
 # Cross-Agent Changelog
  
 Append-only. Newest entry at the top. Keep entries short; no pasted conversations.
- 
+
+## 2026-12-01 — Cursor, View More Details popup pixel match (397:15346)
+
+Task: Pixel-match Work Order Details (View more) modal to Figma Portals `397:15346`.
+1. Fixed flex-shrink clipping of Primary/Other/SLA/Procurement sections inside 544px body.
+2. Locked spacing/typography: 960×811 stack, card 769, head/nav/body/foot, 4-col 202×56, footer Close/Update sizes.
+3. Changed: `work-order-detail.component.scss`, `.ai/*`. CDP-verified vs Figma. **Uncommitted.**
+4. Next: Start/Pause/Resolve; commit on request.
+
+## 2026-12-01 — Cursor, Financial / Metrics / History tab designs
+
+Task: Analyze canvas `397:12340` tab frames and implement remaining tab section designs.
+1. Financial `398:8976`: Quote/Invoice gold subtabs + view toggle + empty Quote/Invoice.
+2. Metrics `398:9689`: SLA Metrics + Status Log tables (Figma sample rows/chips).
+3. History `398:11115`: History & audit filters + audit timeline; assets `lock.svg`, `calendar.svg`.
+4. Changed: `work-order-detail.component.{html,scss,ts}`, `v3/lock.svg`, `v3/calendar.svg`, `.ai/*`.
+5. Next: Start/Pause/Resolve; commit on request.
+
+## 2026-12-01 — Cursor, Actuals Plans-style child tabs (398:8263)
+
+Task: Add Actuals Items/Tools/Services/Labors/Misc child tabs using Plans subtab design; match Figma Actuals Items used table.
+1. Child tabs + Inventory Request / Return Items; Items used (5) sample rows + Filter/+ Select Item + total.
+2. Empty Tools/Services/Labors/Misc with Select CTAs → shared select/detail modals targeting Actuals lists.
+3. Changed: `work-order-detail.component.{html,scss,ts}`, `.ai/*`. Browser-verified. **Uncommitted.**
+4. Next: Start/Pause/Resolve; commit on request.
+
+## 2026-12-01 — Cursor, Plans Tools/Services/Labors/Misc select→add popups
+
+Task: Finish Plans child-tab empty states + Select→Next→Detail (or Misc direct) from canvas `397:12340` / Portals WO v3.
+1. Tools `Select Tool Types` → `Add Tools` (`404:8324`); Services → `Add Services` (`404:8371`); Labors `Select Craft` → `Labor Details` (`404:8427`); Misc → `Miscellaneous Cost` (`404:8496`).
+2. Shared select catalog modal by kind; detail form switches fields (storeroom / duration / craft+rate / misc cost).
+3. Save writes into per-tab plan lists; browser-verified. **Uncommitted.**
+4. Changed: `work-order-detail.component.{html,scss,ts}`, `.ai/*`.
+5. Next: Start/Pause/Resolve; commit on request.
+
+## 2026-12-01 — Cursor, Add Items popup after Select Item Next
+
+Task: Implement Figma `404:8271` Add Items modal as next step after Select Item Types → Next.
+1. Flow: Select Item → Next opens Add Items; Back returns to Select; Save writes qty/storeroom/price into Plans list.
+2. Fields: Item Type (locked + search), Quantity*, Storeroom, Unit Price + AED.
+3. Changed: `work-order-detail.component.{html,scss,ts}`, `v3/arrow-back.svg`, `.ai/*`.
+4. Next: Start/Pause/Resolve; commit on request.
+
+## 2026-12-01 — Cursor, Tasks/Plans tabs + New Task / Select Item popups
+
+Task: Implement Figma Tasks `398:6837`, Plans `398:7550`, New Task `404:8549`, Select Item Types `403:14703`.
+1. Tasks empty + Add Task → New Task modal (name/desc/criticality/asset/toggle/photo validation).
+2. Plans Items underline tabs + Inventory Request; Select Item → catalog modal with radio rows/search/Next.
+3. Assets: package/filter/radio/toggle; frontend-only task/plan lists after Save/Next.
+4. Changed: `work-order-detail.component.{html,scss,ts}`, `v3/*`, `.ai/*`.
+5. Next: Start/Pause/Resolve; commit on request.
+
+## 2026-12-01 — Cursor, Assign Supervisor + View More Details popups
+
+Task: Implement Figma popups `397:15159` (Assign Supervisor) and `397:15346` (Work Order Details / View more).
+1. Assign modal: supervisor + update supervisor selects, Cancel/Save; status Open → Awaiting Technician on save; wired from Assign / Re-assign CTAs.
+2. Details modal (960px): ID/status badges, Print, section pills, Primary/Other/SLA/Procurement field grids, Close + Update Workorder.
+3. Changed: `work-order-detail.component.{html,scss,ts}`, `v3/camera.svg`, `v3/folder.svg`, `.ai/*`.
+4. Next: Start/Pause/Resolve popups; commit on request.
+
+## 2026-12-01 — Cursor, Open Summary pixel spacing (Figma 397:12341)
+
+Task: Exact card/section spacing vs Open Summary frame.
+1. Gaps: page 20, left cards 20, right cards 16, columns 24; header pad 25; title 28px; card pad 21.
+2. Changed: `work-order-detail.component.{html,scss}`, `.ai/*`.
+3. Next: commit on request; remaining status popups.
+
+## 2026-12-01 — Cursor, Update Workorder popup (Figma 397:15086)
+
+Task: Implement Update Workorder modal from Figma node `397:15086`.
+1. Modal overlay with Figma fields/footer; seed from detail payload; frontend-only Save.
+2. Status/notes panel kept for workflow actions (separate from this modal).
+3. Changed: `work-order-detail.component.{html,scss,ts}`, `v3/search.svg`, `v3/plus-close.svg`, `.ai/*`.
+4. Next: Assign/Start/Pause/Resolve popups; commit on request.
+
+## 2026-12-01 — Cursor, WO v3 missed status Summaries + alignment
+
+Task: Analyze Figma canvas `397:12340`; implement missed designs and fix alignment.
+1. Added status chrome for Awaiting Technician, Awaiting Work Start, On Hold (header + Current Action cards + Responsibility empty technician).
+2. Alignment: summary `1fr / 344px` + 24px gap; orange `--warn` action card; SLA copy; Open “Update Workorder”.
+3. Changed: `work-order-detail.component.{html,scss,ts}`, `.ai/*`.
+4. Deferred: Assign/Start/Pause/Resolve popups; Plans filled tables; IR pages on same canvas.
+5. Next: real-login QA; commit on request.
+
+## 2026-12-01 — Cursor, WO v3 Figma visual QA + WIP right-rail fix
+
+Task: Test live WO detail vs Figma Open/WIP/Related/Tasks; fix mismatches found.
+1. Open Summary + Related + Tasks: layout/copy largely match Figma; QA used seeded sample (no real login).
+2. WIP gap fixed: Current Action card (`IN PROGRESS · TIMER RUNNING`) + Responsibility Re-assign with Supervisor/Technician rows (Figma `397:14369` / `397:14391`).
+3. Related aliases: `storeRoom` / `creator` on inventory/PO cells.
+4. Changed: `work-order-detail.component.{html,scss}`, `.ai/HANDOFF.md`, `.ai/TASKS.md`.
+5. Next: real-login permission QA; commit on request.
+
+## 2026-12-01 — Cursor, Work Order Details Related List (Figma)
+
+Task: Implement Related tab from Figma `398:10402` Related List accordion.
+1. Sections: Work Order Cost, Work Permit, Inventory Request, Purchase Request, Purchase Order, Quote, Dependent Work Orders.
+2. Accordion + count pills + Columns/View all + tables/empty states; map existing detail payload arrays when present.
+3. Changed: `work-order-detail.component.{html,scss,ts}`, v3 `chevron-down`/`arrow-link`, `.ai/HANDOFF.md`.
+4. Next: visual QA; commit on request.
+
+## 2026-12-01 — Cursor, Work Order Details exact Figma rebuild (legacy deleted)
+
+Task: User asked to delete older WO details design and implement exact Figma `397:12341` (file `WCse5k1I3DsAzytJwo6Nyj`), frontend-only, no old data sections.
+1. Removed legacy tabs/tables/modals (Messages/Notes/Quotations/Inventory/Attachments, media/costs under Summary, notes/attachments components).
+2. Summary now matches Figma: primary details + Comments/Attachments empty; right rail Action Required, Responsibility, Location, Time, Cost, Latest activity.
+3. Kept Figma tabs Tasks/Plans/Actuals/Financial/Metrics/Related/History as empty/content shells; status-aware header + workflow.
+4. Changed: `work-order-detail.component.{html,scss,ts}`, v3 icons (`pin`, `wallet`, `arrow-info`), `.ai/*`.
+5. Next: logged-in visual QA; commit on request.
+
+## 2026-12-01 — Cursor, Work Order Details WO v3 full redesign (updated Figma)
+
+Task: Full Facility work-order detail redesign from updated Figma `WCse5k1I3DsAzytJwo6Nyj` (`397:12340` canvas; tabs Tasks `398:6837`, Plans `398:7550`, Actuals `398:8263`, Financial `398:8976`, Metrics `398:9689`, Related `398:10402`, History `398:11115`).
+1. Replaced tabs with Summary | Tasks | Plans | Actuals | Financial | Metrics | Related | History; pill active tab; WIP workflow stepper.
+2. Header: Open Update/PDF/Next-step; WIP Create Child WO + Resolve + Technician Pause/Resume.
+3. Mapped existing data into Financial/Related/History/Actuals; Notes/Attachments/Messages preserved under Related.
+4. Changed: `work-order-detail.component.{html,scss,ts}`, `src/assets/images/work-order-detail/v3/*`, `.ai/*`.
+5. Next: logged-in Figma review; popup redesigns; commit on request.
+
+## 2026-12-01 — Cursor, Work Order Details WO v3 Summary (1A)
+
+Task: Redesign Facility work-order detail Summary to Figma WO v3 (`WCse5k1I3DsAzytJwo6Nyj` nodes `397:12341` Open, `397:13968` WIP).
+1. Rebuilt page chrome: breadcrumb, header card, meta strip, Next-step CTA (Assign Supervisor) / WIP Pause+Resolve.
+2. Summary two-column: Work order details + View more, assignment callout, Latest activity; preserved media/costs/time/invoices under Summary.
+3. Kept legacy tabs: Messages, Notes, Quotations, Inventory Request, Attachments. Frontend-only.
+4. Changed:
+   - `src/app/components/facility/work-orders/work-order-detail/work-order-detail.component.{html,scss,ts}`
+   - `src/assets/images/work-order-detail/v3/*`
+   - `.ai/HANDOFF.md`, `.ai/TASKS.md`, `.ai/CHANGELOG.md`
+5. Superseded later same day by full tab redesign (see entry above).
+
 ## 2026-11-07 — Antigravity, Merge Conflict Resolution (Teammate Commit 534c030d)
 
 Task: Resolve git merge conflicts resulting from pulling teammate's commit `534c030d` (`Publish/Unpublish Properties & delete in workorder`):

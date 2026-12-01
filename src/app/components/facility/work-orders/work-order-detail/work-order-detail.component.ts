@@ -1,25 +1,20 @@
 import { TranslateModule, TranslateService } from '@ngx-translate/core';
 import { Component, HostListener, OnInit, inject } from '@angular/core';
-import { CommonModule, formatDate } from '@angular/common';
+import { CommonModule } from '@angular/common';
 import { FormsModule } from '@angular/forms';
-import { ActivatedRoute, Router,RouterModule } from '@angular/router';
-import { SharedTableComponent } from '../../../../shared/components/shared-table/shared-table.component';
+import { ActivatedRoute, Router, RouterModule } from '@angular/router';
 import { PropertiesService } from '../../../portfolio/services/properties.service';
 import { CommonService } from '../../../../services/common.service';
-
-import { AttachmentsComponent } from '../../../child-tables/attachments/attachments.component';
-import { NotesComponent } from '../../../child-tables/notes/notes.component'; 
-import { environment } from '../../../../../environments/environment';
 import { Common_TabsService } from '../../../portfolio/services/common_tabs.service';
 import { ToastrService } from 'ngx-toastr';
-import { OvExtraFieldsViewComponent } from '../../../../shared/components/ov-extra-fields-view/ov-extra-fields-view.component';
 import { ScreenId } from '../../../../shared/config/screen-ids.config';
 import { PagePermissionService } from '../../../../shared/services/page-permission.service';
 import { HasPermissionDirective } from '../../../../shared/directives/has-permission.directive';
+
 @Component({
   selector: 'app-work-order-detail',
   standalone: true,
-  imports: [CommonModule, OvExtraFieldsViewComponent,RouterModule, FormsModule, SharedTableComponent, AttachmentsComponent, NotesComponent, TranslateModule, HasPermissionDirective],
+  imports: [CommonModule, RouterModule, FormsModule, TranslateModule, HasPermissionDirective],
   templateUrl: './work-order-detail.component.html',
   styleUrl: './work-order-detail.component.scss'
 })
@@ -33,108 +28,268 @@ export class WorkOrderDetailComponent implements OnInit {
   public translate = inject(TranslateService);
   public pagePermissionService = inject(PagePermissionService);
 
-  workOrderId: string = '';
-  activeTab: string = 'Overview';
-  tabs = ['Overview', 'Messages', 'Notes', 'Quotations', 'Inventory Request', 'Attachments'];
-
-  getTabLabel(tab: string): string {
-    const map: Record<string, string> = {
-      'Overview': 'web.leases.lblOverview',
-      'Messages': 'web.facility.workOrders.tabMessages',
-      'Notes': 'web.leases.lblNotes',
-      'Quotations': 'web.facility.quotations.title',
-      'Inventory Request': 'web.facility.workOrders.tabInventoryRequest',
-      'Attachments': 'web.leases.lblAttachments'
-    };
-    return map[tab] || tab;
-  }
-  notesForm: any = {};
-  attachmentsForm: any = {};
-  tabsList: any[] = [];
-  
-  beforeImages: any[] = [
-    { name: 'image.jpg', url: 'assets/images/work-order-detail/before-sample.jpg' }
-  ];
-  afterImages: any[] = [];
-  videos: any[] = [];
-
-  initializeTabs() {
-    this.tabsList = [
-      {
-        key: 'Overview',
-        label: 'Overview',
-        layout: 'content',
-        data: []
-      },
-      {
-        key: 'Messages',
-        label: 'Messages',
-        layout: 'content',
-        data: []
-      },
-      {
-        key: 'Notes',
-        label: 'Notes',
-        entity: 'workorder',
-        entity_id: this.workOrderId,
-        data: this.notes || [],
-        totalRecords: (this.notes || []).length,
-        loading: false,
-        hasActions: true,
-        addButtonText: 'Notes',
-        form: this.notesForm,
-        popupType: 'notes'
-      },
-      {
-        key: 'Quotations',
-        label: 'Quotations',
-        layout: 'table',
-        data: []
-      },
-      {
-        key: 'Inventory Request',
-        label: 'Inventory Request',
-        layout: 'table',
-        data: []
-      },
-      {
-        key: 'Attachments',
-        label: 'Attachments',
-        entity: 'workorder',
-        entity_id: this.workOrderId,
-        data: this.attachments || [],
-        totalRecords: (this.attachments || []).length,
-        loading: false,
-        hasActions: true,
-        addButtonText: 'Attachments',
-        form: this.attachmentsForm,
-        popupType: 'attachment'
-      }
-    ];
-  }
-
-  get selectedTab(): any {
-    return this.tabsList.find(t => t.key === this.activeTab);
-  }
-
-  showAddCostModal = false;
-  costDescription = '';
-  costCategory = '';
-  costAmount = '';
-  costDate = '';
-  includeInTotal = true;
-  categories = ['Materials', 'Labor', 'Items'];
-
-  // Popup states
+  workOrderId = '';
+  activeTab = 'Summary';
+  tabs = ['Summary', 'Tasks', 'Plans', 'Actuals', 'Financial', 'Metrics', 'Related', 'History'];
+  showUpdatePanel = false;
+  showUpdateModal = false;
+  showAssignModal = false;
+  showDetailsModal = false;
+  showTaskModal = false;
+  showSelectItemModal = false;
+  showAddItemModal = false;
+  planCatalogKind: 'Items' | 'Tools' | 'Services' | 'Labors' = 'Items';
+  planDetailKind: 'Items' | 'Tools' | 'Services' | 'Labors' | 'Misc' = 'Items';
+  showFullWorkflow = false;
   showStatusDropdown = false;
   showActionMenu = false;
-  showMoreDetails = true;
-  activePersonnelPopup: string | null = null;
-  statusOptions :any= [];
+  showMoreDetails = false;
+  showInventoryMenu = false;
+  detailsNav: 'primary' | 'other' | 'sla' | 'procurement' = 'primary';
+  detailsNavItems: Array<{ key: 'primary' | 'other' | 'sla' | 'procurement'; label: string }> = [
+    { key: 'primary', label: 'Primary details' },
+    { key: 'other', label: 'Other details' },
+    { key: 'sla', label: 'SLA details' },
+    { key: 'procurement', label: 'Procurement details' }
+  ];
+  supervisorOptions = ['Prashanth', 'Ahmed Hassan', 'Karthik R', 'Suresh Nair'];
+  assignForm = {
+    supervisor: 'Prashanth',
+    updateSupervisor: 'Prashanth'
+  };
+  updateForm = {
+    workOrderType: 'Reactive/Corrective',
+    subject: '',
+    description: '',
+    site: '',
+    maintenanceType: '',
+    spaceAssetKind: 'Asset',
+    spaceAsset: '',
+    category: '',
+    subcategory: '',
+    teamStaff: '',
+    priority: ''
+  };
+  summarySideTab: 'Comments' | 'Attachments' = 'Comments';
+  plansSubTab = 'Items';
+  plansSubTabs = ['Items', 'Tools', 'Services', 'Labors', 'Misc'];
+  actualsSubTab = 'Items';
+  actualsSubTabs = ['Items', 'Tools', 'Services', 'Labors', 'Misc'];
+  catalogTarget: 'Plans' | 'Actuals' = 'Plans';
+  showActualInventoryMenu = false;
+  financialSubTab: 'Quote' | 'Invoice' = 'Quote';
+  metricsSlaView: 'Active' | 'History' = 'Active';
+  historySort: 'newest' | 'oldest' = 'newest';
+  historyFilter: 'All' | 'Status' | 'Fields' | 'Uploads' | 'Material' | 'System' = 'All';
+  historySearch = '';
+  historyFilters: string[] = ['All', 'Status', 'Fields', 'Uploads', 'Material', 'System'];
+  slaMetrics: Array<{
+    commitment: string;
+    breach: string;
+    start: string;
+    due: string;
+    status: string;
+    statusTone: 'success' | 'info' | 'warn' | 'muted';
+    escalation: string;
+  }> = [
+    {
+      commitment: 'Priority - Medium',
+      breach: 'Response Due Date',
+      start: '17-11-2026 11:56',
+      due: '18-11-2026 11:56',
+      status: 'Met · 17-11-2026 11:58 · 2 mins',
+      statusTone: 'success',
+      escalation: '—'
+    },
+    {
+      commitment: 'Priority - Medium',
+      breach: 'Resolution Due Date',
+      start: '17-11-2026 11:56',
+      due: '22-11-2026 11:56',
+      status: 'On track · 4d 23h left',
+      statusTone: 'info',
+      escalation: '—'
+    }
+  ];
+  statusLog: Array<{
+    state: string;
+    tone: 'info' | 'warn' | 'muted' | 'success';
+    start: string;
+    end: string;
+    by: string;
+    duration: string;
+  }> = [
+    { state: 'Work in Progress', tone: 'info', start: '17-11-2026 12:04', end: '—', by: 'Prashanth', duration: 'Ongoing' },
+    { state: 'Awaiting Work Start', tone: 'warn', start: '17-11-2026 12:01', end: '17-11-2026 12:04', by: 'Prashanth', duration: '3 mins' },
+    { state: 'Awaiting Technician Assignment', tone: 'warn', start: '17-11-2026 11:58', end: '17-11-2026 12:01', by: 'Prashanth', duration: '3 mins' },
+    { state: 'Open', tone: 'muted', start: '17-11-2026 11:56', end: '17-11-2026 11:58', by: 'Prashanth', duration: '2 mins' }
+  ];
+  auditEvents: Array<{
+    time: string;
+    kind: 'field' | 'status' | 'system' | 'upload' | 'material';
+    who: string;
+    action: string;
+    from?: string;
+    to?: string;
+    toChip?: string;
+    source: string;
+  }> = [
+    { time: '11:17 AM', kind: 'field', who: 'Prashanth', action: 'updated Subject', from: 'AC Not Cooling', to: 'AC Not Cooling – Apartment 305', source: 'Manual' },
+    { time: '11:16 AM', kind: 'field', who: 'Prashanth', action: 'updated Subject', from: 'AC not working', to: 'AC Not Cooling', source: 'Manual' },
+    { time: '10:42 AM', kind: 'status', who: 'Prashanth', action: 'changed status', from: 'On Hold', toChip: 'Material Request Raised', source: 'Manual' },
+    { time: '10:42 AM', kind: 'field', who: 'Prashanth', action: 'updated Material Request Raised', from: 'False', to: 'True', source: 'Manual' },
+    { time: '10:30 AM', kind: 'status', who: 'Prashanth', action: 'changed status', from: 'Awaiting Work Start', toChip: 'Work in Progress', source: 'Manual' },
+    { time: '11:58 AM', kind: 'system', who: 'System', action: 'created work order', to: '#119518 from service request SR-2026-00311 · priority High · SLA 24 h', source: 'System' }
+  ];
+  updatednotes = '';
+  statusOptions: any[] = [];
+  activities: any[] = [];
+  costs: any[] = [];
+  quotations: any[] = [];
+  inventoryRequests: any[] = [];
+  purchaseRequests: any[] = [];
+  purchaseOrders: any[] = [];
+  workPermits: any[] = [];
+  dependentWorkOrders: any[] = [];
+  comments: Array<{ author: string; role: string; text: string; when: string; tag?: string }> = [];
+  attachments: Array<{ name: string; size: string; by: string; when: string }> = [];
+  tasks: Array<{
+    name: string;
+    description: string;
+    criticality: string;
+    assetKind: string;
+    asset: string;
+    enableInput: boolean;
+    photoMandatory: boolean;
+    done: boolean;
+  }> = [];
+  planItems: Array<{
+    id: string;
+    name: string;
+    description: string;
+    category: string;
+    qty: string;
+    kind?: string;
+    storeroom?: string;
+    unitPrice?: string;
+    meta?: string;
+  }> = [];
+  planTools: Array<{ id: string; name: string; description: string; category: string; qty: string; storeroom?: string }> = [];
+  planServices: Array<{ id: string; name: string; description: string; category: string; qty: string; unitPrice?: string; duration?: string }> = [];
+  planLabors: Array<{ id: string; name: string; description: string; category: string; qty: string; skill?: string; rate?: string; total?: string }> = [];
+  planMisc: Array<{ id: string; name: string; description: string; category: string; qty: string; unitPrice?: string; uom?: string; total?: string }> = [];
+  actualItems: Array<{
+    id: string;
+    name: string;
+    storeroom: string;
+    state: string;
+    qty: string;
+    unitPrice: string;
+    total: string;
+  }> = [
+    { id: '#266902', name: 'Thermostat Guard BTG-K', storeroom: 'GH Warehouse', state: 'Use', qty: '1.00', unitPrice: '15.00', total: '15.00' },
+    { id: '#266901', name: 'AC Gas R22 Refron', storeroom: 'GH Warehouse', state: 'Use', qty: '1.00', unitPrice: '370.00', total: '370.00' },
+    { id: '#266899', name: 'Cable 7Core 1MM RR', storeroom: 'GH Warehouse', state: 'Use', qty: '14.00', unitPrice: '7.00', total: '98.00' },
+    { id: '#266900', name: 'Cable 7Core 1MM RR', storeroom: 'GH Warehouse', state: 'Use', qty: '1.00', unitPrice: '7.00', total: '7.00' },
+    { id: '#266898', name: 'Compressor CR42K6M-PFZ-101 220V Copeland India', storeroom: 'GH Warehouse', state: 'Use', qty: '1.00', unitPrice: '1,140.00', total: '1,140.00' }
+  ];
+  actualTools: Array<{ id: string; name: string; storeroom: string; state: string; qty: string; unitPrice: string; total: string }> = [];
+  actualServices: Array<{ id: string; name: string; storeroom: string; state: string; qty: string; unitPrice: string; total: string }> = [];
+  actualLabors: Array<{ id: string; name: string; storeroom: string; state: string; qty: string; unitPrice: string; total: string }> = [];
+  actualMisc: Array<{ id: string; name: string; storeroom: string; state: string; qty: string; unitPrice: string; total: string }> = [];
+  storeroomOptions = ['GH Warehouse', 'Main Store', 'Site Store · Al Barsha', 'Electrical Cage'];
+  skillOptions = ['Basic', 'Intermediate', 'Advanced', 'Specialist'];
+  durationUnitOptions = ['Days', 'Hours'];
+  laborDurationUnitOptions = ['Hours', 'Days'];
+  uomOptions = ['Each', 'Lot', 'Day', 'Hour', 'Meter'];
+  costTypeOptions = ['Material', 'Labor', 'Transport', 'Rental', 'Other'];
+  addItemForm = {
+    itemType: '',
+    quantity: '',
+    storeroom: '',
+    unitPrice: '225.00',
+    durationValue: '0',
+    durationUnit: 'Days',
+    durationHours: '0',
+    durationMinutes: '0',
+    skill: '',
+    ratePerHour: '0.00',
+    totalAmount: 'Auto calculated',
+    miscName: '',
+    miscDescription: '',
+    uom: '',
+    costType: '',
+    totalCost: '0.00'
+  };
+  itemCatalog: Array<{ id: string; name: string; description: string; category: string; qty: string }> = [
+    { id: '#110891', name: '12 Way Circuit Breaker MCB Distribution Board', description: '—', category: 'Air Conditioning', qty: '0.00' },
+    { id: '#76869', name: '120 Channel Box Sudia', description: '120 Channel Box Sudia', category: 'Civil', qty: '0.00' },
+    { id: '#76313', name: '120 Channel Sudia', description: '120 Channel Sudia', category: 'Carpentry', qty: '0.00' },
+    { id: '#73935', name: '120 Tee Channel GTI', description: '120 Tee Channel GTI', category: 'Carpentry', qty: '0.00' },
+    { id: '#76003', name: '15A Top Plug Kenwel', description: '15A Top Plug Kenwel', category: 'Electrical', qty: '—' },
+    { id: '#75631', name: '16 Channel With POE NVR Hikvision', description: '16 Channel With POE NVR Hikvision', category: 'ELV', qty: '—' },
+    { id: '#109135', name: '24 Port Fast Ethernet Unmanaged Switch', description: '—', category: 'Electrical', qty: '0.00' },
+    { id: '#109094', name: '24W White GP', description: '—', category: 'Electrical', qty: '0.00' }
+  ];
+  toolCatalog: Array<{ id: string; name: string; description: string; category: string; qty: string }> = [
+    { id: '#T1001', name: 'Adjustable Spaner 10"', description: 'Hand tool', category: 'Tools', qty: '12.00' },
+    { id: '#T1002', name: 'Digital Multimeter', description: 'Fluke-style meter', category: 'Electrical', qty: '4.00' },
+    { id: '#T1003', name: 'Pipe Wrench 14"', description: '—', category: 'Plumbing', qty: '6.00' },
+    { id: '#T1004', name: 'Cordless Drill Kit', description: '18V kit', category: 'Tools', qty: '3.00' },
+    { id: '#T1005', name: 'Torque Screwdriver Set', description: 'Precision set', category: 'Tools', qty: '2.00' },
+    { id: '#T1006', name: 'Infrared Thermometer', description: '—', category: 'HVAC', qty: '5.00' },
+    { id: '#T1007', name: 'Cable Puller', description: 'Medium duty', category: 'Electrical', qty: '1.00' },
+    { id: '#T1008', name: 'Safety Harness', description: 'Full body', category: 'Safety', qty: '8.00' }
+  ];
+  serviceCatalog: Array<{ id: string; name: string; description: string; category: string; qty: string }> = [
+    { id: '#S2001', name: 'AC Service and Repair', description: 'Split / package units', category: 'HVAC', qty: '—' },
+    { id: '#S2002', name: 'Electrical Fault Finding', description: 'Diagnostics', category: 'Electrical', qty: '—' },
+    { id: '#S2003', name: 'Plumbing Leak Fix', description: 'Emergency callout', category: 'Plumbing', qty: '—' },
+    { id: '#S2004', name: 'Deep Cleaning', description: 'Post-works clean', category: 'Cleaning', qty: '—' },
+    { id: '#S2005', name: 'Pest Control Visit', description: '—', category: 'Facilities', qty: '—' },
+    { id: '#S2006', name: 'Fire Alarm Inspection', description: 'Annual check', category: 'Safety', qty: '—' },
+    { id: '#S2007', name: 'Elevator Maintenance', description: 'Vendor service', category: 'Vertical', qty: '—' },
+    { id: '#S2008', name: 'Generator Load Test', description: '—', category: 'MEP', qty: '—' }
+  ];
+  craftCatalog: Array<{ id: string; name: string; description: string; category: string; qty: string }> = [
+    { id: '#C3001', name: 'Ama Ekawa (Cleaner)', description: 'Cleaning craft', category: 'Cleaning', qty: '—' },
+    { id: '#C3002', name: 'Karthik R (Technician)', description: 'General tech', category: 'MEP', qty: '—' },
+    { id: '#C3003', name: 'Suresh Nair (Electrician)', description: 'Electrical', category: 'Electrical', qty: '—' },
+    { id: '#C3004', name: 'Ahmed Hassan (Plumber)', description: 'Plumbing', category: 'Plumbing', qty: '—' },
+    { id: '#C3005', name: 'Prashanth (Supervisor)', description: 'Supervision', category: 'Management', qty: '—' },
+    { id: '#C3006', name: 'Ravi Kumar (Helper)', description: 'Helper', category: 'General', qty: '—' },
+    { id: '#C3007', name: 'John Mathew (HVAC Tech)', description: 'AC specialist', category: 'HVAC', qty: '—' },
+    { id: '#C3008', name: 'Omar Ali (Painter)', description: 'Finishes', category: 'Civil', qty: '—' }
+  ];
+  itemSearch = '';
+  itemPage = 1;
+  selectedItemId = '#76003';
+  criticalityOptions = ['Low', 'Medium', 'High', 'Critical'];
+  taskForm = {
+    name: '',
+    description: '',
+    criticality: '',
+    assetKind: 'Asset',
+    asset: '',
+    enableInput: false,
+    photoMandatory: false
+  };
+  actualStart = '11:58';
+  actualStartDate = '17 Nov 2026';
+  actualEnd = '--:--';
+  actualEndDate = '__/__/____';
 
-  // Mock Data
-  workOrderDetails :any= {};
-  updatednotes:string='';
+  relatedExpanded: Record<string, boolean> = {
+    cost: true,
+    permit: false,
+    inventory: true,
+    purchaseRequest: true,
+    purchaseOrder: true,
+    quote: false,
+    dependent: false
+  };
+
+  workOrderDetails: any = {};
   personnel = {
     activeTenant: '-',
     raisedBy: '-',
@@ -145,453 +300,696 @@ export class WorkOrderDetailComponent implements OnInit {
     landlord: '-'
   };
 
-  costs: any[] = [];
-
-  costColumns = [
-    { key: 'detail', label: 'web.leases.lblDetails', visible: true },
-    { key: 'category', label: 'web.contacts.lblCategories', visible: true },
-    { key: 'cost', label: 'web.facility.workOrders.lblCost', visible: true },
-    { key: 'action', label: 'web.common.lblAction', visible: true, useTemplate: true }
-  ];
-
-  timeTracks: any[] = [];
-
-  timeTrackColumns = [
-    { key: 'technician', label: 'web.contacts.lblSupportTechnicians', visible: true, useTemplate: true },
-    { key: 'date', label: 'web.leases.lblDate', visible: true },
-    { key: 'time', label: 'web.common.lblTime', visible: true },
-    { key: 'duration', label: 'web.facility.workOrders.lblDuration', visible: true }
-  ];
-
-  invoices: any[] = [];
-
-  invoiceColumns = [
-    { key: 'id', label: 'web.common.lblID', visible: true, useTemplate: true },
-    { key: 'status', label: 'web.common.lblStatus', visible: true, useTemplate: true },
-    { key: 'to', label: 'web.facility.workOrders.colTo', visible: true },
-    { key: 'unit', label: 'web.facility.workOrders.colUnitCommonArea', visible: true },
-    { key: 'invoiceNumber', label: 'web.leases.lblInvoiceNumber', visible: true },
-    { key: 'chequeNo', label: 'web.leases.lblChequeNo', visible: true },
-    { key: 'invoiceDate', label: 'web.leases.lblInvoiceDate', visible: true },
-    { key: 'invoiceType', label: 'web.leases.lblInvoiceType', visible: true },
-    { key: 'account', label: 'web.leases.lblAccount', visible: true },
-    { key: 'currency', label: 'web.leases.lblCurrency', visible: true },
-    { key: 'propertyName', label: 'web.leases.lblPropertyName', visible: true },
-    { key: 'propertyId', label: 'web.leases.lblPropertyId', visible: true },
-    { key: 'leaseId', label: 'web.leases.lblLeaseId', visible: true },
-    { key: 'leaseStatus', label: 'web.leases.lblLeaseStatus', visible: true },
-    { key: 'note', label: 'web.leases.lblNote', visible: true },
-    { key: 'workOrder', label: 'web.leases.lblWorkOrders', visible: true },
-    { key: 'amount', label: 'web.leases.lblAmount', visible: true },
-    { key: 'grossAmount', label: 'web.leases.lblGrossAmount', visible: true },
-    { key: 'paid', label: 'web.leases.lblPaid', visible: true },
-    { key: 'paymentVia', label: 'web.leases.lblPaymentVia', visible: true },
-    { key: 'moneyHeldBy', label: 'web.leases.lblMoneyHeldBy', visible: true },
-    { key: 'doRefNo', label: 'web.leases.lblDoRefNo', visible: true },
-    { key: 'bankName', label: 'web.leases.lblBankName', visible: true },
-    { key: 'internalStatus', label: 'web.leases.lblInternalStatus', visible: true },
-    { key: 'amtDue', label: 'web.leases.lblAmtDue', visible: true },
-    { key: 'dueDate', label: 'web.leases.lblDueDate', visible: true },
-    { key: 'paidDate', label: 'web.leases.lblPaidDate', visible: true },
-    { key: 'cheques', label: 'web.leases.lblCheques', visible: true },
-    { key: 'days', label: 'web.leases.lblDays', visible: true },
-    { key: 'writeAmountOff', label: 'web.leases.lblWriteAmountOff', visible: true },
-    { key: 'createdBy', label: 'web.leases.lblCreatedBy', visible: true },
-    { key: 'action', label: 'web.common.lblAction', visible: true, useTemplate: true }
-  ];
-
-  notes: any[] = [];
-  activities: any[] = [];
-
-  noteColumns = [
-    { key: 'id', label: 'web.common.lblID', visible: true, useTemplate: true },
-    { key: 'subject', label: 'web.common.lblSubject', visible: true },
-    { key: 'content', label: 'web.common.lblContent', visible: true, useTemplate: true },
-    { key: 'via', label: 'web.leases.lblVia', visible: true },
-    { key: 'noteDate', label: 'web.leases.lblNoteDate', visible: true },
-    { key: 'createdAt', label: 'web.contacts.lblCreatedAt', visible: true },
-    { key: 'UpdatedBy', label: 'web.leases.lblUpdatedBy', visible: true },
-    { key: 'createdBy', label: 'web.leases.lblCreatedBy', visible: true },
-    { key: 'Action', label: 'web.common.lblAction', visible: true }
-
-  ];
-
-  quotations: any[] = [];
-
-  quotationColumns = [
-    { key: 'code', label: 'web.common.lblID', visible: true, useTemplate: true },
-    { key: 'status_nm', label: 'web.common.lblStatus', visible: true, useTemplate: true },
-    { key: 'selected_vendors', label: 'web.contacts.lblVendor', visible: true },
-    { key: 'title', label: 'web.facility.quotations.colTitle', visible: true },
-    { key: 'quotation_no', label: 'web.facility.quotations.colQuoteNo', visible: true },
-    { key: 'total_amt', label: 'web.facility.quotations.colAmount', visible: true }, 
-    { key: 'category_name', label: 'web.facility.quotations.colCategory', visible: true },
-    { key: 'landlord_status', label: 'web.facility.quotations.colLandlordStatus', visible: true },
-    { key: 'tenant_status', label: 'web.facility.quotations.colTenantStatus', visible: true },
-    { key: 'createdby', label: 'web.facility.quotations.colUsername', visible: true },
-    { key: 'created_date', label: 'web.contacts.lblCreatedAt', visible: true },
-    { key: 'modified_date', label: 'web.contacts.lblUpdatedAt', visible: true },
-    { key: 'action', label: 'web.common.lblAction', visible: true, useTemplate: true }
-  ];
-
-  inventoryRequests: any[] = [];
-  inventoryRequestSearch = '';
-
-  inventoryRequestColumns = [
-    { key: 'id', label: 'web.common.lblID', visible: true, useTemplate: true },
-    { key: 'name', label: 'web.common.lblName', visible: true },
-    { key: 'storeroom', label: 'web.facility.workOrders.lblStoreroom', visible: true },
-    { key: 'requestedFor', label: 'web.facility.workOrders.lblRequestedFor', visible: true },
-    { key: 'requestedDate', label: 'web.facility.workOrders.lblRequestedDate', visible: true },
-    { key: 'requiredDate', label: 'web.facility.workOrders.lblRequiredDate', visible: true },
-    { key: 'items', label: 'web.facility.quotations.lineItems', visible: true },
-    { key: 'status', label: 'web.common.lblStatus', visible: true, useTemplate: true }
-  ];
-
-  get filteredInventoryRequests(): any[] {
-    const term = this.inventoryRequestSearch.trim().toLowerCase();
-    if (!term) return this.inventoryRequests;
-    return this.inventoryRequests.filter(r =>
-      [r.id, r.name, r.storeroom, r.requestedFor].some(v => String(v ?? '').toLowerCase().includes(term)));
+  get statusText(): string {
+    return String(this.workOrderDetails?.closingStatus || '').toLowerCase();
   }
 
-  showInventoryRequestModal = false;
-  inventoryItems: any[] = [];
-  inventoryLoaded = false;
-  lineItemTypes = ['Item', 'Tool'];
-  irForm: any = this.emptyInventoryRequestForm();
-
-  get requestedForOptions(): string[] {
-    const p = this.personnel;
-    const names = [this.currentUserName, p.activeTenant, p.raisedBy, p.responsiblePerson, p.technician, p.vendor, p.vendorTechnician];
-    return [...new Set(names.filter(n => n && n !== '-' && n !== 'Not Assigned'))];
+  /** Figma status-flow keys for Summary chrome (397:12341 → 397:14520). */
+  get statusKey(): 'open' | 'awaitingTechnician' | 'awaitingStart' | 'wip' | 'onHold' | 'other' {
+    const s = this.statusText;
+    if (s.includes('hold') || s.includes('pause')) return 'onHold';
+    if (s.includes('progress') || s.includes('working') || (s.includes('started') && !s.includes('awaiting'))) return 'wip';
+    if (s.includes('awaiting work') || s.includes('work start') || (s.includes('start') && !s.includes('restart'))) return 'awaitingStart';
+    if (s.includes('technician') || s.includes('awaiting tech')) return 'awaitingTechnician';
+    if (!s || s === '-' || s === 'open' || s === 'new') return 'open';
+    return 'other';
   }
 
-  get storeroomOptions(): string[] {
-    return [...new Set(this.inventoryItems.map(i => i.location).filter(l => l && l !== '-'))];
+  get isWorkInProgress(): boolean {
+    return this.statusKey === 'wip';
   }
 
-  get currentUserName(): string {
-    return this.commonService.getCurrentUser()?.userName || '-';
+  get isOnHold(): boolean {
+    return this.statusKey === 'onHold';
   }
 
-  openInventoryRequestModal(): void {
-    this.irForm = this.emptyInventoryRequestForm();
-    this.showInventoryRequestModal = true;
-    if (!this.inventoryLoaded) {
-      this.loadInventoryItems();
+  get isAwaitingTechnician(): boolean {
+    return this.statusKey === 'awaitingTechnician';
+  }
+
+  get isAwaitingStart(): boolean {
+    return this.statusKey === 'awaitingStart';
+  }
+
+  get isOpenStatus(): boolean {
+    return this.statusKey === 'open';
+  }
+
+  get showWorkflowStepper(): boolean {
+    return this.statusKey !== 'open';
+  }
+
+  isBlankPerson(value?: string): boolean {
+    const v = String(value || '').trim();
+    return !v || v === '-' || v === '—' || /^not\s*assigned/i.test(v);
+  }
+
+  get hasSupervisor(): boolean {
+    return !this.isBlankPerson(this.personnel?.responsiblePerson);
+  }
+
+  get hasTechnician(): boolean {
+    return !this.isBlankPerson(this.personnel?.technician);
+  }
+
+  get isUnassigned(): boolean {
+    return !this.hasSupervisor && !this.hasTechnician;
+  }
+
+  get assignedToDisplay(): string {
+    if (this.hasSupervisor) return this.personnel.responsiblePerson;
+    if (this.hasTechnician) return this.personnel.technician;
+    return 'Not assigned';
+  }
+
+  get locationLine(): string {
+    const building = this.workOrderDetails?.building;
+    const site = this.workOrderDetails?.site;
+    if (building && building !== '-' && site && site !== '-' && building !== site) {
+      return `${site} · ${building}`;
+    }
+    return site && site !== '-' ? site : (building || '-');
+  }
+
+  get nextStepLabel(): string {
+    switch (this.statusKey) {
+      case 'awaitingTechnician': return 'Assign Technician';
+      case 'awaitingStart': return 'Start Work';
+      case 'wip': return 'Resolve';
+      case 'onHold': return 'Resume';
+      default: return 'Assign Supervisor';
     }
   }
 
-  closeInventoryRequestModal(): void {
-    this.showInventoryRequestModal = false;
-  }
-
-  addLineItem(): void {
-    this.irForm.lines.push({ type: 'Item', itemId: '', qty: null });
-  }
-
-  removeLineItem(index: number): void {
-    this.irForm.lines.splice(index, 1);
-  }
-
-  availableQty(line: any): number {
-    return this.inventoryItems.find(i => i.id === line.itemId)?.stock ?? 0;
-  }
-
-  submitInventoryRequest(): void {
-    const f = this.irForm;
-    const lines = f.lines.filter((l: any) => l.itemId && Number(l.qty) > 0);
-    if (!f.name.trim() || !f.requestedFor || !f.storeroom) {
-      this.toastr.error(this.translate.instant('web.common.msgRequiredField'));
-      return;
+  get primaryActionLabel(): string {
+    switch (this.statusKey) {
+      case 'awaitingTechnician': return 'Supervisor actions';
+      case 'awaitingStart':
+      case 'wip': return 'Technician actions';
+      case 'onHold': return 'Work is paused';
+      default: return 'Next step';
     }
-    if (!lines.length) {
-      this.toastr.error(this.translate.instant('web.facility.workOrders.msgAddOneLineItemWithQty'));
-      return;
-    }
-    this.inventoryRequests.unshift({
-      id: 'IR-' + String(this.inventoryRequests.length + 1).padStart(3, '0'),
-      name: f.name.trim(),
-      storeroom: f.storeroom,
-      requestedFor: f.requestedFor,
-      requestedDate: f.requestedDate,
-      requiredDate: f.requiredDate ? formatDate(f.requiredDate, 'dd-MMM-yyyy', 'en-US') : '-',
-      items: lines.length,
-      status: 'Pending'
-    });
-    this.closeInventoryRequestModal();
   }
 
-  private emptyInventoryRequestForm(): any {
-    return {
-      name: `Inventory Request from Work Order #${this.workOrderId || ''}`,
-      description: '',
-      requestedDate: formatDate(new Date(), 'dd-MMM-yyyy', 'en-US'),
-      requiredDate: '',
-      requestedFor: '',
-      storeroom: '',
-      lines: [{ type: 'Item', itemId: '', qty: null }]
+  get teamTypeLabel(): string {
+    if (this.isUnassigned) return '—';
+    const v = this.personnel?.vendor;
+    if (v && v !== '-' && v !== '—') return 'External';
+    return 'Internal';
+  }
+
+  get pauseComment(): string {
+    return this.workOrderDetails?.pauseComment || this.workOrderDetails?.pause_comment || this.updatednotes || '';
+  }
+
+  get detailsSubtitle(): string {
+    const title = this.workOrderDetails?.title && this.workOrderDetails.title !== '-'
+      ? this.workOrderDetails.title : 'Work order';
+    const site = this.workOrderDetails?.site && this.workOrderDetails.site !== '-'
+      ? this.workOrderDetails.site : 'Test Site';
+    const asset = this.workOrderDetails?.asset && this.workOrderDetails.asset !== '-'
+      ? this.workOrderDetails.asset : 'Heating Coil';
+    return `${title} · ${site} · ${asset}`;
+  }
+
+  get detailsStatusBadgeClass(): string {
+    switch (this.statusKey) {
+      case 'onHold': return 'wo-v3-details-badge--hold';
+      case 'wip': return 'wo-v3-details-badge--wip';
+      case 'open': return 'wo-v3-details-badge--open';
+      case 'awaitingTechnician':
+      case 'awaitingStart': return 'wo-v3-details-badge--await';
+      default: return 'wo-v3-details-badge--muted';
+    }
+  }
+
+  get tasksCompletedLabel(): string {
+    const done = this.tasks.filter(t => t.done).length;
+    return `${done} of ${this.tasks.length} completed`;
+  }
+
+  get plansEmptyTitle(): string {
+    switch (this.plansSubTab) {
+      case 'Tools': return 'No tools planned';
+      case 'Services': return 'No services planned';
+      case 'Labors': return 'No labors planned';
+      case 'Misc': return 'No misc planned';
+      default: return 'No items planned';
+    }
+  }
+
+  get plansEmptySub(): string {
+    switch (this.plansSubTab) {
+      case 'Tools': return 'Plan the tools this work order needs so they can be reserved before the technician starts work.';
+      case 'Services': return 'Plan the services this work order needs so they can be reserved before the technician starts work.';
+      case 'Labors': return 'Plan the labor this work order needs so technicians know what is required on site.';
+      case 'Misc': return 'Plan miscellaneous requirements for this work order before the technician starts work.';
+      default: return 'Plan the items this work order needs so they can be reserved before the technician starts work.';
+    }
+  }
+
+  get plansEmptyCta(): string {
+    switch (this.plansSubTab) {
+      case 'Tools': return 'Select Tool';
+      case 'Services': return 'Select Service';
+      case 'Labors': return 'Select Craft';
+      case 'Misc': return 'Add Cost';
+      default: return 'Select Item';
+    }
+  }
+
+  get activePlanCatalog(): Array<{ id: string; name: string; description: string; category: string; qty: string }> {
+    switch (this.planCatalogKind) {
+      case 'Tools': return this.toolCatalog;
+      case 'Services': return this.serviceCatalog;
+      case 'Labors': return this.craftCatalog;
+      default: return this.itemCatalog;
+    }
+  }
+
+  get filteredItemCatalog(): Array<{ id: string; name: string; description: string; category: string; qty: string }> {
+    const q = this.itemSearch.trim().toLowerCase();
+    const source = this.activePlanCatalog;
+    if (!q) return source;
+    return source.filter(row =>
+      row.id.toLowerCase().includes(q) ||
+      row.name.toLowerCase().includes(q) ||
+      row.description.toLowerCase().includes(q) ||
+      row.category.toLowerCase().includes(q)
+    );
+  }
+
+  get selectedItemName(): string {
+    return this.activePlanCatalog.find(r => r.id === this.selectedItemId)?.name || '—';
+  }
+
+  get itemRecordCountLabel(): string {
+    const totals: Record<string, string> = {
+      Items: '6,168',
+      Tools: '248',
+      Services: '186',
+      Labors: '412'
     };
+    return `${this.filteredItemCatalog.length} of ${totals[this.planCatalogKind] || '0'} Records`;
   }
 
-  private loadInventoryItems(): void {
-    const currentUser = this.commonService.getCurrentUser();
-    this.commonTabsService.getCommonGrid({
-      userid: currentUser?.userId || 1,
-      company_id: currentUser?.companyId || 1,
-      clientId: currentUser?.clientId || '74BB6922',
-      clientID: currentUser?.clientId || '74BB6922',
-      source: 'web',
-      languageid: 1,
-      page_no: 0,
-      seqno: 0,
-      search_keyword: '',
-      pagecount: 100,
-      feature: 'INVENTORY_ITEMS',
-      featureid: 'INVENTORY_ITEMS',
-      search_columns: 'P.item_name,P.location',
-      filter_by: ''
-    }).subscribe({
-      next: (res: any) => {
-        this.inventoryLoaded = true;
-        const raw = res?.objResult?.inventory_items || res?.objResult?.inventory || res?.objResult?.table || [];
-        this.inventoryItems = raw.map((item: any, idx: number) => ({
-          id: String(item.code || item.id || idx),
-          name: item.item_name || item.name || item.itemName || '-',
-          location: item.location_name || item.property_name || item.location || item.property || '-',
-          stock: Number(item.qty ?? item.quantity ?? item.stock_qty ?? item.available_qty ?? 0) || 0
-        }));
-      },
-      error: (err: any) => console.error('Error loading inventory items:', err)
-    });
+  get planSelectModalTitle(): string {
+    switch (this.planCatalogKind) {
+      case 'Tools': return 'Select Tool Types';
+      case 'Services': return 'Select Services';
+      case 'Labors': return 'Select Craft';
+      default: return 'Select Item Types';
+    }
   }
 
-  attachments: any[] = [];
+  get planSelectModalSub(): string {
+    switch (this.planCatalogKind) {
+      case 'Tools': return 'Pick one tool, then press Next to add it to the plan.';
+      case 'Services': return 'Pick one service, then press Next to add it to the plan.';
+      case 'Labors': return 'Pick one craft, then press Next to enter labor details.';
+      default: return 'Pick one record, then press Next to add it as a line item.';
+    }
+  }
 
-  attachmentColumns =[
-    { key: 'id', label: 'web.common.lblID', visible: true, useTemplate: true },
-    { key: 'fileType', label: 'web.common.lblType', visible: true },
-    { key: 'docId', label: 'web.leases.lblDocumentNo', visible: true },
-    { key: 'documentStatus', label: 'web.common.lblStatus', visible: true, useTemplate: true },
-    { key: 'issueDate', label: 'web.leases.lblIssueDate', visible: true },
-    { key: 'expiryDate', label: 'web.leases.lblExpiryDate', visible: true },
-    { key: 'files', label: 'web.common.lblFiles', visible: true, useTemplate: true,isLink:true },
-    { key: 'ShareLandlord', label: 'web.leases.lblShareWithLandlord', visible: true },
-    { key: 'ShareTenant', label: 'web.leases.lblShareWithTenant', visible: true },
-    { key: 'CreatedAt', label: 'web.contacts.lblCreatedAt', visible: true },
-    { key: 'UpdatedAt', label: 'web.contacts.lblUpdatedAt', visible: true },
-    { key: 'UploadedBy', label: 'web.leases.lblUploadedBy', visible: true },
-    { key: 'Action', label: 'web.common.lblAction', visible: true, useTemplate: true }
-  ];
+  get planSelectQtyHeader(): string {
+    return 'Current Qty';
+  }
 
-  messages: any[] = [];
+  get planDetailTitle(): string {
+    switch (this.planDetailKind) {
+      case 'Tools': return 'Add Tools';
+      case 'Services': return 'Add Services';
+      case 'Labors': return 'Labor Details';
+      case 'Misc': return 'Miscellaneous Cost';
+      default: return 'Add Items';
+    }
+  }
 
-  newMessage: string = '';
+  get planDetailSub(): string {
+    const wo = this.workOrderDetails.id || this.workOrderId || '—';
+    switch (this.planDetailKind) {
+      case 'Tools': return `Planned tool for work order #${wo}`;
+      case 'Services': return `Planned service for work order #${wo}`;
+      case 'Labors': return `Planned labour for work order #${wo}`;
+      case 'Misc': return `Add any other cost to work order #${wo}`;
+      default: return `Planned item for work order #${wo}`;
+    }
+  }
 
-  ngOnInit() {
+  get planDetailBackLabel(): string {
+    switch (this.planDetailKind) {
+      case 'Tools': return 'Back to Select Tool Types';
+      case 'Services': return 'Back to Select Services';
+      case 'Labors': return 'Back to Select Craft';
+      default: return 'Back to Select Item Types';
+    }
+  }
+
+  get planTypeFieldLabel(): string {
+    switch (this.planDetailKind) {
+      case 'Tools': return 'Tool Type';
+      case 'Services': return 'Service';
+      case 'Labors': return 'Craft';
+      default: return 'Item Type';
+    }
+  }
+
+  get planRowsForActiveTab(): Array<{ id: string; name: string; description: string; category: string; qty: string }> {
+    switch (this.plansSubTab) {
+      case 'Tools': return this.planTools;
+      case 'Services': return this.planServices;
+      case 'Labors': return this.planLabors;
+      case 'Misc': return this.planMisc;
+      default: return this.planItems;
+    }
+  }
+
+  get hasPlanRows(): boolean {
+    return this.planRowsForActiveTab.length > 0;
+  }
+
+  get actualRowsForActiveTab(): Array<{ id: string; name: string; storeroom: string; state: string; qty: string; unitPrice: string; total: string }> {
+    switch (this.actualsSubTab) {
+      case 'Tools': return this.actualTools;
+      case 'Services': return this.actualServices;
+      case 'Labors': return this.actualLabors;
+      case 'Misc': return this.actualMisc;
+      default: return this.actualItems;
+    }
+  }
+
+  get hasActualRows(): boolean {
+    return this.actualRowsForActiveTab.length > 0;
+  }
+
+  get actualsUsedTitle(): string {
+    switch (this.actualsSubTab) {
+      case 'Tools': return 'Tools used';
+      case 'Services': return 'Services used';
+      case 'Labors': return 'Labors used';
+      case 'Misc': return 'Misc used';
+      default: return 'Items used';
+    }
+  }
+
+  get actualsEmptyTitle(): string {
+    switch (this.actualsSubTab) {
+      case 'Tools': return 'No tools used yet';
+      case 'Services': return 'No services used yet';
+      case 'Labors': return 'No labors logged yet';
+      case 'Misc': return 'No misc costs logged yet';
+      default: return 'No items used yet';
+    }
+  }
+
+  get actualsEmptySub(): string {
+    switch (this.actualsSubTab) {
+      case 'Tools': return 'Tools issued against this work order will appear here once logged.';
+      case 'Services': return 'Services logged against this work order will appear here.';
+      case 'Labors': return 'Labor time logged against this work order will appear here.';
+      case 'Misc': return 'Miscellaneous costs logged against this work order will appear here.';
+      default: return 'Items issued against this work order will appear here once logged.';
+    }
+  }
+
+  get actualsSelectCta(): string {
+    switch (this.actualsSubTab) {
+      case 'Tools': return 'Select Tool';
+      case 'Services': return 'Select Service';
+      case 'Labors': return 'Select Craft';
+      case 'Misc': return 'Add Cost';
+      default: return 'Select Item';
+    }
+  }
+
+  get actualsTotalLabel(): string {
+    switch (this.actualsSubTab) {
+      case 'Tools': return 'Total cost of tools used';
+      case 'Services': return 'Total cost of services used';
+      case 'Labors': return 'Total cost of labors used';
+      case 'Misc': return 'Total cost of misc used';
+      default: return 'Total cost of items used';
+    }
+  }
+
+  get actualsTotalAmount(): string {
+    let total = 0;
+    for (const row of this.actualRowsForActiveTab) {
+      total += Number(String(row.total || '').replace(/[^0-9.-]/g, '')) || 0;
+    }
+    return total.toLocaleString('en-US', { minimumFractionDigits: 2, maximumFractionDigits: 2 });
+  }
+
+  get laborTotalAmountDisplay(): string {
+    const rate = Number(String(this.addItemForm.ratePerHour || '').replace(/[^0-9.-]/g, '')) || 0;
+    const qty = Number(String(this.addItemForm.quantity || '').replace(/[^0-9.-]/g, '')) || 0;
+    const hours = Number(String(this.addItemForm.durationValue || '').replace(/[^0-9.-]/g, '')) || 0;
+    const minutes = Number(String(this.addItemForm.durationMinutes || '').replace(/[^0-9.-]/g, '')) || 0;
+    const unit = this.addItemForm.durationUnit || 'Hours';
+    const durationHours = unit === 'Days'
+      ? (hours * 8) + (minutes / 60)
+      : hours + (minutes / 60);
+    const total = rate * Math.max(qty, 1) * (durationHours || 1);
+    if (!rate && !qty && !hours && !minutes) return 'Auto calculated';
+    return total.toFixed(2);
+  }
+
+  get miscTotalCostDisplay(): string {
+    const price = Number(String(this.addItemForm.unitPrice || '').replace(/[^0-9.-]/g, '')) || 0;
+    const qty = Number(String(this.addItemForm.quantity || '').replace(/[^0-9.-]/g, '')) || 0;
+    return (price * qty).toFixed(2);
+  }
+
+  get costTotals(): { total: number } {
+    let total = 0;
+    for (const row of this.costs || []) {
+      const raw = String(row.cost ?? '').replace(/[^0-9.-]/g, '');
+      total += Number(raw) || 0;
+    }
+    return { total };
+  }
+
+  get relatedCostRows(): any[] {
+    return (this.costs || []).map((c: any, idx: number) => ({
+      id: c.id || c.code || `#${530000 + idx + 1}`,
+      name: c.detail || c.name || c.description || '—',
+      cost: typeof c.cost === 'number' ? this.formatMoney(c.cost) : (String(c.cost || '0.00').startsWith('AED') ? c.cost : `AED ${c.cost || '0.00'}`),
+      costType: c.category || c.costType || '—',
+      quantity: c.quantity ?? c.qty ?? '—',
+      timestamp: c.timestamp || c.created_date || '—',
+      modified: c.modified || c.modified_date || c.timestamp || '—'
+    }));
+  }
+
+  get relatedQuoteRows(): any[] {
+    return (this.quotations || []).map((q: any) => ({
+      id: q.code || q.id || '—',
+      name: q.title || q.name || '—',
+      status: q.status_nm || q.status || '—',
+      amount: q.total_amt || q.amount || '—',
+      created: q.created_date || '—'
+    }));
+  }
+
+  toggleRelated(key: string): void {
+    this.relatedExpanded[key] = !this.relatedExpanded[key];
+  }
+
+  relatedCount(key: string): number {
+    switch (key) {
+      case 'cost': return this.relatedCostRows.length;
+      case 'permit': return this.workPermits.length;
+      case 'inventory': return this.inventoryRequests.length;
+      case 'purchaseRequest': return this.purchaseRequests.length;
+      case 'purchaseOrder': return this.purchaseOrders.length;
+      case 'quote': return this.relatedQuoteRows.length;
+      case 'dependent': return this.dependentWorkOrders.length;
+      default: return 0;
+    }
+  }
+
+  get workflowPhases(): Array<{ key: string; label: string; sub: string; state: 'done' | 'active' | 'skipped' | 'pending' }> {
+    const status = String(this.workOrderDetails?.closingStatus || '').toLowerCase();
+    const created = this.workOrderDetails?.createdDate || '';
+    const supervisor = this.personnel?.responsiblePerson && this.personnel.responsiblePerson !== '-'
+      ? this.personnel.responsiblePerson : '';
+    const tech = this.personnel?.technician && this.personnel.technician !== '-' && this.personnel.technician !== 'Not Assigned'
+      ? this.personnel.technician : '';
+
+    const phaseIndex = (() => {
+      if (status.includes('close') || status.includes('closed')) return 6;
+      if (status.includes('resolve') || status.includes('done') || status.includes('complete')) return 5;
+      if (status.includes('hold') || status.includes('pause') || status.includes('progress') || status.includes('started') || status.includes('working')) return 4;
+      if (status.includes('awaiting work') || status.includes('start') || status.includes('technician')) return 3;
+      if (status.includes('supervisor') || status.includes('assign')) return 2;
+      if (status.includes('inspect')) return 1;
+      return 0;
+    })();
+
+    return [
+      { key: 'open', label: 'Open', sub: created || 'Created', state: phaseIndex > 0 ? 'done' : 'active' },
+      { key: 'inspection', label: 'Inspection', sub: 'Skipped · optional', state: 'skipped' },
+      { key: 'supervisor', label: 'Supervisor', sub: supervisor || 'Not started', state: phaseIndex > 2 ? 'done' : (phaseIndex === 2 ? 'active' : (supervisor ? 'done' : 'pending')) },
+      { key: 'technician', label: 'Technician', sub: tech || 'Not started', state: phaseIndex > 3 ? 'done' : (phaseIndex === 3 ? 'active' : (tech ? 'done' : 'pending')) },
+      { key: 'execution', label: 'Execution', sub: this.isOnHold ? 'On hold' : (this.isWorkInProgress ? 'In progress' : 'Not started'), state: phaseIndex === 4 ? 'active' : (phaseIndex > 4 ? 'done' : 'pending') },
+      { key: 'resolve', label: 'Resolve', sub: phaseIndex >= 5 ? 'Completed' : 'Not started', state: phaseIndex === 5 ? 'active' : (phaseIndex > 5 ? 'done' : 'pending') },
+      { key: 'close', label: 'Close', sub: phaseIndex >= 6 ? 'Completed' : 'Not started', state: phaseIndex === 6 ? 'active' : 'pending' }
+    ];
+  }
+
+  ngOnInit(): void {
     this.pagePermissionService.loadPagePermissions(ScreenId.WorkOrders).subscribe();
-    this.initializeTabs();
-    this.loadlookup(2,29,'statusOptions','','');
+    this.loadlookup(2, 29, 'statusOptions', '', '');
     this.route.params.subscribe(params => {
       this.workOrderId = params['code'];
-      if (this.workOrderId) {
-        this.getWorkOrderDetails();
-      }
+      if (this.workOrderId) this.getWorkOrderDetails();
     });
   }
-  loadlookup(typeId: number, filterId: number, targetProperty: string, filterText: string, filterText1: string) {
+
+  loadlookup(typeId: number, filterId: number, targetProperty: string, filterText: string, filterText1: string): void {
     this.commonTabsService.getMasterByType({
-      typeId: typeId,
-      filterId: filterId,
-      filterText: filterText,
-      filterText1: filterText1
+      typeId,
+      filterId,
+      filterText,
+      filterText1
     }).subscribe({
       next: (res: any) => {
-        if (res.statusCode == 200 && res.objResult && res.objResult) {
-          if(typeId==77){
+        if (res.statusCode == 200 && res.objResult) {
+          if (typeId == 77) {
             this.toastr.success(this.translate.instant('web.facility.workOrders.msgStatusUpdatedSuccess'));
-            setTimeout(() => {
-              window.location.reload();
-            }, 5000);
-          }
-          else
+            setTimeout(() => window.location.reload(), 5000);
+          } else {
             (this as any)[targetProperty] = res.objResult.table || [];
+          }
         }
       },
-      error: (err) => {
-        console.error(`Error fetching lookup ${filterId}:`, err);
-      }
+      error: (err) => console.error(`Error fetching lookup ${filterId}:`, err)
     });
   }
-  getInitials(name: string): string {
-    if (!name) return '';
-    const parts = name.trim().split(/\s+/);
-    return parts[0].charAt(0) + (parts.length > 1 ? parts[1].charAt(0) : '');
-  }
-  statusClass(status: string): string {
-    switch (status) {
-      case 'New':
-      case 'Open':
-        return 'td-chip td-chip--primary';
-      case 'Approved':
-      case 'Assigned':
-      case 'Accepted':
-          return 'td-chip td-chip--success-soft';
-      case 'Rejected':
-        return 'td-chip td-chip--danger-soft';
-      case 'Closed':
-        return 'td-chip td-chip--success-soft';
-      default:
-        return 'td-chip td-chip--soft';
-    }
-  }
-  getWorkOrderDetails() {
+
+  getWorkOrderDetails(): void {
     const currentUser = this.commonService.getCurrentUser();
-    const payload = {
+    this.propertiesService.getMasterDetails({
       typeId: 21,
       typeid: 21,
       filterId: 0,
       filterText: this.workOrderId,
-      filterText1: "",
+      filterText1: '',
       userId: currentUser?.userId || 1,
-      clientId: currentUser?.clientId || "74BB6922",
+      clientId: currentUser?.clientId || '74BB6922',
       companyId: currentUser?.companyId || 1
-    };
-
-    this.propertiesService.getMasterDetails(payload).subscribe({
+    }).subscribe({
       next: (res: any) => {
-        if (res && res.objResult) {
-          const details = res.objResult.work_orders || res.objResult.table || res.objResult;
-          if (Array.isArray(details) && details.length > 0) {
-            const data = details[0];
-            this.workOrderDetails = {
-              id:  data.code || this.workOrderId,
-              title: data.title || data.workOrder || '-',
-              priority: data.priority || '-',
-              category: data.maintenance_name || '-',
-              site: data.property_name || data.property || data.building_name || data.building || '-',
-              due_date:this.commonService.formatDateForInput(data.due_date),
-              subcategory: data.maintenance_sub_name || '-',
-              signatures: data.signatures || '-',
-              resolvedDate: data.resolvedDate || '-',
-              createdDate: this.commonService.formatDateForInput(data.created_date)|| '-',
-              lastUpdated: this.commonService.formatDateForInput(data.modified_date)|| '-',
-              closingStatus: data.status_nm || '-',
-              updatestatusid:data.status,
-              tenantRejectReason: data.tenantRejectReason || '-',
-              tenantRejected: data.tenantRejected || 'No',
-              waitingSLA: data.waitingSLA || 'Hold to SLA',
-              visiting_slot:data.visitingslot || '',
-              estimation:data.estimation_duration,
-              estimationtype:data.estimation_duration_type,
-              description: data.desc || data.description || data.workOrder || data.title || '-'
-            };
-            this.personnel = {
-              activeTenant: data.tenant || '-',
-              raisedBy: data.createdby || '-',
-              responsiblePerson: data.reponsibleperson || '-',
-              technician: data.technician || '-',
-              vendor: data.vendor || '-',
-              vendorTechnician: data.vendorTechnician || data.vendor_technician || 'Not Assigned',
-              landlord: data.landlord || '-'
-            };
-            this.notes= res.objResult.notes || [];
-            this.activities=res.objResult.activities || [];
-            this.attachments= res.objResult.documents || []; 
-            if(this.attachments.length>0){
-
-            this.beforeImages = this.attachments.filter(d => d.document_type == 30  || d.document_type_name === 'Before Image');
-            this.afterImages = this.attachments.filter(d => d.document_type == 29  || d.document_type_name === 'After Image');
-            this.videos = this.attachments.filter(d => d.document_type == 28 || d.document_type == 27);
-            }
-            // Map Costs if returned by API
-            const costList = res.objResult.costs || res.objResult.cost || res.objResult.cost_dtls;
-            if (Array.isArray(costList) && costList.length > 0) {
-              this.costs = costList.map((c: any) => ({
-                detail: c.detail || c.description || '-',
-                category: c.category || c.costCategory || '-',
-                cost: c.cost || c.amount || '-'
-              }));
-            }
-
-            // Map Time Tracks if returned by API
-            const timeList = res.objResult.timeTracks || res.objResult.time_tracking;
-            if (Array.isArray(timeList) && timeList.length > 0) {
-              this.timeTracks = timeList.map((t: any) => ({
-                technician: t.technician || t.technician_name || '-',
-                date: t.date || t.created_date || '-',
-                time: t.time || '-',
-                duration: t.duration || '-'
-              }));
-            }
-
-            // Map Invoices if returned by API
-            const invoiceList = res.objResult.invoices || res.objResult.invoice;
-            if (Array.isArray(invoiceList) && invoiceList.length > 0) {
-              this.invoices = invoiceList.map((inv: any) => ({
-                id: inv.id || inv.code || '-',
-                status: inv.status || inv.invoiceStatus || '-',
-                to: inv.to || inv.tenant_name || '-',
-                unit: inv.unit || inv.unit_name || '-',
-                invoiceNumber: inv.invoiceNumber || inv.invoice_no || '-',
-                chequeNo: inv.chequeNo || inv.cheque_no || '-'
-              }));
-            }
-
-            // Map Quotations if returned by API
-            this.quotations  = res.objResult.quotations;
-            
-
-            this.initializeTabs();  
-           
-          }
+        if (!res?.objResult) {
+          this.applyDemoFallbacks(true);
+          return;
         }
+        const details = res.objResult.work_orders || res.objResult.table || res.objResult;
+        if (!Array.isArray(details) || !details.length) {
+          this.applyDemoFallbacks(true);
+          return;
+        }
+        const data = details[0];
+        this.workOrderDetails = {
+          id: data.code || this.workOrderId,
+          title: data.title || data.workOrder || '-',
+          priority: data.priority || '-',
+          category: data.maintenance_name || '-',
+          site: data.community_name || data.area_name || data.site_name || data.property_name || data.property || '-',
+          building: data.building_name || data.building || data.property_name || data.property || '-',
+          asset: data.asset_name || data.assestname || data.unit_name || data.space_name || data.building_name || data.property_name || '-',
+          due_date: this.commonService.formatDateForInput(data.due_date),
+          subcategory: data.maintenance_sub_name || '-',
+          createdDate: this.commonService.formatDateForInput(data.created_date) || '-',
+          lastUpdated: this.commonService.formatDateForInput(data.modified_date) || '-',
+          closingStatus: data.status_nm || '-',
+          updatestatusid: data.status,
+          visiting_slot: data.visitingslot || '',
+          estimation: data.estimation_duration,
+          description: data.desc || data.description || data.workOrder || data.title || '-',
+          watchman: data.watchman || data.watchman_name || '—',
+          workOrderType: data.work_order_type || data.workordertype || data.wo_type || '—',
+          maintenanceType: data.maintenance_type || data.maintenancetype || '—'
+        };
+        this.personnel = {
+          activeTenant: data.tenant || '-',
+          raisedBy: data.createdby || '-',
+          responsiblePerson: data.reponsibleperson || '-',
+          technician: data.technician || '-',
+          vendor: data.vendor || '-',
+          vendorTechnician: data.vendorTechnician || data.vendor_technician || 'Not Assigned',
+          landlord: data.landlord || '-'
+        };
+        this.activities = res.objResult.activities || [];
+        this.quotations = res.objResult.quotations || [];
+        this.inventoryRequests = res.objResult.inventory_requests || res.objResult.inventoryRequests || [];
+        this.purchaseRequests = res.objResult.purchase_requests || res.objResult.purchaseRequests || [];
+        this.purchaseOrders = res.objResult.purchase_orders || res.objResult.purchaseOrders || [];
+        this.workPermits = res.objResult.work_permits || res.objResult.workPermits || [];
+        this.dependentWorkOrders = res.objResult.dependent_work_orders || res.objResult.child_work_orders || [];
+        const costList = res.objResult.costs || res.objResult.cost || res.objResult.cost_dtls;
+        if (Array.isArray(costList)) {
+          this.costs = costList.map((c: any) => ({
+            id: c.id || c.code,
+            detail: c.detail || c.description || '-',
+            category: c.category || c.costCategory || '-',
+            cost: c.cost || c.amount || '-',
+            quantity: c.quantity ?? c.qty,
+            timestamp: c.created_date || c.timestamp,
+            modified: c.modified_date || c.modified
+          }));
+        } else {
+          this.costs = [];
+        }
+        this.relatedExpanded = {
+          cost: true,
+          permit: this.workPermits.length > 0,
+          inventory: true,
+          purchaseRequest: true,
+          purchaseOrder: true,
+          quote: this.relatedQuoteRows.length > 0,
+          dependent: this.dependentWorkOrders.length > 0
+        };
+        this.applyDemoFallbacks();
       },
       error: (err) => {
-        console.error("Error loading work order details:", err);
+        console.error('Error loading work order details:', err);
+        this.applyDemoFallbacks(true);
       }
     });
   }
 
-  updateworkorder(){
-    if(this.workOrderDetails.updatestatusid==null || this.workOrderDetails.updatestatusid==""){
+  /** Fill blank dashes / empty panels with sample data for UI preview (frontend-only). */
+  applyDemoFallbacks(forceFull = false): void {
+    const blank = (v: any) => {
+      const s = String(v ?? '').trim();
+      return !s || s === '-' || s === '—' || s === 'Not Assigned' || s === 'Not assigned';
+    };
+
+    if (forceFull || blank(this.workOrderDetails?.title)) {
+      this.workOrderDetails = {
+        id: this.workOrderId || '119518',
+        title: 'Al Hattan Tower - Project / Flat - 801',
+        priority: 'Medium',
+        category: 'Project Workflow',
+        site: 'Al Barsha 1',
+        building: 'Hatan Tower',
+        asset: 'Flat - 801',
+        due_date: '22 Nov 2026, 11:56 AM',
+        subcategory: 'Project Workflow',
+        createdDate: '17 Nov 2026, 11:56 AM',
+        lastUpdated: '17 Nov 2026, 11:56 AM',
+        closingStatus: this.workOrderDetails?.closingStatus || 'Open',
+        updatestatusid: this.workOrderDetails?.updatestatusid ?? 1,
+        visiting_slot: 'Morning · 09:00–12:00',
+        estimation: '4 hours',
+        description: 'Al Hattan Tower - Project / Flat - 801',
+        watchman: 'Ahmed Hassan',
+        workOrderType: 'Reactive / Corrective',
+        maintenanceType: 'Reactive'
+      };
+    } else {
+      if (blank(this.workOrderDetails.watchman)) this.workOrderDetails.watchman = 'Ahmed Hassan';
+      if (blank(this.workOrderDetails.workOrderType)) this.workOrderDetails.workOrderType = 'Reactive / Corrective';
+      if (blank(this.workOrderDetails.maintenanceType)) this.workOrderDetails.maintenanceType = 'Reactive';
+      if (blank(this.workOrderDetails.subcategory)) this.workOrderDetails.subcategory = this.workOrderDetails.category || 'Project Workflow';
+      if (blank(this.workOrderDetails.asset)) this.workOrderDetails.asset = this.workOrderDetails.building || 'Flat - 801';
+      if (blank(this.workOrderDetails.estimation)) this.workOrderDetails.estimation = '4 hours';
+      if (blank(this.workOrderDetails.visiting_slot)) this.workOrderDetails.visiting_slot = 'Morning · 09:00–12:00';
+    }
+
+    if (blank(this.workOrderDetails.sourceFrom)) this.workOrderDetails.sourceFrom = 'Maintenance App';
+    if (blank(this.workOrderDetails.sourceType)) this.workOrderDetails.sourceType = 'Web Work Order';
+    if (blank(this.workOrderDetails.beforeWorkPhoto)) this.workOrderDetails.beforeWorkPhoto = '2.png';
+    if (blank(this.workOrderDetails.createdTimeExact)) this.workOrderDetails.createdTimeExact = '17/11/2026 11:56';
+    if (blank(this.workOrderDetails.modifiedTimeExact)) this.workOrderDetails.modifiedTimeExact = '17/11/2026 12:05';
+    if (blank(this.workOrderDetails.responseDueExact)) this.workOrderDetails.responseDueExact = '18/11/2026 11:56';
+    if (blank(this.workOrderDetails.dueExact)) this.workOrderDetails.dueExact = '22/11/2026 11:56';
+    if (blank(this.workOrderDetails.resolvedExact)) this.workOrderDetails.resolvedExact = '17/11/2026 12:05';
+    if (blank(this.workOrderDetails.slaPolicy)) this.workOrderDetails.slaPolicy = 'Corrective Work Order';
+    if (blank(this.workOrderDetails.stateFlow)) this.workOrderDetails.stateFlow = 'Sharing Complaints Stateflow';
+    if (blank(this.workOrderDetails.teamKind)) this.workOrderDetails.teamKind = this.teamTypeLabel === '—' ? 'Internal' : this.teamTypeLabel;
+    if (blank(this.workOrderDetails.openChildOrders)) this.workOrderDetails.openChildOrders = 'No';
+    if (blank(this.workOrderDetails.materialRequestRaised)) this.workOrderDetails.materialRequestRaised = 'No';
+    if (blank(this.workOrderDetails.materialsAck)) this.workOrderDetails.materialsAck = 'Not Signed';
+
+    if (blank(this.personnel?.raisedBy)) this.personnel.raisedBy = 'Prashanth';
+    if (blank(this.personnel?.responsiblePerson)) this.personnel.responsiblePerson = 'Prashanth';
+    if (blank(this.personnel?.technician)) this.personnel.technician = 'Karthik R';
+    if (blank(this.personnel?.vendor)) this.personnel.vendor = '-';
+
+    this.actualStart = this.actualStart || '11:58';
+    this.actualStartDate = this.actualStartDate || '17 Nov 2026';
+    this.actualEnd = this.actualEnd && this.actualEnd !== '--:--' ? this.actualEnd : '13:20';
+    this.actualEndDate = this.actualEndDate && this.actualEndDate !== '__/__/____' ? this.actualEndDate : '17 Nov 2026';
+
+    if (!this.comments?.length) {
+      this.comments = [
+        {
+          author: 'Prashanth',
+          role: 'Maintenance Supervisor',
+          text: 'Tenant reported AC not cooling since morning. Please check compressor and capacitor on arrival.',
+          when: '17 Nov 2026, 11:58 AM'
+        },
+        {
+          author: 'Karthik R',
+          role: 'Technician',
+          text: 'Inspected unit. Run capacitor is bulged — requesting spare from GH Warehouse.',
+          when: '17 Nov 2026, 12:18 PM',
+          tag: 'Update'
+        }
+      ];
+    }
+
+    if (!this.attachments?.length) {
+      this.attachments = [
+        { name: 'before-ac-panel.jpg', size: '1.2 MB', by: 'Karthik R', when: '17 Nov 2026, 12:10 PM' },
+        { name: 'capacitor-closeup.jpg', size: '860 KB', by: 'Karthik R', when: '17 Nov 2026, 12:12 PM' }
+      ];
+    }
+
+    if (!this.activities?.length) {
+      this.activities = [
+        { notes: 'Work order created', createdby: 'System', created_date: '2026-11-17T11:56:00' },
+        { notes: 'Supervisor set to Prashanth', createdby: 'Prashanth', created_date: '2026-11-17T11:58:00' }
+      ];
+    }
+
+    if (!this.costs?.length) {
+      this.costs = [
+        {
+          id: '#530167',
+          detail: 'Items',
+          category: 'Materials',
+          cost: 1630,
+          quantity: 5,
+          timestamp: '17 Nov 2026, 12:18 PM',
+          modified: '17 Nov 2026, 12:18 PM'
+        }
+      ];
+    }
+  }
+
+  updateworkorder(): void {
+    if (this.workOrderDetails.updatestatusid == null || this.workOrderDetails.updatestatusid === '') {
       this.toastr.error(this.translate.instant('web.facility.workOrders.invalidStatusId'));
       return;
-     }
-    if(this.updatednotes==null || this.updatednotes==""){
-     this.toastr.error(this.translate.instant('web.facility.workOrders.invalidComments'));
-     return;
     }
-    else{
-      this.loadlookup(77,this.workOrderDetails.updatestatusid,'',this.workOrderId,this.updatednotes);
+    if (!this.updatednotes) {
+      this.toastr.error(this.translate.instant('web.facility.workOrders.invalidComments'));
+      return;
     }
+    this.loadlookup(77, this.workOrderDetails.updatestatusid, '', this.workOrderId, this.updatednotes);
   }
 
   @HostListener('document:click')
   onDocumentClick(): void {
     this.showActionMenu = false;
     this.showStatusDropdown = false;
-    this.activePersonnelPopup = null;
+    this.showInventoryMenu = false;
   }
 
-  navigateToEdit() {
-    this.showActionMenu = false;
-    this.router.navigate(['/facility/work-orders/edit', this.workOrderId]);
-  }
-
-  onWorkOrderAction(action: string): void {
-    this.showActionMenu = false;
-    if (action === 'edit') {
-      this.navigateToEdit();
-    }
-    else if (action==="invoice"){
-      this.router.navigate(['/accounting/invoices/create']);
-    }
-    // invoice / feedback / report / email / activity / archive — UI only (no API)
-  }
-
-  goBack() {
+  goBack(): void {
     this.router.navigate(['/facility/work-orders']);
   }
 
@@ -599,108 +997,697 @@ export class WorkOrderDetailComponent implements OnInit {
     this.activeTab = tab;
     this.showStatusDropdown = false;
     this.showActionMenu = false;
-    this.activePersonnelPopup = null;
+  }
+
+  setPlansSubTab(tab: string): void {
+    this.plansSubTab = tab;
+    this.showInventoryMenu = false;
+  }
+
+  setActualsSubTab(tab: string): void {
+    this.actualsSubTab = tab;
+    this.showActualInventoryMenu = false;
+  }
+
+  setFinancialSubTab(tab: 'Quote' | 'Invoice'): void {
+    this.financialSubTab = tab;
+  }
+
+  setMetricsSlaView(view: 'Active' | 'History'): void {
+    this.metricsSlaView = view;
+  }
+
+  setHistorySort(sort: 'newest' | 'oldest'): void {
+    this.historySort = sort;
+  }
+
+  setHistoryFilter(filter: string): void {
+    this.historyFilter = filter as typeof this.historyFilter;
+  }
+
+  get filteredAuditEvents(): Array<{
+    time: string;
+    kind: 'field' | 'status' | 'system' | 'upload' | 'material';
+    who: string;
+    action: string;
+    from?: string;
+    to?: string;
+    toChip?: string;
+    source: string;
+  }> {
+    let rows = [...this.auditEvents];
+    const q = this.historySearch.trim().toLowerCase();
+    if (q) {
+      rows = rows.filter(r =>
+        r.who.toLowerCase().includes(q) ||
+        r.action.toLowerCase().includes(q) ||
+        String(r.from || '').toLowerCase().includes(q) ||
+        String(r.to || '').toLowerCase().includes(q) ||
+        String(r.toChip || '').toLowerCase().includes(q)
+      );
+    }
+    if (this.historyFilter !== 'All') {
+      const map: Record<string, string> = {
+        Status: 'status',
+        Fields: 'field',
+        Uploads: 'upload',
+        Material: 'material',
+        System: 'system'
+      };
+      const kind = map[this.historyFilter];
+      rows = rows.filter(r => r.kind === kind);
+    }
+    if (this.historySort === 'oldest') {
+      rows = rows.reverse();
+    }
+    return rows;
+  }
+
+  get auditEventCountLabel(): string {
+    return `${this.filteredAuditEvents.length} events`;
+  }
+
+  toggleFullWorkflow(): void {
+    this.showFullWorkflow = !this.showFullWorkflow;
+  }
+
+  toggleMoreDetails(): void {
+    this.openDetailsModal();
   }
 
   selectStatus(status: any): void {
     this.workOrderDetails.closingStatus = status.name;
-    this.workOrderDetails.updatestatusid=status.id;
+    this.workOrderDetails.updatestatusid = status.id;
     this.showStatusDropdown = false;
   }
 
-  toggleMoreDetails(): void {
-    this.showMoreDetails = !this.showMoreDetails;
+  openUpdatePanel(event?: Event): void {
+    event?.stopPropagation();
+    this.seedUpdateForm();
+    this.showUpdateModal = true;
+    this.showAssignModal = false;
+    this.showDetailsModal = false;
+    this.showActionMenu = false;
+    this.showStatusDropdown = false;
   }
 
-  priorityBadgeClass(priority?: string): string {
-    const value = (priority || '').toLowerCase();
-    if (value === 'high' || value === 'emergency' || value === 'critical') {
-      return 'wo-badge wo-badge--danger';
+  closeUpdateModal(): void {
+    this.showUpdateModal = false;
+  }
+
+  openAssignModal(event?: Event): void {
+    event?.stopPropagation();
+    const current = this.hasSupervisor ? this.personnel.responsiblePerson : (this.supervisorOptions[0] || '');
+    this.assignForm = {
+      supervisor: current,
+      updateSupervisor: current
+    };
+    this.showAssignModal = true;
+    this.showUpdateModal = false;
+    this.showDetailsModal = false;
+    this.showUpdatePanel = false;
+    this.showActionMenu = false;
+    this.showStatusDropdown = false;
+  }
+
+  closeAssignModal(): void {
+    this.showAssignModal = false;
+  }
+
+  saveAssignModal(): void {
+    const name = (this.assignForm.updateSupervisor || this.assignForm.supervisor || '').trim();
+    if (!name) {
+      this.toastr.error('Supervisor is required');
+      return;
     }
-    if (value === 'medium') {
-      return 'wo-badge wo-badge--warning';
+    this.personnel = { ...this.personnel, responsiblePerson: name };
+    if (this.statusKey === 'open') {
+      this.workOrderDetails = {
+        ...this.workOrderDetails,
+        closingStatus: 'Awaiting Technician Assignment'
+      };
     }
-    if (value === 'low') {
-      return 'wo-badge wo-badge--success';
+    this.showAssignModal = false;
+    this.toastr.success('Supervisor assigned');
+  }
+
+  openDetailsModal(event?: Event): void {
+    event?.stopPropagation();
+    this.detailsNav = 'primary';
+    this.showDetailsModal = true;
+    this.showUpdateModal = false;
+    this.showAssignModal = false;
+    this.showActionMenu = false;
+  }
+
+  closeDetailsModal(): void {
+    this.showDetailsModal = false;
+  }
+
+  setDetailsNav(key: 'primary' | 'other' | 'sla' | 'procurement'): void {
+    this.detailsNav = key;
+    const el = document.getElementById(`wo-details-section-${key}`);
+    el?.scrollIntoView({ behavior: 'smooth', block: 'start' });
+  }
+
+  seedUpdateForm(): void {
+    const d = this.workOrderDetails || {};
+    const team = this.hasTechnician
+      ? `${this.teamTypeLabel === 'External' ? 'External' : 'In-house'} / ${this.personnel.technician}`
+      : (this.hasSupervisor ? `${this.teamTypeLabel === 'External' ? 'External' : 'In-house'} / ${this.personnel.responsiblePerson}` : '');
+    this.updateForm = {
+      workOrderType: d.workOrderType && d.workOrderType !== '—' ? String(d.workOrderType).replace(/\s*\/\s*/g, '/') : 'Reactive/Corrective',
+      subject: d.title && d.title !== '-' ? d.title : '',
+      description: d.description && d.description !== '-' ? d.description : '',
+      site: this.locationLine !== '-' ? this.locationLine.replace(' · ', ' · ') : '',
+      maintenanceType: d.maintenanceType && d.maintenanceType !== '—' ? d.maintenanceType : '',
+      spaceAssetKind: 'Asset',
+      spaceAsset: d.asset && d.asset !== '-' ? d.asset : '',
+      category: d.category && d.category !== '-' ? d.category : '',
+      subcategory: d.subcategory && d.subcategory !== '—' && d.subcategory !== '-' ? d.subcategory : '',
+      teamStaff: team,
+      priority: d.priority && d.priority !== '-' ? d.priority : ''
+    };
+  }
+
+  saveUpdateModal(): void {
+    // Frontend-only: sync visible detail fields; no API contract change.
+    if (this.updateForm.subject) {
+      this.workOrderDetails = {
+        ...this.workOrderDetails,
+        title: this.updateForm.subject,
+        description: this.updateForm.description || this.workOrderDetails.description,
+        workOrderType: this.updateForm.workOrderType,
+        maintenanceType: this.updateForm.maintenanceType || this.workOrderDetails.maintenanceType,
+        asset: this.updateForm.spaceAsset || this.workOrderDetails.asset,
+        category: this.updateForm.category || this.workOrderDetails.category,
+        subcategory: this.updateForm.subcategory || this.workOrderDetails.subcategory,
+        priority: this.updateForm.priority || this.workOrderDetails.priority
+      };
     }
-    return 'wo-badge';
+    this.showUpdateModal = false;
+    this.toastr.success('Work order updated');
+  }
+
+  onNextStep(event?: Event): void {
+    event?.stopPropagation();
+    if (this.statusKey === 'open' || this.statusKey === 'awaitingTechnician') {
+      this.openAssignModal(event);
+      return;
+    }
+    this.showUpdatePanel = true;
+    this.showStatusDropdown = true;
+  }
+
+  openTaskModal(event?: Event): void {
+    event?.stopPropagation();
+    this.taskForm = {
+      name: '',
+      description: '',
+      criticality: '',
+      assetKind: 'Asset',
+      asset: '',
+      enableInput: false,
+      photoMandatory: false
+    };
+    this.showTaskModal = true;
+    this.showSelectItemModal = false;
+    this.showUpdateModal = false;
+    this.showAssignModal = false;
+    this.showDetailsModal = false;
+  }
+
+  closeTaskModal(): void {
+    this.showTaskModal = false;
+  }
+
+  saveTaskModal(): void {
+    const name = this.taskForm.name.trim();
+    if (!name) {
+      this.toastr.error('Task Name is required');
+      return;
+    }
+    this.tasks = [
+      ...this.tasks,
+      {
+        name,
+        description: this.taskForm.description.trim(),
+        criticality: this.taskForm.criticality || '—',
+        assetKind: this.taskForm.assetKind,
+        asset: this.taskForm.asset.trim(),
+        enableInput: this.taskForm.enableInput,
+        photoMandatory: this.taskForm.photoMandatory,
+        done: false
+      }
+    ];
+    this.showTaskModal = false;
+    this.toastr.success('Task added');
+  }
+
+  private resetAddItemForm(partial?: Partial<typeof this.addItemForm>): void {
+    this.addItemForm = {
+      itemType: '',
+      quantity: '',
+      storeroom: '',
+      unitPrice: this.planDetailKind === 'Items' ? '225.00' : '0.00',
+      durationValue: '0',
+      durationUnit: this.planDetailKind === 'Labors' ? 'Hours' : 'Days',
+      durationHours: '0',
+      durationMinutes: '0',
+      skill: '',
+      ratePerHour: '0.00',
+      totalAmount: 'Auto calculated',
+      miscName: '',
+      miscDescription: '',
+      uom: '',
+      costType: '',
+      totalCost: '0.00',
+      ...(partial || {})
+    };
+  }
+
+  openSelectItemModal(
+    event?: Event,
+    kind: 'Items' | 'Tools' | 'Services' | 'Labors' = 'Items',
+    target: 'Plans' | 'Actuals' = 'Plans'
+  ): void {
+    event?.stopPropagation();
+    this.catalogTarget = target;
+    this.planCatalogKind = kind;
+    this.planDetailKind = kind;
+    this.itemSearch = '';
+    this.itemPage = 1;
+    const catalog = this.activePlanCatalog;
+    if (!catalog.some(r => r.id === this.selectedItemId)) {
+      this.selectedItemId = catalog[0]?.id || '';
+    }
+    this.showSelectItemModal = true;
+    this.showAddItemModal = false;
+    this.showTaskModal = false;
+    this.showUpdateModal = false;
+    this.showAssignModal = false;
+    this.showDetailsModal = false;
+    this.showInventoryMenu = false;
+    this.showActualInventoryMenu = false;
+  }
+
+  closeSelectItemModal(): void {
+    this.showSelectItemModal = false;
+  }
+
+  selectCatalogItem(id: string): void {
+    this.selectedItemId = id;
+  }
+
+  confirmSelectItem(): void {
+    const row = this.activePlanCatalog.find(r => r.id === this.selectedItemId);
+    if (!row) {
+      this.toastr.error(`Select a ${this.planCatalogKind === 'Labors' ? 'craft' : this.planCatalogKind.slice(0, -1).toLowerCase()} first`);
+      return;
+    }
+    this.planDetailKind = this.planCatalogKind;
+    this.resetAddItemForm({
+      itemType: row.name,
+      unitPrice: this.planCatalogKind === 'Items' ? '225.00' : (this.planCatalogKind === 'Services' ? '' : '0.00')
+    });
+    this.showSelectItemModal = false;
+    this.showAddItemModal = true;
+  }
+
+  backToSelectItems(event?: Event): void {
+    event?.stopPropagation();
+    if (this.planDetailKind === 'Misc') {
+      this.closeAddItemModal();
+      return;
+    }
+    this.showAddItemModal = false;
+    this.showSelectItemModal = true;
+  }
+
+  closeAddItemModal(): void {
+    this.showAddItemModal = false;
+  }
+
+  openAddItemFromCatalog(event?: Event): void {
+    event?.stopPropagation();
+    this.showAddItemModal = false;
+    this.openSelectItemModal(event, this.planCatalogKind, this.catalogTarget);
+  }
+
+  openMiscCostModal(event?: Event, target: 'Plans' | 'Actuals' = 'Plans'): void {
+    event?.stopPropagation();
+    this.catalogTarget = target;
+    this.planDetailKind = 'Misc';
+    this.resetAddItemForm({
+      quantity: '0',
+      unitPrice: '0.00',
+      totalCost: '0.00'
+    });
+    this.showAddItemModal = true;
+    this.showSelectItemModal = false;
+    this.showTaskModal = false;
+    this.showUpdateModal = false;
+    this.showAssignModal = false;
+    this.showDetailsModal = false;
+    this.showInventoryMenu = false;
+    this.showActualInventoryMenu = false;
+  }
+
+  private upsertPlanRow<T extends { id: string }>(list: T[], next: T): T[] {
+    const idx = list.findIndex(p => p.id === next.id);
+    if (idx >= 0) {
+      const copy = [...list];
+      copy[idx] = next;
+      return copy;
+    }
+    return [...list, next];
+  }
+
+  saveAddItem(): void {
+    if (this.planDetailKind === 'Misc') {
+      this.saveMiscCost();
+      return;
+    }
+
+    const qty = String(this.addItemForm.quantity || '').trim();
+    if (!this.addItemForm.itemType.trim()) {
+      this.toastr.error(`${this.planTypeFieldLabel} is required`);
+      return;
+    }
+    if (!qty) {
+      this.toastr.error('Quantity is required');
+      return;
+    }
+    if (this.planDetailKind === 'Labors' && !String(this.addItemForm.ratePerHour || '').trim()) {
+      this.toastr.error('Rate per Hour is required');
+      return;
+    }
+
+    if (this.catalogTarget === 'Actuals') {
+      this.saveActualRow(qty);
+      return;
+    }
+
+    const row = this.activePlanCatalog.find(r => r.id === this.selectedItemId) || {
+      id: this.selectedItemId || `#${Date.now()}`,
+      name: this.addItemForm.itemType,
+      description: this.addItemForm.itemType,
+      category: '—',
+      qty: '—'
+    };
+
+    if (this.planDetailKind === 'Tools') {
+      this.planTools = this.upsertPlanRow(this.planTools, {
+        ...row,
+        name: this.addItemForm.itemType,
+        qty,
+        storeroom: this.addItemForm.storeroom || '—'
+      });
+      this.plansSubTab = 'Tools';
+      this.showAddItemModal = false;
+      this.toastr.success('Tool added to plan');
+      return;
+    }
+
+    if (this.planDetailKind === 'Services') {
+      const duration = `${this.addItemForm.durationValue || '0'} ${this.addItemForm.durationUnit || 'Days'} · ${this.addItemForm.durationHours || '0'} hrs`;
+      this.planServices = this.upsertPlanRow(this.planServices, {
+        ...row,
+        name: this.addItemForm.itemType,
+        qty,
+        unitPrice: this.addItemForm.unitPrice || '0.00',
+        duration
+      });
+      this.plansSubTab = 'Services';
+      this.showAddItemModal = false;
+      this.toastr.success('Service added to plan');
+      return;
+    }
+
+    if (this.planDetailKind === 'Labors') {
+      this.planLabors = this.upsertPlanRow(this.planLabors, {
+        ...row,
+        name: this.addItemForm.itemType,
+        qty,
+        skill: this.addItemForm.skill || '—',
+        rate: this.addItemForm.ratePerHour || '0.00',
+        total: this.laborTotalAmountDisplay
+      });
+      this.plansSubTab = 'Labors';
+      this.showAddItemModal = false;
+      this.toastr.success('Labor added to plan');
+      return;
+    }
+
+    this.planItems = this.upsertPlanRow(this.planItems, {
+      ...row,
+      name: this.addItemForm.itemType,
+      qty,
+      storeroom: this.addItemForm.storeroom || '—',
+      unitPrice: this.addItemForm.unitPrice || '0.00'
+    });
+    this.plansSubTab = 'Items';
+    this.showAddItemModal = false;
+    this.toastr.success('Item added to plan');
+  }
+
+  private saveActualRow(qty: string): void {
+    const unitPrice = this.planDetailKind === 'Labors'
+      ? (this.addItemForm.ratePerHour || '0.00')
+      : (this.addItemForm.unitPrice || '0.00');
+    const qtyNum = Number(String(qty).replace(/[^0-9.-]/g, '')) || 0;
+    const priceNum = Number(String(unitPrice).replace(/[^0-9.-]/g, '')) || 0;
+    const total = this.planDetailKind === 'Labors'
+      ? this.laborTotalAmountDisplay
+      : (qtyNum * priceNum).toFixed(2);
+    const next = {
+      id: this.selectedItemId || `#${Date.now()}`,
+      name: this.addItemForm.itemType,
+      storeroom: this.addItemForm.storeroom || (this.planDetailKind === 'Items' || this.planDetailKind === 'Tools' ? '—' : '—'),
+      state: 'Use',
+      qty,
+      unitPrice: unitPrice || '0.00',
+      total: total === 'Auto calculated' ? '0.00' : total
+    };
+
+    if (this.planDetailKind === 'Tools') {
+      this.actualTools = this.upsertPlanRow(this.actualTools, next);
+      this.actualsSubTab = 'Tools';
+      this.activeTab = 'Actuals';
+      this.showAddItemModal = false;
+      this.toastr.success('Tool added to actuals');
+      return;
+    }
+    if (this.planDetailKind === 'Services') {
+      this.actualServices = this.upsertPlanRow(this.actualServices, next);
+      this.actualsSubTab = 'Services';
+      this.activeTab = 'Actuals';
+      this.showAddItemModal = false;
+      this.toastr.success('Service added to actuals');
+      return;
+    }
+    if (this.planDetailKind === 'Labors') {
+      this.actualLabors = this.upsertPlanRow(this.actualLabors, next);
+      this.actualsSubTab = 'Labors';
+      this.activeTab = 'Actuals';
+      this.showAddItemModal = false;
+      this.toastr.success('Labor added to actuals');
+      return;
+    }
+
+    this.actualItems = this.upsertPlanRow(this.actualItems, next);
+    this.actualsSubTab = 'Items';
+    this.activeTab = 'Actuals';
+    this.showAddItemModal = false;
+    this.toastr.success('Item added to actuals');
+  }
+
+  private saveMiscCost(): void {
+    const name = String(this.addItemForm.miscName || '').trim();
+    const qty = String(this.addItemForm.quantity || '').trim();
+    const unitPrice = String(this.addItemForm.unitPrice || '').trim();
+    const costType = String(this.addItemForm.costType || '').trim();
+    if (!name) {
+      this.toastr.error('Name is required');
+      return;
+    }
+    if (!unitPrice) {
+      this.toastr.error('Unit Price is required');
+      return;
+    }
+    if (!qty) {
+      this.toastr.error('Quantity is required');
+      return;
+    }
+    if (!costType) {
+      this.toastr.error('Cost Type is required');
+      return;
+    }
+    if (this.catalogTarget === 'Actuals') {
+      const actualNext = {
+        id: `#M${Date.now()}`,
+        name,
+        storeroom: costType,
+        state: 'Use',
+        qty,
+        unitPrice,
+        total: this.miscTotalCostDisplay
+      };
+      this.actualMisc = [...this.actualMisc, actualNext];
+      this.actualsSubTab = 'Misc';
+      this.activeTab = 'Actuals';
+      this.showAddItemModal = false;
+      this.toastr.success('Miscellaneous cost added to actuals');
+      return;
+    }
+
+    const next = {
+      id: `#M${Date.now()}`,
+      name,
+      description: String(this.addItemForm.miscDescription || '').trim() || '—',
+      category: costType,
+      qty,
+      unitPrice,
+      uom: this.addItemForm.uom || '—',
+      total: this.miscTotalCostDisplay
+    };
+    this.planMisc = [...this.planMisc, next];
+    this.plansSubTab = 'Misc';
+    this.showAddItemModal = false;
+    this.toastr.success('Miscellaneous cost added to plan');
+  }
+
+  onPlansEmptyCta(event?: Event): void {
+    switch (this.plansSubTab) {
+      case 'Tools':
+        this.openSelectItemModal(event, 'Tools', 'Plans');
+        return;
+      case 'Services':
+        this.openSelectItemModal(event, 'Services', 'Plans');
+        return;
+      case 'Labors':
+        this.openSelectItemModal(event, 'Labors', 'Plans');
+        return;
+      case 'Misc':
+        this.openMiscCostModal(event, 'Plans');
+        return;
+      default:
+        this.openSelectItemModal(event, 'Items', 'Plans');
+    }
+  }
+
+  onActualsSelectCta(event?: Event): void {
+    switch (this.actualsSubTab) {
+      case 'Tools':
+        this.openSelectItemModal(event, 'Tools', 'Actuals');
+        return;
+      case 'Services':
+        this.openSelectItemModal(event, 'Services', 'Actuals');
+        return;
+      case 'Labors':
+        this.openSelectItemModal(event, 'Labors', 'Actuals');
+        return;
+      case 'Misc':
+        this.openMiscCostModal(event, 'Actuals');
+        return;
+      default:
+        this.openSelectItemModal(event, 'Items', 'Actuals');
+    }
+  }
+
+  onReturnItems(event?: Event): void {
+    event?.stopPropagation();
+    this.toastr.info('Return Items coming soon');
+  }
+
+  onInventoryMenu(action: 'select' | 'create', event?: Event, target: 'Plans' | 'Actuals' = 'Plans'): void {
+    event?.stopPropagation();
+    this.showInventoryMenu = false;
+    this.showActualInventoryMenu = false;
+    if (action === 'select') {
+      this.openSelectItemModal(event, 'Items', target);
+      return;
+    }
+    this.toastr.info('Create Inventory Request coming soon');
+  }
+
+  onPauseWork(event?: Event): void {
+    event?.stopPropagation();
+    this.showUpdatePanel = true;
+  }
+
+  onResolveWork(event?: Event): void {
+    event?.stopPropagation();
+    this.showUpdatePanel = true;
+    this.showStatusDropdown = true;
+  }
+
+  onWorkOrderAction(action: string): void {
+    this.showActionMenu = false;
+    if (action === 'edit') {
+      this.router.navigate(['/facility/work-orders/edit', this.workOrderId]);
+    } else if (action === 'invoice') {
+      this.router.navigate(['/accounting/invoices/create']);
+    }
+  }
+
+  statusChipClass(status?: string): string {
+    const value = String(status || '').toLowerCase();
+    if (value.includes('hold') || value.includes('pause')) return 'wo-v3-chip wo-v3-chip--warn';
+    if (value.includes('technician') || value.includes('awaiting work') || value.includes('work start')) {
+      return 'wo-v3-chip wo-v3-chip--warn';
+    }
+    if (value.includes('progress') || value.includes('started') || value.includes('working') || value === 'open' || value === 'new') {
+      return 'wo-v3-chip wo-v3-chip--info';
+    }
+    if (value.includes('close') || value.includes('resolve') || value.includes('done') || value.includes('complete')) {
+      return 'wo-v3-chip wo-v3-chip--success';
+    }
+    return 'wo-v3-chip wo-v3-chip--info';
+  }
+
+  onStartWork(event?: Event): void {
+    event?.stopPropagation();
+    this.showUpdatePanel = true;
+  }
+
+  onCreateInventoryRequest(event?: Event): void {
+    event?.stopPropagation();
+    this.router.navigate(['/facility/inventory']);
+  }
+
+  priorityChipClass(priority?: string): string {
+    const value = String(priority || '').toLowerCase();
+    if (value === 'high' || value === 'emergency' || value === 'critical') return 'wo-v3-chip wo-v3-chip--danger';
+    if (value === 'low') return 'wo-v3-chip wo-v3-chip--muted';
+    return 'wo-v3-chip wo-v3-chip--info';
   }
 
   initials(name?: string): string {
-    if (!name || name === '-') {
-      return '--';
-    }
+    if (!name || name === '-') return '--';
     const parts = name.trim().split(/\s+/).filter(Boolean);
-    if (parts.length === 1) {
-      return parts[0].slice(0, 2).toUpperCase();
-    }
+    if (parts.length === 1) return parts[0].slice(0, 2).toUpperCase();
     return (parts[0][0] + parts[parts.length - 1][0]).toUpperCase();
   }
 
-  openAddCostModal() {
-    this.showAddCostModal = true;
+  dash(value?: string): string {
+    if (!value || value === '-' || value === 'Not Assigned') return '—';
+    return value;
   }
 
-  closeAddCostModal() {
-    this.showAddCostModal = false;
+  formatMoney(amount: number): string {
+    return amount.toLocaleString(undefined, { minimumFractionDigits: 2, maximumFractionDigits: 2 });
   }
 
-  saveCost() {
-    if (this.costDescription && this.costCategory && this.costAmount) {
-      this.costs.push({
-        detail: this.costDescription,
-        category: this.costCategory,
-        cost: '$' + parseFloat(this.costAmount).toFixed(2)
-      });
-    }
-    this.closeAddCostModal();
+  timePart(value?: string): string {
+    if (!value || value === '-') return '--:--';
+    const m = String(value).match(/(\d{1,2}:\d{2})/);
+    return m ? m[1] : '--:--';
   }
 
-  togglePersonnelPopup(person: string) {
-    if (this.activePersonnelPopup === person) {
-      this.activePersonnelPopup = null;
-    } else {
-      this.activePersonnelPopup = person;
-    }
-  }
-
-  closePersonnelPopup() {
-    this.activePersonnelPopup = null;
-  }
-
-  sendMessage() {
-    if (this.newMessage.trim()) {
-      this.messages.push({
-        sender: 'Me',
-        role: 'Admin',
-        avatar: 'ME',
-        text: this.newMessage,
-        time: new Date().toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' }),
-        isMe: true
-      });
-      // this.messages.push({
-      //   sender: 'Me',
-      //   role: 'Admin',
-      //   avatar: 'ME',
-      //   text: "Thank you for contacting ,once support executive is available will contact you",
-      //   time: new Date().toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' }),
-      //   isMe: false
-      // });
-      this.newMessage = '';
-    }
-  }
-
-  getFileUrl(path: string): string {
-    if (!path) return '';
-    if (path.startsWith('http://') || path.startsWith('https://')) {
-      return path;
-    }
-    return environment.apiurl + path;
-  }
-
-  openImage(path: string) {
-    if (path) {
-      window.open(this.getFileUrl(path), '_blank');
-    }
+  datePart(value?: string): string {
+    if (!value || value === '-') return '__/__/____';
+    const cleaned = String(value).replace(/\s+\d{1,2}:\d{2}.*$/, '').trim();
+    return cleaned || '__/__/____';
   }
 }

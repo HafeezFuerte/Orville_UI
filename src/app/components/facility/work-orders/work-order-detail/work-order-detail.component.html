@@ -1,678 +1,2279 @@
-<!-- Work Order Detail — Figma 2941:95582 -->
-<div class="flex flex-col gap-4 page-header !py-4 md:flex-row md:items-start md:justify-between">
-  <div class="flex items-start gap-4">
-    <button type="button" class="ov-back" (click)="goBack()" [title]="'web.facility.workOrders.title' | translate" aria-label="Back">
-      <img src="assets/images/common/arrow-narrow-left.svg" alt="" width="24" height="24" />
-    </button>
-    <div>
-      <h3 class="ov-page-title">{{ 'web.facility.workOrders.workOrderDetails' | translate }}</h3>
-      <ol class="ov-page-sub mt-1 flex flex-wrap items-center">
-        <li><a href="javascript:void(0)" (click)="goBack()">{{ 'web.facility.facility' | translate }}</a></li>
-        <li class="px-2">/</li>
-        <li><a href="javascript:void(0)" (click)="goBack()">{{ 'web.facility.workOrders.title' | translate }}</a></li>
-        <li class="px-2">/</li>
-        <li class="font-semibold text-defaulttextcolor">{{ 'web.facility.workOrders.workOrderDetails' | translate }}</li>
-      </ol>
+<!-- Work Order Detail — Figma WO v3 Open Summary 397:12341 -->
+<div class="wo-v3">
+  <nav class="wo-v3-crumb" aria-label="Breadcrumb">
+    <a href="javascript:void(0)" (click)="goBack()">Facility</a>
+    <span>/</span>
+    <a href="javascript:void(0)" (click)="goBack()">Work Orders</a>
+    <span>/</span>
+    <span class="wo-v3-crumb__current">#{{ workOrderDetails.id || workOrderId }}</span>
+  </nav>
+
+  <!-- Header -->
+  <section class="wo-v3-header">
+    <div class="wo-v3-header__top">
+      <div class="wo-v3-header__main">
+        <div class="wo-v3-header__chips">
+          <span class="wo-v3-id">#{{ workOrderDetails.id || workOrderId }}</span>
+          <span [ngClass]="statusChipClass(workOrderDetails.closingStatus)">
+            <span class="wo-v3-chip__dot" aria-hidden="true"></span>
+            {{ workOrderDetails.closingStatus || '-' }}
+          </span>
+          <span [ngClass]="priorityChipClass(workOrderDetails.priority)">
+            <span class="wo-v3-chip__dot" aria-hidden="true"></span>
+            {{ workOrderDetails.priority }} priority
+          </span>
+        </div>
+        <h1 class="wo-v3-header__title">{{ workOrderDetails.title || '-' }}</h1>
+        <div class="wo-v3-header__meta-line">
+          <span class="wo-v3-meta-item">
+            <img src="assets/images/work-order-detail/v3/building.svg" alt="" width="15" height="15" />
+            {{ locationLine }}
+          </span>
+          <span class="wo-v3-meta-item">
+            <img src="assets/images/work-order-detail/v3/user.svg" alt="" width="15" height="15" />
+            Created by: {{ personnel.raisedBy || '-' }}
+          </span>
+          <span class="wo-v3-meta-item">
+            <img src="assets/images/work-order-detail/v3/clipboard.svg" alt="" width="15" height="15" />
+            Created {{ workOrderDetails.createdDate || '-' }}
+          </span>
+        </div>
+      </div>
+
+      <div class="wo-v3-header__actions">
+        <div class="wo-v3-header__btns">
+          <!-- Open -->
+          <ng-container *ngIf="statusKey === 'open'">
+            <button type="button" class="wo-v3-btn" (click)="openUpdatePanel($event)">
+              <img src="assets/images/work-order-detail/v3/clipboard-dark.svg" alt="" width="16" height="16" />
+              Update Workorder
+            </button>
+            <button type="button" class="wo-v3-btn" (click)="onWorkOrderAction('report')">
+              <img src="assets/images/work-order-detail/v3/download.svg" alt="" width="16" height="16" />
+              PDF Print
+            </button>
+          </ng-container>
+
+          <!-- Awaiting Technician -->
+          <ng-container *ngIf="statusKey === 'awaitingTechnician'">
+            <button type="button" class="wo-v3-btn wo-v3-btn--split" (click)="onWorkOrderAction('report')">
+              <span class="wo-v3-btn__main">
+                <img src="assets/images/work-order-detail/v3/download.svg" alt="" width="16" height="16" />
+                PDF Print
+              </span>
+              <span class="wo-v3-btn__caret" aria-hidden="true">▾</span>
+            </button>
+            <button type="button" class="wo-v3-btn" (click)="onNextStep($event)">
+              <img src="assets/images/work-order-detail/v3/users.svg" alt="" width="16" height="16" />
+              Assign Technician
+            </button>
+          </ng-container>
+
+          <!-- Awaiting Work Start -->
+          <ng-container *ngIf="statusKey === 'awaitingStart'">
+            <button type="button" class="wo-v3-btn wo-v3-btn--split" (click)="onWorkOrderAction('report')">
+              <span class="wo-v3-btn__main">
+                <img src="assets/images/work-order-detail/v3/download.svg" alt="" width="16" height="16" />
+                PDF Print
+              </span>
+              <span class="wo-v3-btn__caret" aria-hidden="true">▾</span>
+            </button>
+            <button type="button" class="wo-v3-btn" (click)="onNextStep($event)">
+              <img src="assets/images/work-order-detail/v3/users.svg" alt="" width="16" height="16" />
+              Re-assign Technician
+            </button>
+          </ng-container>
+
+          <!-- WIP -->
+          <ng-container *ngIf="statusKey === 'wip'">
+            <button type="button" class="wo-v3-btn wo-v3-btn--split">
+              <span class="wo-v3-btn__main">
+                <img src="assets/images/work-orders/plus.svg" alt="" width="14" height="14" />
+                Create Child Work Order
+              </span>
+              <span class="wo-v3-btn__caret" aria-hidden="true">▾</span>
+            </button>
+            <button type="button" class="wo-v3-btn" (click)="onResolveWork($event)">Resolve</button>
+          </ng-container>
+
+          <!-- On Hold -->
+          <ng-container *ngIf="statusKey === 'onHold'">
+            <button type="button" class="wo-v3-btn wo-v3-btn--split">
+              <span class="wo-v3-btn__main">
+                <img src="assets/images/work-orders/plus.svg" alt="" width="14" height="14" />
+                Create Child Work Order
+              </span>
+              <span class="wo-v3-btn__caret" aria-hidden="true">▾</span>
+            </button>
+            <button type="button" class="wo-v3-btn" (click)="onCreateInventoryRequest($event)">
+              <img src="assets/images/work-order-detail/v3/clipboard-dark.svg" alt="" width="16" height="16" />
+              Create Inventory Request
+            </button>
+          </ng-container>
+
+          <div class="wo-v3-more relative">
+            <button type="button" class="wo-v3-btn wo-v3-btn--icon"
+              [class.is-open]="showActionMenu"
+              (click)="$event.stopPropagation(); showActionMenu = !showActionMenu"
+              aria-haspopup="menu" [attr.aria-expanded]="showActionMenu" aria-label="More actions">
+              <img src="assets/images/work-order-detail/v3/dots.svg" alt="" width="18" height="18" />
+            </button>
+            <div *ngIf="showActionMenu" class="ov-action-menu" role="menu" (click)="$event.stopPropagation()">
+              <div class="ov-action-menu__list">
+                <button *appHasPermission="['EditWorkOrder', 'EditWorkOrders', 'edit']" type="button" role="menuitem"
+                  class="ov-action-menu__item" (click)="onWorkOrderAction('edit')">
+                  <span class="ov-action-menu__icon-box">
+                    <img class="ov-action-menu__icon" src="assets/images/action-menu/pencil.svg" alt="" width="14" height="14">
+                  </span>
+                  <span>Edit Work Order</span>
+                </button>
+                <button type="button" role="menuitem" class="ov-action-menu__item" (click)="onWorkOrderAction('invoice')">
+                  <span class="ov-action-menu__icon-box">
+                    <img class="ov-action-menu__icon" src="assets/images/action-menu/file-invoice.svg" alt="" width="14" height="14">
+                  </span>
+                  <span>Add Invoice</span>
+                </button>
+                <button type="button" role="menuitem" class="ov-action-menu__item" (click)="onWorkOrderAction('report')">
+                  <span class="ov-action-menu__icon-box">
+                    <img class="ov-action-menu__icon" src="assets/images/action-menu/printer.svg" alt="" width="14" height="14">
+                  </span>
+                  <span>Download Report</span>
+                </button>
+                <button type="button" role="menuitem" class="ov-action-menu__item" (click)="setActiveTab('History'); showActionMenu=false">
+                  <span class="ov-action-menu__icon-box">
+                    <img class="ov-action-menu__icon" src="assets/images/action-menu/clock.svg" alt="" width="14" height="14">
+                  </span>
+                  <span>View Activity</span>
+                </button>
+              </div>
+              <div class="ov-action-menu__footer" *appHasPermission="['DeleteWorkOrder', 'DeleteWorkOrders', 'ArchiveWorkOrder', 'delete', 'archive']">
+                <button type="button" role="menuitem" class="ov-action-menu__item ov-action-menu__item--danger"
+                  (click)="onWorkOrderAction('archive')">
+                  <span class="ov-action-menu__icon-box">
+                    <img class="ov-action-menu__icon" src="assets/images/action-menu/archive.svg" alt="" width="14" height="14">
+                  </span>
+                  <span>Archive</span>
+                </button>
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <div class="wo-v3-next">
+          <span class="wo-v3-next__label">{{ primaryActionLabel }}</span>
+          <button type="button" class="wo-v3-btn wo-v3-btn--primary" *ngIf="statusKey === 'open'" (click)="onNextStep($event)">
+            <img src="assets/images/work-order-detail/v3/users.svg" alt="" width="18" height="18" />
+            Assign Supervisor
+          </button>
+          <button type="button" class="wo-v3-btn wo-v3-btn--primary" *ngIf="statusKey === 'awaitingTechnician'" (click)="onNextStep($event)">
+            <img src="assets/images/work-order-detail/v3/users.svg" alt="" width="18" height="18" />
+            Re-assign Supervisor
+          </button>
+          <button type="button" class="wo-v3-btn wo-v3-btn--primary" *ngIf="statusKey === 'awaitingStart'" (click)="onStartWork($event)">
+            <img src="assets/images/work-order-detail/v3/arrow-info.svg" alt="" width="18" height="18" />
+            Start Work
+          </button>
+          <button type="button" class="wo-v3-btn wo-v3-btn--primary" *ngIf="statusKey === 'wip'" (click)="onPauseWork($event)">
+            <img src="assets/images/work-order-detail/v3/clock.svg" alt="" width="16" height="16" />
+            Pause
+          </button>
+          <button type="button" class="wo-v3-btn wo-v3-btn--primary" *ngIf="statusKey === 'onHold'" (click)="onPauseWork($event)">
+            <img src="assets/images/work-order-detail/v3/arrow-info.svg" alt="" width="16" height="16" />
+            Resume
+          </button>
+        </div>
+      </div>
+    </div>
+
+    <div class="wo-v3-header__divider"></div>
+
+    <div class="wo-v3-header__strip">
+      <div class="wo-v3-strip-item">
+        <span class="wo-v3-strip-item__label">STATUS</span>
+        <span [ngClass]="statusChipClass(workOrderDetails.closingStatus)">
+          <span class="wo-v3-chip__dot" aria-hidden="true"></span>
+          {{ workOrderDetails.closingStatus || '-' }}
+        </span>
+      </div>
+      <div class="wo-v3-strip-item">
+        <span class="wo-v3-strip-item__label">PRIORITY</span>
+        <span [ngClass]="priorityChipClass(workOrderDetails.priority)">
+          <span class="wo-v3-chip__dot" aria-hidden="true"></span>
+          {{ workOrderDetails.priority || '-' }}
+        </span>
+      </div>
+      <div class="wo-v3-strip-item">
+        <span class="wo-v3-strip-item__label">CATEGORY</span>
+        <span class="wo-v3-strip-item__value">{{ workOrderDetails.category || '-' }}</span>
+      </div>
+      <div class="wo-v3-strip-item">
+        <span class="wo-v3-strip-item__label">CREATED</span>
+        <span class="wo-v3-strip-item__value">{{ workOrderDetails.createdDate || '-' }}</span>
+      </div>
+      <div class="wo-v3-strip-item">
+        <span class="wo-v3-strip-item__label">LAST UPDATED</span>
+        <span class="wo-v3-strip-item__value">{{ workOrderDetails.lastUpdated || '-' }}</span>
+      </div>
+      <div class="wo-v3-strip-item">
+        <span class="wo-v3-strip-item__label">ASSIGNED TO</span>
+        <span class="wo-v3-strip-item__value">{{ assignedToDisplay }}</span>
+      </div>
+      <div class="wo-v3-strip-item">
+        <span class="wo-v3-strip-item__label">DUE</span>
+        <span class="wo-v3-chip wo-v3-chip--muted">
+          <span class="wo-v3-chip__dot" aria-hidden="true"></span>
+          {{ workOrderDetails.due_date || '-' }}
+        </span>
+      </div>
+    </div>
+  </section>
+
+  <!-- Status / notes panel (workflow actions) -->
+  <section class="wo-v3-update" *ngIf="showUpdatePanel" (click)="$event.stopPropagation()">
+    <div class="wo-v3-update__grid">
+      <div class="relative">
+        <label class="wo-v3-field__label">Status</label>
+        <button type="button" class="wo-status-select" (click)="$event.stopPropagation(); showStatusDropdown = !showStatusDropdown">
+          <span class="truncate">{{ workOrderDetails.closingStatus }}</span>
+          <img src="assets/images/work-order-detail/v3/chevron-down.svg" alt="" width="18" height="18" />
+        </button>
+        <div *ngIf="showStatusDropdown" class="wo-status-menu" (click)="$event.stopPropagation()">
+          <button type="button" class="wo-status-menu__item" *ngFor="let s of statusOptions" (click)="selectStatus(s)">{{ s.name }}</button>
+        </div>
+      </div>
+      <div>
+        <label class="wo-v3-field__label">Notes*</label>
+        <textarea rows="3" placeholder="Enter" [(ngModel)]="updatednotes" class="wo-textarea"></textarea>
+      </div>
+    </div>
+    <div class="wo-v3-update__foot">
+      <button type="button" class="wo-v3-btn" (click)="showUpdatePanel = false">Cancel</button>
+      <button type="button" class="wo-v3-btn wo-v3-btn--primary wo-v3-btn--sm"
+        *appHasPermission="['EditWorkOrder', 'EditWorkOrders', 'edit']" (click)="updateworkorder()">Update Work Order</button>
+    </div>
+  </section>
+
+  <!-- Update Workorder modal — Figma 397:15086 -->
+  <div class="wo-v3-modal" *ngIf="showUpdateModal" role="dialog" aria-modal="true" aria-labelledby="wo-update-modal-title"
+    (click)="closeUpdateModal()">
+    <div class="wo-v3-modal__stack" (click)="$event.stopPropagation()">
+      <button type="button" class="wo-v3-modal__close" (click)="closeUpdateModal()" aria-label="Close">
+        <img src="assets/images/work-order-detail/v3/plus-close.svg" alt="" width="20" height="20" />
+      </button>
+      <div class="wo-v3-modal__card">
+        <div class="wo-v3-modal__head">
+          <h2 id="wo-update-modal-title" class="wo-v3-modal__title">Update Workorder</h2>
+          <button type="button" class="wo-v3-modal__type">
+            <span>{{ updateForm.workOrderType }}</span>
+            <img src="assets/images/work-order-detail/v3/chevron-down.svg" alt="" width="14" height="14" />
+          </button>
+        </div>
+        <div class="wo-v3-modal__divider"></div>
+        <div class="wo-v3-modal__body">
+          <label class="wo-v3-modal__field">
+            <span class="wo-v3-modal__label">Subject <em>*</em></span>
+            <input class="wo-v3-modal__input" type="text" [(ngModel)]="updateForm.subject" />
+          </label>
+          <label class="wo-v3-modal__field">
+            <span class="wo-v3-modal__label">Description</span>
+            <textarea class="wo-v3-modal__textarea" rows="3" [(ngModel)]="updateForm.description"></textarea>
+          </label>
+          <label class="wo-v3-modal__field">
+            <span class="wo-v3-modal__label">Site <em>*</em></span>
+            <div class="wo-v3-modal__select">
+              <input class="wo-v3-modal__input wo-v3-modal__input--bare" type="text" [(ngModel)]="updateForm.site" />
+              <img src="assets/images/work-order-detail/v3/chevron-down.svg" alt="" width="14" height="14" />
+              <img src="assets/images/work-order-detail/v3/search.svg" alt="" width="16" height="16" />
+            </div>
+          </label>
+          <label class="wo-v3-modal__field">
+            <span class="wo-v3-modal__label">Maintenance Type <em>*</em></span>
+            <div class="wo-v3-modal__select">
+              <input class="wo-v3-modal__input wo-v3-modal__input--bare" type="text" [(ngModel)]="updateForm.maintenanceType" />
+              <img src="assets/images/work-order-detail/v3/chevron-down.svg" alt="" width="14" height="14" />
+            </div>
+          </label>
+          <label class="wo-v3-modal__field">
+            <span class="wo-v3-modal__label">Space/Asset <em>*</em></span>
+            <div class="wo-v3-modal__select wo-v3-modal__select--split">
+              <button type="button" class="wo-v3-modal__kind">
+                <span>{{ updateForm.spaceAssetKind }}</span>
+                <img src="assets/images/work-order-detail/v3/chevron-down.svg" alt="" width="14" height="14" />
+              </button>
+              <input class="wo-v3-modal__input wo-v3-modal__input--bare" type="text" [(ngModel)]="updateForm.spaceAsset" />
+              <img src="assets/images/work-order-detail/v3/search.svg" alt="" width="16" height="16" />
+            </div>
+          </label>
+          <div class="wo-v3-modal__row">
+            <label class="wo-v3-modal__field">
+              <span class="wo-v3-modal__label">Category <em>*</em></span>
+              <div class="wo-v3-modal__select">
+                <input class="wo-v3-modal__input wo-v3-modal__input--bare" type="text" [(ngModel)]="updateForm.category" />
+                <img src="assets/images/work-order-detail/v3/chevron-down.svg" alt="" width="14" height="14" />
+              </div>
+            </label>
+            <label class="wo-v3-modal__field">
+              <span class="wo-v3-modal__label">Sub-category <em>*</em></span>
+              <div class="wo-v3-modal__select">
+                <input class="wo-v3-modal__input wo-v3-modal__input--bare" type="text" [(ngModel)]="updateForm.subcategory" />
+                <img src="assets/images/work-order-detail/v3/chevron-down.svg" alt="" width="14" height="14" />
+              </div>
+            </label>
+          </div>
+          <label class="wo-v3-modal__field">
+            <span class="wo-v3-modal__label">Team/Staff</span>
+            <div class="wo-v3-modal__select">
+              <input class="wo-v3-modal__input wo-v3-modal__input--bare" type="text" [(ngModel)]="updateForm.teamStaff" />
+              <img src="assets/images/work-order-detail/v3/chevron-down.svg" alt="" width="14" height="14" />
+            </div>
+          </label>
+          <label class="wo-v3-modal__field">
+            <span class="wo-v3-modal__label">Priority <em>*</em></span>
+            <div class="wo-v3-modal__select">
+              <input class="wo-v3-modal__input wo-v3-modal__input--bare" type="text" [(ngModel)]="updateForm.priority" />
+              <img src="assets/images/work-order-detail/v3/chevron-down.svg" alt="" width="14" height="14" />
+            </div>
+          </label>
+          <div class="wo-v3-modal__field">
+            <span class="wo-v3-modal__label">Attachments</span>
+            <div class="wo-v3-modal__drop">
+              <p>Drag &amp; drop here or</p>
+              <button type="button" class="wo-v3-modal__browse">Browse Files</button>
+            </div>
+          </div>
+          <p class="wo-v3-modal__hint">Every change is saved to History &amp; Audit with old and new values.</p>
+        </div>
+        <div class="wo-v3-modal__foot">
+          <button type="button" class="wo-v3-btn" (click)="closeUpdateModal()">Cancel</button>
+          <button type="button" class="wo-v3-btn wo-v3-btn--primary wo-v3-btn--sm" (click)="saveUpdateModal()">Save</button>
+        </div>
+      </div>
     </div>
   </div>
-  <div class="wo-action relative">
-    <button type="button" class="wo-action__btn"
-      [class.is-open]="showActionMenu"
-      (click)="$event.stopPropagation(); showActionMenu = !showActionMenu"
-      aria-haspopup="menu"
-      [attr.aria-expanded]="showActionMenu">
-      <span>{{ 'web.facility.tickets.action' | translate }}</span>
-      <img src="assets/images/work-order-detail/chevron-down.svg" alt="" width="14" height="14" class="wo-ico"
-        [class.wo-ico--flip]="showActionMenu" />
-    </button>
-    <div *ngIf="showActionMenu" class="ov-action-menu" role="menu" (click)="$event.stopPropagation()">
-      <div class="ov-action-menu__list">
-        <button *appHasPermission="['EditWorkOrder', 'EditWorkOrders', 'edit']" type="button" role="menuitem" class="ov-action-menu__item" (click)="onWorkOrderAction('edit')">
-          <span class="ov-action-menu__icon-box">
-            <img class="ov-action-menu__icon" src="assets/images/action-menu/pencil.svg" alt="" width="14" height="14">
-          </span>
-          <span>{{ 'web.facility.workOrders.editWorkOrder' | translate }}</span>
-        </button>
-        <button type="button" role="menuitem" class="ov-action-menu__item" (click)="onWorkOrderAction('invoice')">
-          <span class="ov-action-menu__icon-box">
-            <img class="ov-action-menu__icon" src="assets/images/action-menu/file-invoice.svg" alt="" width="14" height="14">
-          </span>
-          <span>{{ 'web.facility.workOrders.addInvoice' | translate }}</span>
-        </button>
-        <button type="button" role="menuitem" class="ov-action-menu__item" (click)="onWorkOrderAction('feedback')">
-          <span class="ov-action-menu__icon-box">
-            <img class="ov-action-menu__icon" src="assets/images/action-menu/message.svg" alt="" width="14" height="14">
-          </span>
-          <span>{{ 'web.facility.workOrders.requestFeedback' | translate }}</span>
-        </button>
-        <button *ngIf="pagePermissionService.hasPermissionIfDefined(['ExportWorkOrder', 'DownloadReport', 'export'])" type="button" role="menuitem" class="ov-action-menu__item" (click)="onWorkOrderAction('report')">
-          <span class="ov-action-menu__icon-box">
-            <img class="ov-action-menu__icon" src="assets/images/action-menu/printer.svg" alt="" width="14" height="14">
-          </span>
-          <span>{{ 'web.facility.workOrders.downloadReport' | translate }}</span>
-        </button>
-        <button type="button" role="menuitem" class="ov-action-menu__item" (click)="onWorkOrderAction('email')">
-          <span class="ov-action-menu__icon-box">
-            <img class="ov-action-menu__icon" src="assets/images/action-menu/mail.svg" alt="" width="14" height="14">
-          </span>
-          <span>{{ 'web.facility.workOrders.sendEmail' | translate }}</span>
-        </button>
-        <button type="button" role="menuitem" class="ov-action-menu__item" (click)="onWorkOrderAction('activity')">
-          <span class="ov-action-menu__icon-box">
-            <img class="ov-action-menu__icon" src="assets/images/action-menu/clock.svg" alt="" width="14" height="14">
-          </span>
-          <span>{{ 'web.facility.workOrders.viewActivity' | translate }}</span>
-        </button>
-      </div>
-      <div class="ov-action-menu__footer" *appHasPermission="['DeleteWorkOrder', 'DeleteWorkOrders', 'ArchiveWorkOrder', 'delete', 'archive']">
-        <button type="button" role="menuitem" class="ov-action-menu__item ov-action-menu__item--danger"
-          (click)="onWorkOrderAction('archive')">
-          <span class="ov-action-menu__icon-box">
-            <img class="ov-action-menu__icon" src="assets/images/action-menu/archive.svg" alt="" width="14" height="14">
-          </span>
-          <span>{{ 'web.facility.workOrders.archive' | translate }}</span>
-        </button>
+
+  <!-- Assign Supervisor modal — Figma 397:15159 -->
+  <div class="wo-v3-modal" *ngIf="showAssignModal" role="dialog" aria-modal="true" aria-labelledby="wo-assign-modal-title"
+    (click)="closeAssignModal()">
+    <div class="wo-v3-modal__stack" (click)="$event.stopPropagation()">
+      <button type="button" class="wo-v3-modal__close" (click)="closeAssignModal()" aria-label="Close">
+        <img src="assets/images/work-order-detail/v3/plus-close.svg" alt="" width="20" height="20" />
+      </button>
+      <div class="wo-v3-modal__card">
+        <div class="wo-v3-modal__head wo-v3-modal__head--stack">
+          <h2 id="wo-assign-modal-title" class="wo-v3-modal__title">Assign Supervisor</h2>
+          <p class="wo-v3-modal__sub">Status moves Open → Awaiting Technician Assignment.</p>
+        </div>
+        <div class="wo-v3-modal__divider"></div>
+        <div class="wo-v3-modal__body wo-v3-modal__body--compact">
+          <label class="wo-v3-modal__field">
+            <span class="wo-v3-modal__label">Supervisor <em>*</em></span>
+            <div class="wo-v3-modal__select">
+              <select class="wo-v3-modal__input wo-v3-modal__input--bare" [(ngModel)]="assignForm.supervisor">
+                <option *ngFor="let name of supervisorOptions" [ngValue]="name">{{ name }}</option>
+              </select>
+              <img src="assets/images/work-order-detail/v3/chevron-down.svg" alt="" width="14" height="14" />
+            </div>
+          </label>
+          <div class="wo-v3-modal__divider"></div>
+          <label class="wo-v3-modal__field">
+            <span class="wo-v3-modal__label">Update Supervisor</span>
+            <div class="wo-v3-modal__select">
+              <select class="wo-v3-modal__input wo-v3-modal__input--bare" [(ngModel)]="assignForm.updateSupervisor">
+                <option *ngFor="let name of supervisorOptions" [ngValue]="name">{{ name }}</option>
+              </select>
+              <img src="assets/images/work-order-detail/v3/chevron-down.svg" alt="" width="14" height="14" />
+              <span class="wo-v3-modal__select-sep" aria-hidden="true"></span>
+              <img src="assets/images/work-order-detail/v3/search.svg" alt="" width="16" height="16" />
+            </div>
+          </label>
+        </div>
+        <div class="wo-v3-modal__foot">
+          <button type="button" class="wo-v3-btn" (click)="closeAssignModal()">Cancel</button>
+          <button type="button" class="wo-v3-btn wo-v3-btn--primary wo-v3-btn--sm" (click)="saveAssignModal()">Save</button>
+        </div>
       </div>
     </div>
   </div>
-</div>
 
-<div class="ov-detail-layout">
-  <!-- LEFT SIDEBAR -->
-  <aside class="ov-detail-layout__left flex flex-col gap-4">
-    <div class="box ov-card overflow-visible p-5 flex flex-col gap-4 !mb-0">
-      <div class="flex items-start justify-between gap-3">
-        <div class="min-w-0">
-          <h4 class="ov-card-title !text-[16px]">{{ workOrderDetails.title }}</h4>
-          <p class="ov-card-sub !text-[13px] tracking-[0.26px]">{{ 'web.facility.workOrders.lblOrder' | translate }} #{{ workOrderDetails.id }}</p>
-        </div>
-        <div class="flex flex-shrink-0 items-center gap-2.5">
-          <span [ngClass]="priorityBadgeClass(workOrderDetails.priority)">{{ workOrderDetails.priority }}</span>
-          <span class="wo-badge wo-badge--dark">{{ workOrderDetails.closingStatus }}</span>
-        </div>
-      </div>
-      <div class="flex gap-5">
-        <button type="button" class="flex-1 ov-btn ov-btn-ghost !h-9 !text-[13px] !font-semibold !text-textmuted">
-          {{ 'web.facility.workOrders.viewActivity' | translate }}
-        </button>
-        <button type="button" (click)="navigateToEdit()"
-          class="flex-1 ov-btn ov-btn-ghost !h-9 !text-[13px] !font-semibold !text-defaulttextcolor">
-          {{ 'web.facility.workOrders.editWorkOrder' | translate }}
-          <img src="assets/images/work-order-detail/union-arrow.svg" alt="" width="16" height="8" class="wo-ico" />
-        </button>
-      </div>
-
-      <div class="border-t border-defaultborder"></div>
-      <h5 class="ov-card-title m-0">{{ 'web.facility.tickets.information' | translate }}</h5>
-
-      <div class="ov-card py-5">
-        <div class="px-5 flex flex-col gap-5">
-          <div class="relative">
-            <label class="ov-label">{{ 'web.common.lblStatus' | translate }}</label>
-            <button type="button" class="wo-status-select" (click)="$event.stopPropagation(); showStatusDropdown = !showStatusDropdown">
-              <span class="flex items-center gap-3 min-w-0">
-                <img src="assets/images/work-order-detail/check-circle.svg" alt="" width="18" height="18" class="wo-ico" />
-                <span class="truncate text-[14px] font-medium text-defaulttextcolor">{{ workOrderDetails.closingStatus }}</span>
+  <!-- Work Order Details (View more) modal — Figma 397:15346 -->
+  <div class="wo-v3-modal" *ngIf="showDetailsModal" role="dialog" aria-modal="true" aria-labelledby="wo-details-modal-title"
+    (click)="closeDetailsModal()">
+    <div class="wo-v3-modal__stack wo-v3-modal__stack--wide" (click)="$event.stopPropagation()">
+      <button type="button" class="wo-v3-modal__close" (click)="closeDetailsModal()" aria-label="Close">
+        <img src="assets/images/work-order-detail/v3/plus-close.svg" alt="" width="20" height="20" />
+      </button>
+      <div class="wo-v3-modal__card">
+        <div class="wo-v3-details__head">
+          <div class="wo-v3-details__head-main">
+            <div class="wo-v3-details__title-row">
+              <h2 id="wo-details-modal-title" class="wo-v3-modal__title">Work Order Details</h2>
+              <span class="wo-v3-details-id">#{{ workOrderDetails.id || workOrderId || '—' }}</span>
+              <span class="wo-v3-details-badge" [ngClass]="detailsStatusBadgeClass">
+                {{ workOrderDetails.closingStatus || '—' }}
               </span>
-              <img src="assets/images/work-order-detail/chevron-down.svg" alt="" width="18" height="18" class="wo-ico" />
-            </button>
-            <div *ngIf="showStatusDropdown" class="wo-status-menu" (click)="$event.stopPropagation()">
-              <button type="button" class="wo-status-menu__item" *ngFor="let s of statusOptions"
-                (click)="selectStatus(s)">{{ s.name }}</button>
             </div>
+            <p class="wo-v3-modal__sub">{{ detailsSubtitle }}</p>
           </div>
-          <div>
-            <label class="ov-label">{{ 'web.common.lblNotes' | translate }}*</label>
-            <textarea rows="3" [placeholder]="'web.common.lblEnter' | translate" [(ngModel)]="updatednotes" class="ov-input wo-textarea"></textarea>
-          </div>
-          <div>
-            <button type="button" *appHasPermission="['EditWorkOrder', 'EditWorkOrders', 'edit']" (click)="updateworkorder()" class="ov-btn ov-btn-primary !h-9 !text-[13px]" aria-label="Send">
-             {{ 'web.facility.workOrders.lblUpdateWorkOrder' | translate }}
-            </button>
-          </div>
+          <button type="button" class="wo-v3-details__print">
+            <img src="assets/images/work-order-detail/v3/download.svg" alt="" width="14" height="14" />
+            Print
+          </button>
+        </div>
+
+        <div class="wo-v3-details__nav">
+          <button type="button" class="wo-v3-details__pill"
+            *ngFor="let item of detailsNavItems"
+            [class.is-active]="detailsNav === item.key"
+            (click)="setDetailsNav(item.key)">
+            {{ item.label }}
+          </button>
+        </div>
+        <div class="wo-v3-modal__divider"></div>
+
+        <div class="wo-v3-details__body">
+          <!-- Primary details -->
+          <section class="wo-v3-details-section" id="wo-details-section-primary">
+            <div class="wo-v3-details-section__head">
+              <img src="assets/images/work-order-detail/v3/clipboard-dark.svg" alt="" width="16" height="16" />
+              <h3>Primary details</h3>
+            </div>
+            <div class="wo-v3-details-section__body">
+              <div class="wo-v3-details-desc">
+                <span class="wo-v3-details-desc__label">Description</span>
+                <span class="wo-v3-details-desc__value">{{ workOrderDetails.description || workOrderDetails.title || '—' }}</span>
+              </div>
+              <div class="wo-v3-details-grid">
+                <div class="wo-v3-details-field">
+                  <span class="wo-v3-details-field__label">Site</span>
+                  <span class="wo-v3-details-field__value">{{ dash(workOrderDetails.site) }}</span>
+                </div>
+                <div class="wo-v3-details-field">
+                  <span class="wo-v3-details-field__label">Building</span>
+                  <span class="wo-v3-details-field__value" [class.is-empty]="dash(workOrderDetails.building) === '—'">{{ dash(workOrderDetails.building) }}</span>
+                </div>
+                <div class="wo-v3-details-field">
+                  <span class="wo-v3-details-field__label">Space / Asset</span>
+                  <a class="wo-v3-details-field__link" href="javascript:void(0)">{{ dash(workOrderDetails.building) !== '—' ? workOrderDetails.building : dash(workOrderDetails.asset) }}</a>
+                </div>
+                <div class="wo-v3-details-field">
+                  <span class="wo-v3-details-field__label">Category</span>
+                  <span class="wo-v3-details-field__value">{{ dash(workOrderDetails.category) }}</span>
+                </div>
+                <div class="wo-v3-details-field">
+                  <span class="wo-v3-details-field__label">Sub-category</span>
+                  <a class="wo-v3-details-field__link" href="javascript:void(0)">{{ dash(workOrderDetails.subcategory) }}</a>
+                </div>
+                <div class="wo-v3-details-field">
+                  <span class="wo-v3-details-field__label">Priority</span>
+                  <span class="wo-v3-details-field__value">{{ dash(workOrderDetails.priority) }}</span>
+                </div>
+                <div class="wo-v3-details-field">
+                  <span class="wo-v3-details-field__label">Internal / External Team</span>
+                  <span class="wo-v3-details-field__value">{{ workOrderDetails.teamKind || teamTypeLabel }}</span>
+                </div>
+                <div class="wo-v3-details-field">
+                  <span class="wo-v3-details-field__label">Watchman</span>
+                  <span class="wo-v3-details-field__value" [class.is-empty]="dash(workOrderDetails.watchman) === '—'">{{ dash(workOrderDetails.watchman) }}</span>
+                </div>
+                <div class="wo-v3-details-field">
+                  <span class="wo-v3-details-field__label">Supervisor</span>
+                  <div class="wo-v3-details-person" *ngIf="hasSupervisor; else emptyPerson">
+                    <span class="wo-v3-details-avatar">{{ initials(personnel.responsiblePerson) }}</span>
+                    <span class="wo-v3-details-field__value">{{ personnel.responsiblePerson }}</span>
+                  </div>
+                  <ng-template #emptyPerson><span class="wo-v3-details-field__value is-empty">—</span></ng-template>
+                </div>
+                <div class="wo-v3-details-field">
+                  <span class="wo-v3-details-field__label">Staff</span>
+                  <div class="wo-v3-details-person" *ngIf="hasTechnician || hasSupervisor; else emptyStaff">
+                    <span class="wo-v3-details-avatar">{{ initials(hasTechnician ? personnel.technician : personnel.responsiblePerson) }}</span>
+                    <span class="wo-v3-details-field__value">{{ hasTechnician ? personnel.technician : personnel.responsiblePerson }}</span>
+                  </div>
+                  <ng-template #emptyStaff><span class="wo-v3-details-field__value is-empty">—</span></ng-template>
+                </div>
+                <div class="wo-v3-details-field">
+                  <span class="wo-v3-details-field__label">Tenant</span>
+                  <span class="wo-v3-details-field__value" [class.is-empty]="dash(personnel.activeTenant) === '—'">{{ dash(personnel.activeTenant) }}</span>
+                </div>
+                <div class="wo-v3-details-field">
+                  <span class="wo-v3-details-field__label">Vendor</span>
+                  <span class="wo-v3-details-field__value" [class.is-empty]="dash(personnel.vendor) === '—'">{{ dash(personnel.vendor) }}</span>
+                </div>
+                <div class="wo-v3-details-field">
+                  <span class="wo-v3-details-field__label">Update on behalf of Vendor</span>
+                  <span class="wo-v3-details-field__value is-empty">—</span>
+                </div>
+                <div class="wo-v3-details-field">
+                  <span class="wo-v3-details-field__label">Actioner on behalf of Vendor</span>
+                  <span class="wo-v3-details-field__value is-empty">—</span>
+                </div>
+                <div class="wo-v3-details-field">
+                  <span class="wo-v3-details-field__label">Assigned By</span>
+                  <div class="wo-v3-details-person" *ngIf="!isBlankPerson(personnel.raisedBy); else emptyAssignedBy">
+                    <span class="wo-v3-details-avatar">{{ initials(personnel.raisedBy) }}</span>
+                    <span class="wo-v3-details-field__value">{{ personnel.raisedBy }}</span>
+                  </div>
+                  <ng-template #emptyAssignedBy><span class="wo-v3-details-field__value is-empty">—</span></ng-template>
+                </div>
+                <div class="wo-v3-details-field">
+                  <span class="wo-v3-details-field__label">Before Work Photo</span>
+                  <a class="wo-v3-details-field__link wo-v3-details-field__link--icon" href="javascript:void(0)" *ngIf="workOrderDetails.beforeWorkPhoto; else emptyPhoto">
+                    <img src="assets/images/work-order-detail/v3/camera.svg" alt="" width="14" height="14" />
+                    {{ workOrderDetails.beforeWorkPhoto }}
+                  </a>
+                  <ng-template #emptyPhoto><span class="wo-v3-details-field__value is-empty">—</span></ng-template>
+                </div>
+                <div class="wo-v3-details-field">
+                  <span class="wo-v3-details-field__label">After Work Photo</span>
+                  <span class="wo-v3-details-field__value is-empty">—</span>
+                </div>
+                <div class="wo-v3-details-field">
+                  <span class="wo-v3-details-field__label">Open child work orders?</span>
+                  <span class="wo-v3-details-chip">{{ workOrderDetails.openChildOrders || 'No' }}</span>
+                </div>
+                <div class="wo-v3-details-field">
+                  <span class="wo-v3-details-field__label">Maintenance Type</span>
+                  <span class="wo-v3-details-field__value">{{ dash(workOrderDetails.maintenanceType) }}</span>
+                </div>
+                <div class="wo-v3-details-field">
+                  <span class="wo-v3-details-field__label">Source From</span>
+                  <span class="wo-v3-details-field__value">{{ dash(workOrderDetails.sourceFrom) }}</span>
+                </div>
+                <div class="wo-v3-details-field">
+                  <span class="wo-v3-details-field__label">Source Type</span>
+                  <span class="wo-v3-details-field__value">{{ dash(workOrderDetails.sourceType) }}</span>
+                </div>
+                <div class="wo-v3-details-field">
+                  <span class="wo-v3-details-field__label">Technician Assign Time</span>
+                  <span class="wo-v3-details-field__value is-empty">—</span>
+                </div>
+                <div class="wo-v3-details-field">
+                  <span class="wo-v3-details-field__label">Comments</span>
+                  <a class="wo-v3-details-field__link" href="javascript:void(0)">{{ comments?.length || 0 }}</a>
+                </div>
+              </div>
+            </div>
+          </section>
+
+          <!-- Other details -->
+          <section class="wo-v3-details-section" id="wo-details-section-other">
+            <div class="wo-v3-details-section__head">
+              <img src="assets/images/work-order-detail/v3/folder.svg" alt="" width="16" height="16" />
+              <h3>Other details</h3>
+            </div>
+            <div class="wo-v3-details-section__body">
+              <div class="wo-v3-details-grid">
+                <div class="wo-v3-details-field">
+                  <span class="wo-v3-details-field__label">Service Request</span>
+                  <span class="wo-v3-details-field__value is-empty">—</span>
+                </div>
+                <div class="wo-v3-details-field">
+                  <span class="wo-v3-details-field__label">Parent Work Order</span>
+                  <span class="wo-v3-details-field__value is-empty">—</span>
+                </div>
+                <div class="wo-v3-details-field">
+                  <span class="wo-v3-details-field__label">Inspection</span>
+                  <span class="wo-v3-details-field__value is-empty">—</span>
+                </div>
+                <div class="wo-v3-details-field">
+                  <span class="wo-v3-details-field__label">Created Time</span>
+                  <span class="wo-v3-details-field__value">{{ workOrderDetails.createdTimeExact || dash(workOrderDetails.createdDate) }}</span>
+                </div>
+                <div class="wo-v3-details-field">
+                  <span class="wo-v3-details-field__label">Created By</span>
+                  <div class="wo-v3-details-person">
+                    <span class="wo-v3-details-avatar">{{ initials(personnel.raisedBy) }}</span>
+                    <span class="wo-v3-details-field__value">{{ dash(personnel.raisedBy) }}</span>
+                  </div>
+                </div>
+                <div class="wo-v3-details-field">
+                  <span class="wo-v3-details-field__label">Modified Time</span>
+                  <span class="wo-v3-details-field__value">{{ workOrderDetails.modifiedTimeExact || dash(workOrderDetails.lastUpdated) }}</span>
+                </div>
+                <div class="wo-v3-details-field">
+                  <span class="wo-v3-details-field__label">Helper</span>
+                  <span class="wo-v3-details-field__value is-empty">—</span>
+                </div>
+                <div class="wo-v3-details-field">
+                  <span class="wo-v3-details-field__label">Assign Labour</span>
+                  <span class="wo-v3-details-field__value is-empty">—</span>
+                </div>
+                <div class="wo-v3-details-field">
+                  <span class="wo-v3-details-field__label">Material Request Raised?</span>
+                  <span class="wo-v3-details-chip">{{ workOrderDetails.materialRequestRaised || 'No' }}</span>
+                </div>
+              </div>
+            </div>
+          </section>
+
+          <!-- SLA details -->
+          <section class="wo-v3-details-section" id="wo-details-section-sla">
+            <div class="wo-v3-details-section__head">
+              <img src="assets/images/work-order-detail/v3/clock.svg" alt="" width="16" height="16" />
+              <h3>SLA details</h3>
+              <span class="wo-v3-details-section__hint">Dubai time (UTC+4)</span>
+            </div>
+            <div class="wo-v3-details-section__body">
+              <div class="wo-v3-details-grid">
+                <div class="wo-v3-details-field">
+                  <span class="wo-v3-details-field__label">Response Due Date</span>
+                  <span class="wo-v3-details-field__value">{{ dash(workOrderDetails.responseDueExact) }}</span>
+                </div>
+                <div class="wo-v3-details-field">
+                  <span class="wo-v3-details-field__label">Due Date</span>
+                  <span class="wo-v3-details-field__value">{{ dash(workOrderDetails.dueExact) }}</span>
+                </div>
+                <div class="wo-v3-details-field">
+                  <span class="wo-v3-details-field__label">Resolved Time</span>
+                  <span class="wo-v3-details-field__value">{{ dash(workOrderDetails.resolvedExact) }}</span>
+                </div>
+                <div class="wo-v3-details-field">
+                  <span class="wo-v3-details-field__label">SLA Policy</span>
+                  <span class="wo-v3-details-field__value">{{ dash(workOrderDetails.slaPolicy) }}</span>
+                </div>
+                <div class="wo-v3-details-field">
+                  <span class="wo-v3-details-field__label">State Flow</span>
+                  <span class="wo-v3-details-field__value">{{ dash(workOrderDetails.stateFlow) }}</span>
+                </div>
+              </div>
+            </div>
+          </section>
+
+          <!-- Procurement details -->
+          <section class="wo-v3-details-section" id="wo-details-section-procurement">
+            <div class="wo-v3-details-section__head">
+              <img src="assets/images/work-order-detail/v3/receipt.svg" alt="" width="16" height="16" />
+              <h3>Procurement details</h3>
+              <span class="wo-v3-details-section__hint">Filled when an inventory request is raised</span>
+            </div>
+            <div class="wo-v3-details-section__body">
+              <div class="wo-v3-details-grid">
+                <div class="wo-v3-details-field">
+                  <span class="wo-v3-details-field__label">IR Creation Time</span>
+                  <span class="wo-v3-details-field__value is-empty">—</span>
+                </div>
+                <div class="wo-v3-details-field">
+                  <span class="wo-v3-details-field__label">FM Coordinator Approved Time</span>
+                  <span class="wo-v3-details-field__value is-empty">—</span>
+                </div>
+                <div class="wo-v3-details-field">
+                  <span class="wo-v3-details-field__label">FM Approved Time</span>
+                  <span class="wo-v3-details-field__value is-empty">—</span>
+                </div>
+                <div class="wo-v3-details-field">
+                  <span class="wo-v3-details-field__label">PM Approval Time</span>
+                  <span class="wo-v3-details-field__value is-empty">—</span>
+                </div>
+                <div class="wo-v3-details-field">
+                  <span class="wo-v3-details-field__label">IR Issue Time</span>
+                  <span class="wo-v3-details-field__value is-empty">—</span>
+                </div>
+                <div class="wo-v3-details-field">
+                  <span class="wo-v3-details-field__label">Sign &amp; Acknowledge Materials Received</span>
+                  <span class="wo-v3-details-chip wo-v3-details-chip--warn">{{ workOrderDetails.materialsAck || 'Not Signed' }}</span>
+                </div>
+              </div>
+            </div>
+          </section>
+        </div>
+
+        <div class="wo-v3-modal__foot wo-v3-modal__foot--details">
+          <button type="button" class="wo-v3-btn" (click)="closeDetailsModal()">Close</button>
+          <button type="button" class="wo-v3-btn wo-v3-btn--primary wo-v3-btn--sm"
+            (click)="closeDetailsModal(); openUpdatePanel($event)">Update Workorder</button>
         </div>
       </div>
-
-      <div class="ov-card py-5">
-        <div class="px-5">
-          <h5 class="ov-card-title m-0">{{ 'web.facility.workOrders.workOrderDetails' | translate }}</h5>
-        </div>
-        <div class="border-t border-defaultborder my-5"></div>
-        <div class="px-5 flex flex-col gap-3">
-          <div class="wo-kv"><span class="wo-kv__label">{{ 'web.common.lblID' | translate }}:</span><span class="wo-kv__value wo-kv__value--strong">{{ workOrderDetails.id }}</span></div>
-          <div class="wo-kv"><span class="wo-kv__label">{{ 'web.common.lblTitle' | translate }}:</span><span class="wo-kv__value wo-kv__value--strong">{{ workOrderDetails.title }}</span></div>
-          <div class="wo-kv"><span class="wo-kv__label">{{ 'web.common.lblStatus' | translate }}:</span><span class="wo-badge wo-badge--dark">{{ workOrderDetails.closingStatus }}</span></div>
-          <div class="wo-kv"><span class="wo-kv__label">{{ 'web.leases.lblPriority' | translate }}:</span><span [ngClass]="priorityBadgeClass(workOrderDetails.priority)">{{ workOrderDetails.priority }}</span></div>
-          <div class="wo-kv"><span class="wo-kv__label">{{ 'web.contacts.lblCategories' | translate }}:</span><span class="wo-kv__value wo-kv__value--strong">{{ workOrderDetails.category }}</span></div>
-          <div class="wo-kv"><span class="wo-kv__label">{{ 'web.facility.workOrders.lblSubcategory' | translate }}:</span><span class="wo-kv__value">{{ workOrderDetails.subcategory || '-' }}</span></div>
-          <div class="wo-kv"><span class="wo-kv__label">{{ 'web.facility.workOrders.lblSignature' | translate }}:</span><span class="wo-kv__value">{{ workOrderDetails.signatures || '-' }}</span></div>
-        </div>
-        <div class="border-t border-defaultborder my-5"></div>
-        <button type="button" class="wo-more-btn" (click)="toggleMoreDetails()">
-          {{ 'web.facility.workOrders.viewMoreDetails' | translate }}
-          <img src="assets/images/work-order-detail/chevron-down.svg" alt="" width="16" height="16"
-            class="wo-ico" [class.wo-ico--flip]="showMoreDetails" />
-        </button>
-        <div class="px-5 flex flex-col gap-3 mt-4" *ngIf="showMoreDetails">
-          <div class="wo-kv"><span class="wo-kv__label">{{ 'web.facility.requests.lblDetails' | translate }}:</span><span class="wo-kv__value wo-kv__value--strong">{{ workOrderDetails.description }}</span></div>
-          <div class="wo-kv"><span class="wo-kv__label">{{ 'web.leases.lblDueDate' | translate }}:</span><span class="wo-kv__value">{{ workOrderDetails.due_date }}</span></div>
-          <div class="wo-kv"><span class="wo-kv__label">{{ 'web.facility.workOrders.lblResolvedDate' | translate }}:</span><span class="wo-kv__value wo-kv__value--strong">{{ workOrderDetails.resolvedDate }}</span></div>
-          <div class="wo-kv"><span class="wo-kv__label">{{ 'web.facility.requests.lblCreated' | translate }}:</span><span class="wo-kv__value wo-kv__value--strong">{{ workOrderDetails.createdDate }}</span></div>
-          <div class="wo-kv"><span class="wo-kv__label">{{ 'web.contacts.lblUpdatedAt' | translate }}:</span><span class="wo-kv__value wo-kv__value--strong">{{ workOrderDetails.lastUpdated }}</span></div>
-          <div class="wo-kv"><span class="wo-kv__label">{{ 'web.facility.workOrders.lblEstimatedDuration' | translate }}:</span><span class="wo-kv__value">{{ workOrderDetails.estimation }}</span></div>
-          <div class="wo-kv"><span class="wo-kv__label">{{ 'web.facility.workOrders.lblRecurringSchedule' | translate }}:</span><span class="wo-kv__value">{{ workOrderDetails.recurringsch }}</span></div>
-          <div class="wo-kv"><span class="wo-kv__label">{{ 'web.facility.workOrders.lblRecurringInterval' | translate }}:</span><span class="wo-kv__value">{{ workOrderDetails.recurringinterval }}</span></div>
-          <div class="wo-kv"><span class="wo-kv__label">{{ 'web.facility.workOrders.lblClosingStatus' | translate }}:</span><span class="wo-kv__value wo-kv__value--strong">{{ workOrderDetails.closingStatus }}</span></div>
-          <div class="wo-kv"><span class="wo-kv__label">{{ 'web.facility.workOrders.lblEscalated' | translate }}:</span><span class="ov-flag ov-flag--no">{{ 'web.common.lblNo' | translate }}</span></div>
-          <div class="wo-kv"><span class="wo-kv__label">{{ 'web.facility.workOrders.lblTenantRejected' | translate }}:</span><span class="ov-flag ov-flag--no">{{ workOrderDetails.tenantRejected }}</span></div>
-          <div class="wo-kv"><span class="wo-kv__label">{{ 'web.facility.workOrders.lblTenantRejectionNote' | translate }}:</span><span class="wo-kv__value">{{ workOrderDetails.tenantrejectionnotes }}</span></div>
-          <div class="wo-kv"><span class="wo-kv__label">{{ 'web.common.lblAsset' | translate }}:</span><span class="wo-kv__value">{{ workOrderDetails.assestname }}</span></div>
-          <div class="wo-kv"><span class="wo-kv__label">{{ 'web.facility.workOrders.lblAvailableDate' | translate }}:</span><span class="wo-kv__value">{{ workOrderDetails.lastUpdated }}</span></div>
-          <div class="wo-kv"><span class="wo-kv__label">{{ 'web.facility.workOrders.lblVisitingSlot' | translate }}:</span><span class="wo-kv__value wo-kv__value--strong">{{ workOrderDetails.visiting_slot }}</span></div>
-        </div>
-      </div>
-
-      <div class="ov-card p-6 flex flex-col gap-3.5">
-        <div class="flex items-center gap-2.5">
-          <img src="assets/images/work-order-detail/users.svg" alt="" width="20" height="20" class="wo-ico" />
-          <h5 class="ov-card-title m-0 !font-bold">{{ 'web.facility.workOrders.personnel' | translate }}</h5>
-        </div>
-        <div class="border-t border-defaultborder"></div>
-        <div class="flex flex-col gap-3 text-[14px] text-textmuted leading-[1.4]">
-          <p class="m-0">{{ 'web.facility.workOrders.lblActiveTenant' | translate }}: <a href="javascript:void(0)" class="ov-link font-medium" (click)="togglePersonnelPopup('tenant')">{{ personnel.activeTenant }}</a></p>
-          <p class="m-0">{{ 'web.facility.workOrders.lblRaisedBy' | translate }}: <a href="javascript:void(0)" class="ov-link font-medium" (click)="togglePersonnelPopup('raisedBy')">{{ personnel.raisedBy }}</a></p>
-          <p class="m-0">{{ 'web.facility.workOrders.responsible' | translate }}: <a href="javascript:void(0)" class="ov-link font-medium">{{ personnel.responsiblePerson }}</a></p>
-          <p class="m-0">{{ 'web.contacts.lblSupportTechnicians' | translate }}: <a href="javascript:void(0)" class="ov-link font-medium">{{ personnel.technician }}</a></p>
-          <p class="m-0">{{ 'web.contacts.lblVendor' | translate }}: <a href="javascript:void(0)" class="ov-link font-medium">{{ personnel.vendor }}</a></p>
-          <p class="m-0">{{ 'web.facility.workOrders.lblVendorTechnician' | translate }}: <span class="text-defaulttextcolor">{{ personnel.vendorTechnician }}</span></p>
-          <p class="m-0">{{ 'web.contacts.lblLandlord' | translate }}: <a href="javascript:void(0)" class="ov-link font-medium">{{ personnel.landlord }}</a></p>
-        </div>
-      </div>
-
-      <app-ov-extra-fields-view
-        [feature]="'Work Orders'"
-        [entityCode]="workOrderId || ''"
-        [cardTitle]="'web.facility.workOrders.customFields'"
-        [styleVariant]="'card'">
-      </app-ov-extra-fields-view>
     </div>
-  </aside>
+  </div>
 
-  <!-- RIGHT CONTENT -->
-  <div class="ov-detail-layout__right flex flex-col gap-4 min-w-0">
-    <div class="box ov-card overflow-visible shadow-none !mb-0">
-      <div class="ov-detail-tabs">
-        <button type="button" *ngFor="let tab of tabs" (click)="setActiveTab(tab)"
-          class="ov-detail-tabs__btn" [class.is-active]="activeTab === tab">
-          {{ getTabLabel(tab) | translate }}
-        </button>
-      </div>
-
-      <!-- OVERVIEW -->
-      <div class="p-0" *ngIf="activeTab === 'Overview'">
-        <section class="wo-section">
-          <h5 class="wo-section__title">{{ 'web.leases.lblAttachments' | translate }}</h5>
-          <div class="wo-media-cols">
-            <div class="wo-media-col">
-              <h6 class="wo-media-col__head">{{ 'web.facility.workOrders.beforeImages' | translate }}</h6>
-              <p class="wo-media-col__sub">{{ 'web.facility.workOrders.lblPhotos' | translate }} ({{ beforeImages.length }})</p>
-              <div class="wo-thumb" *ngFor="let img of beforeImages">
-                <img [src]="img.file_path" [alt]="img.name" class="wo-thumb__img" />
-                <div class="wo-thumb__meta">
-                  <span class="flex items-center gap-1.5">
-                    <img src="assets/images/work-order-detail/image-file.svg" alt="" width="14" height="14" />
-                    {{ img.name }}
-                  </span>
-                </div>
+  <!-- New Task modal — Figma 404:8549 -->
+  <div class="wo-v3-modal" *ngIf="showTaskModal" role="dialog" aria-modal="true" aria-labelledby="wo-task-modal-title"
+    (click)="closeTaskModal()">
+    <div class="wo-v3-modal__stack wo-v3-modal__stack--task" (click)="$event.stopPropagation()">
+      <button type="button" class="wo-v3-modal__close" (click)="closeTaskModal()" aria-label="Close">
+        <img src="assets/images/work-order-detail/v3/plus-close.svg" alt="" width="20" height="20" />
+      </button>
+      <div class="wo-v3-modal__card">
+        <div class="wo-v3-modal__head wo-v3-modal__head--stack wo-v3-modal__head--task">
+          <h2 id="wo-task-modal-title" class="wo-v3-modal__title">New Task</h2>
+          <p class="wo-v3-modal__sub">Add a checklist step to work order #{{ workOrderDetails.id || workOrderId || '—' }}</p>
+        </div>
+        <div class="wo-v3-modal__divider"></div>
+        <div class="wo-v3-modal__body wo-v3-modal__body--task">
+          <label class="wo-v3-modal__field">
+            <span class="wo-v3-modal__label wo-v3-modal__label--sm">Task Name <em>*</em></span>
+            <input class="wo-v3-modal__input wo-v3-modal__input--task" type="text" placeholder="Enter task name"
+              [(ngModel)]="taskForm.name" />
+          </label>
+          <label class="wo-v3-modal__field">
+            <span class="wo-v3-modal__label wo-v3-modal__label--sm">Description</span>
+            <textarea class="wo-v3-modal__textarea wo-v3-modal__textarea--task" rows="4" placeholder="Enter description"
+              [(ngModel)]="taskForm.description"></textarea>
+          </label>
+          <label class="wo-v3-modal__field">
+            <span class="wo-v3-modal__label wo-v3-modal__label--sm">Criticality</span>
+            <div class="wo-v3-modal__select wo-v3-modal__select--task">
+              <select class="wo-v3-modal__input wo-v3-modal__input--bare" [(ngModel)]="taskForm.criticality">
+                <option value="">Select criticality</option>
+                <option *ngFor="let c of criticalityOptions" [ngValue]="c">{{ c }}</option>
+              </select>
+              <img src="assets/images/work-order-detail/v3/chevron-down.svg" alt="" width="14" height="14" />
+            </div>
+          </label>
+          <div class="wo-v3-modal__field">
+            <span class="wo-v3-modal__label wo-v3-modal__label--sm">Asset / Space</span>
+            <div class="wo-v3-modal__asset-row">
+              <div class="wo-v3-modal__select wo-v3-modal__select--task wo-v3-modal__select--kind">
+                <select class="wo-v3-modal__input wo-v3-modal__input--bare" [(ngModel)]="taskForm.assetKind">
+                  <option value="Asset">Asset</option>
+                  <option value="Space">Space</option>
+                </select>
+                <img src="assets/images/work-order-detail/v3/chevron-down.svg" alt="" width="14" height="14" />
               </div>
-              <div class="wo-empty" *ngIf="!beforeImages.length">
-                <img src="assets/images/work-order-detail/camera.svg" alt="" width="22" height="22" />
-                <p class="wo-empty__title">{{ 'web.facility.workOrders.noBeforeImages' | translate }}</p>
-                <p class="wo-empty__sub">{{ 'web.facility.workOrders.noBeforeImagesDesc' | translate }}</p>
-              </div>
-            </div>
-
-            <div class="wo-media-col">
-              <h6 class="wo-media-col__head">{{ 'web.facility.workOrders.afterImages' | translate }}</h6>
-              <p class="wo-media-col__sub">{{ 'web.facility.workOrders.lblPhotos' | translate }} ({{ afterImages.length }})</p>
-              <div class="wo-empty" *ngIf="!afterImages.length">
-                <img src="assets/images/work-order-detail/camera.svg" alt="" width="22" height="22" />
-                <p class="wo-empty__title">{{ 'web.facility.workOrders.noAfterImages' | translate }}</p>
-                <p class="wo-empty__sub">{{ 'web.facility.workOrders.noAfterImagesDesc' | translate }}</p>
-              </div>
-              <div class="wo-thumb" *ngFor="let img of afterImages">
-                <img [src]="img.file_path" [alt]="img.name" class="wo-thumb__img" />
-                <div class="wo-thumb__meta">
-                  <span class="flex items-center gap-1.5">
-                    <img src="assets/images/work-order-detail/image-file.svg" alt="" width="14" height="14" />
-                    {{ img.name }}
-                  </span>
-                </div>
-              </div>
-            </div>
-
-            <div class="wo-media-col">
-              <h6 class="wo-media-col__head">{{ 'web.facility.workOrders.lblVideos' | translate }}</h6>
-              <p class="wo-media-col__sub">{{ 'web.facility.workOrders.lblVideos' | translate }} ({{ videos.length }})</p>
-              <div class="wo-empty wo-empty--dashed" *ngIf="!videos.length">
-                <img src="assets/images/work-order-detail/video.svg" alt="" width="22" height="22" />
-                <p class="wo-empty__title">{{ 'web.facility.workOrders.noVideos' | translate }}</p>
-                <p class="wo-empty__sub">{{ 'web.facility.workOrders.noVideosDesc' | translate }}</p>
-              </div>
-              <div class="wo-thumb" *ngFor="let v of videos;let i =index">
-                <div class="wo-thumb__img wo-thumb__img--video"><a href="{{v.file_path}}" target="_blank">{{ 'web.common.lblViewFile' | translate }} {{i+1}}</a></div>
-              </div>
-            </div>
-          </div>
-        </section>
-        <section class="wo-section">
-          <div class="td-recent-card">
-            <h6 class="td-section-title">{{ 'web.facility.tickets.ticketActivities' | translate }}</h6>
-            <div class="td-recent-list">
-              <div class="td-recent-row" *ngFor="let row of activities">
-                <div class="td-recent-row__main">
-                  <span class="td-recent-row__icon">
-                    <img src="assets/images/action-menu/message.svg" alt="" width="20" height="20" />
-                  </span>
-                  <div class="min-w-0">
-                    <p class="td-recent-row__title">{{ row.notes }}</p>
-                     <p class="td-recent-row__title">{{ row.createdby }}</p>
-                    <p class="td-recent-row__date">{{ row.created_date |  date:'MM-dd-yyyy' }}</p>
-                  </div>
-                </div>
-                <span [ngClass]="statusClass(row.status)">{{ row.status }}</span>
-              </div>
-            </div>
-          </div>
-        </section>
-        <section class="wo-section">
-          <div class="flex flex-wrap items-center justify-between gap-3 mb-4">
-            <h5 class="wo-section__title !mb-0">{{ 'web.facility.workOrders.lblCosts' | translate }}</h5>
-            <button type="button" class="ov-btn ov-btn-ghost !h-9 !text-[13px]" (click)="openAddCostModal()">
-              <img src="assets/images/work-orders/plus.svg" alt="" width="16" height="16" class="wo-ico" />
-              {{ 'web.facility.workOrders.addAdditionalCost' | translate }}
-            </button>
-          </div>
-          <div class="wo-cost-table">
-            <div class="wo-cost-table__head">
-              <span class="flex-1">{{ 'web.leases.lblDescription' | translate }}</span>
-              <span class="w-[240px] max-w-[30%]">{{ 'web.contacts.lblCategories' | translate }}</span>
-              <span class="w-[180px] max-w-[22%]">{{ 'web.facility.workOrders.lblCost' | translate }}</span>
-              <span class="w-[100px] text-end">{{ 'web.common.lblAction' | translate }}</span>
-            </div>
-            <div class="wo-cost-table__row" *ngFor="let row of costs">
-              <span class="flex-1 font-medium text-defaulttextcolor text-[14px]">{{ row.detail }}</span>
-              <span class="w-[240px] max-w-[30%]"><span class="wo-cat">{{ row.category }}</span></span>
-              <span class="w-[180px] max-w-[22%] font-semibold text-[14px] text-defaulttextcolor">{{ row.cost }}</span>
-              <span class="w-[100px] flex justify-end gap-2">
-                <button type="button" class="wo-icon-sq" aria-label="Edit">
-                  <img src="assets/images/work-order-detail/pencil.svg" alt="" width="16" height="16" />
-                </button>
-                <button type="button" class="wo-icon-sq wo-icon-sq--danger" aria-label="Delete">
-                  <img src="assets/images/work-order-detail/trash.svg" alt="" width="16" height="16" />
-                </button>
-              </span>
-            </div>
-            <p class="text-[13px] text-textmuted m-0 py-4" *ngIf="!costs.length">{{ 'web.facility.workOrders.noCostsAdded' | translate }}</p>
-          </div>
-        </section>
-
-        <section class="wo-section">
-          <h5 class="wo-section__title">{{ 'web.facility.workOrders.vendorTechnicianTimeTrack' | translate }}</h5>
-          <div class="overflow-x-auto">
-            <app-shared-table [columns]="timeTrackColumns" [data]="timeTracks" [hasActions]="false"
-              [totalRecords]="timeTracks.length" [pageSize]="10">
-              <ng-template #colTemplate let-row="row" let-col="col">
-                <ng-container *ngIf="col.key === 'technician'">
-                  <div class="flex items-center gap-2">
-                    <span class="wo-avatar">{{ initials(row.technician) }}</span>
-                    <span class="text-[14px] font-medium text-defaulttextcolor">{{ row.technician }}</span>
-                  </div>
-                </ng-container>
-              </ng-template>
-            </app-shared-table>
-          </div>
-        </section>
-
-        <section class="wo-section !border-b-0">
-          <h5 class="wo-section__title">{{ 'web.common.lblInvoices' | translate }}</h5>
-          <div class="ov-toolbar !px-0 !border-0 !h-auto mb-3">
-            <div class="ov-search flex-1 max-w-[320px]">
-              <img src="assets/images/work-orders/search.svg" alt="" width="15" height="15" class="ov-search__icon" />
-              <input type="text" class="ov-input ov-search__input" [placeholder]="'web.common.phSearch' | translate">
-            </div>
-            <div class="ov-toolbar__btns">
-              <button type="button" class="ov-btn ov-btn-toolbar">
-                <img src="assets/images/work-orders/filter.svg" alt="" width="18" height="18" />
-                {{ 'web.facility.workOrders.filter' | translate }}
-              </button>
-              <button type="button" class="ov-btn ov-btn-toolbar">
-                <img src="assets/images/work-orders/columns.svg" alt="" width="18" height="18" />
-                {{ 'web.facility.workOrders.column' | translate }}
-              </button>
-            </div>
-          </div>
-          <div class="overflow-x-auto">
-            <app-shared-table [columns]="invoiceColumns" [data]="invoices" [hasActions]="false"
-              [totalRecords]="invoices.length" [pageSize]="10">
-              <ng-template #colTemplate let-row="row" let-col="col">
-                <ng-container [ngSwitch]="col.key">
-                  <ng-container *ngSwitchCase="'id'">
-                    <a href="javascript:void(0)" class="ov-link font-semibold">{{ row.id }}</a>
-                  </ng-container>
-                  <ng-container *ngSwitchCase="'status'">
-                    <span class="wo-badge" [ngClass]="{
-                      'wo-badge--danger': row.status === 'Unpaid' || row.status === 'Overdue',
-                      'wo-badge--dark': row.status === 'Paid',
-                      'wo-badge--soft': row.status === 'Draft'
-                    }">{{ row.status }}</span>
-                  </ng-container>
-                </ng-container>
-              </ng-template>
-            </app-shared-table>
-          </div>
-        </section>
-      </div>
-
-      <!-- MESSAGES -->
-      <div class="p-5" *ngIf="activeTab === 'Messages'">
-        <div class="wo-messages">
-          <aside class="wo-messages__list">
-            <div class="wo-messages__list-head">
-              <h5 class="ov-card-title m-0">{{ 'web.facility.workOrders.tabMessages' | translate }}</h5>
-            </div>
-            <button type="button" class="wo-messages__item is-active">
-              <span class="wo-avatar wo-avatar--lg"> {{ getInitials(personnel.activeTenant) }}</span>
-              <span class="min-w-0 flex-1 text-start">
-                <span class="flex items-center justify-between gap-2">
-                  <span class="text-[13px] font-semibold text-defaulttextcolor">{{ personnel.activeTenant }}</span>
-                  <span class="text-[10px] text-textmuted">09:58</span>
+              <div class="wo-v3-modal__select wo-v3-modal__select--task wo-v3-modal__select--grow">
+                <input class="wo-v3-modal__input wo-v3-modal__input--bare" type="text" placeholder="Select asset"
+                  [(ngModel)]="taskForm.asset" />
+                <span class="wo-v3-modal__search-slot" aria-hidden="true">
+                  <img src="assets/images/work-order-detail/v3/search.svg" alt="" width="15" height="15" />
                 </span>
-                <span class="block text-[12px] text-textmuted line-clamp-2 mt-1">Lorem ipsum dolor sit amet, consectetur adipiscing elit.</span>
-              </span>
-            </button>
-          </aside>
-          <div class="wo-messages__thread">
-            <div class="wo-messages__thread-head">
-              <div>
-                <h5 class="ov-card-title m-0">{{ personnel.activeTenant }}</h5>
-                <span class="text-[12px] text-textmuted">{{ 'web.contacts.lblTenant' | translate }}</span>
               </div>
-              <span class="wo-badge wo-badge--success">{{ 'web.contacts.lblActive' | translate }}</span>
             </div>
-            <div class="wo-messages__body">
-              <div class="text-center">
-                <span class="wo-day-chip">{{ 'web.common.lblToday' | translate }}</span>
+          </div>
+          <div class="wo-v3-modal__divider"></div>
+          <div class="wo-v3-modal__toggle-row">
+            <div>
+              <p class="wo-v3-modal__toggle-title">Enable Input Configuration</p>
+              <p class="wo-v3-modal__toggle-sub">Ask the technician to record a reading or value for this task</p>
+            </div>
+            <button type="button" class="wo-v3-toggle" [class.is-on]="taskForm.enableInput"
+              (click)="taskForm.enableInput = !taskForm.enableInput" [attr.aria-pressed]="taskForm.enableInput"
+              aria-label="Enable Input Configuration"></button>
+          </div>
+          <div class="wo-v3-modal__divider"></div>
+          <div class="wo-v3-modal__field">
+            <span class="wo-v3-modal__label wo-v3-modal__label--sm">Validation</span>
+            <label class="wo-v3-check">
+              <input type="checkbox" [(ngModel)]="taskForm.photoMandatory" />
+              <span>Photo mandatory to complete this task</span>
+            </label>
+          </div>
+        </div>
+        <div class="wo-v3-modal__foot wo-v3-modal__foot--task">
+          <button type="button" class="wo-v3-btn wo-v3-btn--round" (click)="closeTaskModal()">Cancel</button>
+          <button type="button" class="wo-v3-btn wo-v3-btn--primary wo-v3-btn--sm wo-v3-btn--round" (click)="saveTaskModal()">Add Task</button>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- Select catalog modal — Figma 403:14703 / 403:14862 / 403:15021 / 403:15185 -->
+  <div class="wo-v3-modal" *ngIf="showSelectItemModal" role="dialog" aria-modal="true" aria-labelledby="wo-item-modal-title"
+    (click)="closeSelectItemModal()">
+    <div class="wo-v3-modal__stack wo-v3-modal__stack--wide" (click)="$event.stopPropagation()">
+      <button type="button" class="wo-v3-modal__close" (click)="closeSelectItemModal()" aria-label="Close">
+        <img src="assets/images/work-order-detail/v3/plus-close.svg" alt="" width="20" height="20" />
+      </button>
+      <div class="wo-v3-modal__card">
+        <div class="wo-v3-modal__head wo-v3-modal__head--stack wo-v3-modal__head--task">
+          <h2 id="wo-item-modal-title" class="wo-v3-modal__title">{{ planSelectModalTitle }}</h2>
+          <p class="wo-v3-modal__sub">{{ planSelectModalSub }}</p>
+        </div>
+        <div class="wo-v3-modal__divider"></div>
+        <div class="wo-v3-item-toolbar">
+          <p class="wo-v3-item-toolbar__count">{{ itemRecordCountLabel }}</p>
+          <div class="wo-v3-item-pager">
+            <button type="button" class="wo-v3-item-pager__btn">‹</button>
+            <button type="button" class="wo-v3-item-pager__btn is-active">1</button>
+            <button type="button" class="wo-v3-item-pager__btn">2</button>
+            <button type="button" class="wo-v3-item-pager__btn">3</button>
+            <button type="button" class="wo-v3-item-pager__btn">4</button>
+            <span class="wo-v3-item-pager__ellipsis">…</span>
+            <button type="button" class="wo-v3-item-pager__btn">771</button>
+            <button type="button" class="wo-v3-item-pager__btn">›</button>
+          </div>
+          <button type="button" class="wo-v3-item-filter" aria-label="Filter">
+            <img src="assets/images/work-order-detail/v3/filter.svg" alt="" width="16" height="16" />
+          </button>
+          <label class="wo-v3-item-search">
+            <img src="assets/images/work-order-detail/v3/search.svg" alt="" width="16" height="16" />
+            <input type="text" placeholder="Search here" [(ngModel)]="itemSearch" />
+          </label>
+        </div>
+        <div class="wo-v3-item-table-wrap">
+          <div class="wo-v3-item-table__head">
+            <span class="wo-v3-item-table__radio"></span>
+            <span class="wo-v3-item-table__id">ID</span>
+            <span class="wo-v3-item-table__name">Name</span>
+            <span class="wo-v3-item-table__desc">Description</span>
+            <span class="wo-v3-item-table__cat">Category</span>
+            <span class="wo-v3-item-table__qty">{{ planSelectQtyHeader }}</span>
+          </div>
+          <button type="button" class="wo-v3-item-row" *ngFor="let row of filteredItemCatalog"
+            [class.is-selected]="selectedItemId === row.id" (click)="selectCatalogItem(row.id)">
+            <span class="wo-v3-item-table__radio">
+              <img *ngIf="selectedItemId === row.id" src="assets/images/work-order-detail/v3/radio-on.svg" alt="" width="18" height="18" />
+              <img *ngIf="selectedItemId !== row.id" src="assets/images/work-order-detail/v3/radio-off.svg" alt="" width="18" height="18" />
+            </span>
+            <span class="wo-v3-item-table__id"><a href="javascript:void(0)">{{ row.id }}</a></span>
+            <span class="wo-v3-item-table__name">{{ row.name }}</span>
+            <span class="wo-v3-item-table__desc" [class.is-empty]="row.description === '—'">{{ row.description }}</span>
+            <span class="wo-v3-item-table__cat">{{ row.category }}</span>
+            <span class="wo-v3-item-table__qty" [class.is-empty]="row.qty === '—'">{{ row.qty }}</span>
+          </button>
+        </div>
+        <div class="wo-v3-item-footer">
+          <p class="wo-v3-item-footer__selected">Selected: {{ selectedItemName }}</p>
+          <div class="wo-v3-item-footer__actions">
+            <button type="button" class="wo-v3-btn" (click)="closeSelectItemModal()">Cancel</button>
+            <button type="button" class="wo-v3-btn wo-v3-btn--primary wo-v3-btn--sm" (click)="confirmSelectItem()">Next</button>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- Plan detail modal — Items/Tools/Services/Labors/Misc (Figma 404:8271 / 404:8324 / 404:8371 / 404:8427 / 404:8496) -->
+  <div class="wo-v3-modal" *ngIf="showAddItemModal" role="dialog" aria-modal="true" aria-labelledby="wo-add-item-modal-title"
+    (click)="closeAddItemModal()">
+    <div class="wo-v3-modal__stack wo-v3-modal__stack--add-item"
+      [class.wo-v3-modal__stack--add-item-wide]="planDetailKind === 'Labors' || planDetailKind === 'Misc'"
+      (click)="$event.stopPropagation()">
+      <button type="button" class="wo-v3-modal__close" (click)="closeAddItemModal()" aria-label="Close">
+        <img src="assets/images/work-order-detail/v3/plus-close.svg" alt="" width="20" height="20" />
+      </button>
+      <div class="wo-v3-modal__card">
+        <div class="wo-v3-add-item__head">
+          <button type="button" class="wo-v3-add-item__back" *ngIf="planDetailKind !== 'Misc'" (click)="backToSelectItems($event)">
+            <img src="assets/images/work-order-detail/v3/arrow-back.svg" alt="" width="14" height="14" />
+            {{ planDetailBackLabel }}
+          </button>
+          <h2 id="wo-add-item-modal-title" class="wo-v3-modal__title">{{ planDetailTitle }}</h2>
+          <p class="wo-v3-modal__sub">{{ planDetailSub }}</p>
+        </div>
+        <div class="wo-v3-modal__divider"></div>
+
+        <!-- Items / Tools -->
+        <div class="wo-v3-modal__body wo-v3-modal__body--add-item" *ngIf="planDetailKind === 'Items' || planDetailKind === 'Tools'">
+          <label class="wo-v3-modal__field">
+            <span class="wo-v3-modal__label wo-v3-modal__label--sm">{{ planTypeFieldLabel }} <em>*</em></span>
+            <div class="wo-v3-modal__select wo-v3-modal__select--task wo-v3-modal__select--locked">
+              <input class="wo-v3-modal__input wo-v3-modal__input--bare" type="text" [(ngModel)]="addItemForm.itemType" readonly />
+              <img src="assets/images/work-order-detail/v3/chevron-down.svg" alt="" width="14" height="14" />
+              <button type="button" class="wo-v3-modal__search-slot" (click)="openAddItemFromCatalog($event)" aria-label="Search catalog">
+                <img src="assets/images/work-order-detail/v3/search.svg" alt="" width="15" height="15" />
+              </button>
+            </div>
+          </label>
+          <label class="wo-v3-modal__field">
+            <span class="wo-v3-modal__label wo-v3-modal__label--sm">Quantity <em>*</em></span>
+            <input class="wo-v3-modal__input wo-v3-modal__input--task" type="text" inputmode="decimal"
+              placeholder="Enter decimal value" [(ngModel)]="addItemForm.quantity" />
+          </label>
+          <label class="wo-v3-modal__field">
+            <span class="wo-v3-modal__label wo-v3-modal__label--sm">Storeroom</span>
+            <div class="wo-v3-modal__select wo-v3-modal__select--task wo-v3-modal__select--grow">
+              <select class="wo-v3-modal__input wo-v3-modal__input--bare" [(ngModel)]="addItemForm.storeroom">
+                <option value="">Select an option</option>
+                <option *ngFor="let room of storeroomOptions" [ngValue]="room">{{ room }}</option>
+              </select>
+              <img src="assets/images/work-order-detail/v3/chevron-down.svg" alt="" width="14" height="14" />
+              <span class="wo-v3-modal__search-slot" aria-hidden="true">
+                <img src="assets/images/work-order-detail/v3/search.svg" alt="" width="15" height="15" />
+              </span>
+            </div>
+          </label>
+          <label class="wo-v3-modal__field" *ngIf="planDetailKind === 'Items'">
+            <span class="wo-v3-modal__label wo-v3-modal__label--sm">Unit Price</span>
+            <div class="wo-v3-modal__select wo-v3-modal__select--task wo-v3-modal__select--grow">
+              <input class="wo-v3-modal__input wo-v3-modal__input--bare" type="text" inputmode="decimal"
+                [(ngModel)]="addItemForm.unitPrice" />
+              <span class="wo-v3-modal__suffix">AED</span>
+            </div>
+          </label>
+        </div>
+
+        <!-- Services -->
+        <div class="wo-v3-modal__body wo-v3-modal__body--add-item" *ngIf="planDetailKind === 'Services'">
+          <label class="wo-v3-modal__field">
+            <span class="wo-v3-modal__label wo-v3-modal__label--sm">Service <em>*</em></span>
+            <div class="wo-v3-modal__select wo-v3-modal__select--task wo-v3-modal__select--locked">
+              <input class="wo-v3-modal__input wo-v3-modal__input--bare" type="text" [(ngModel)]="addItemForm.itemType" readonly />
+              <img src="assets/images/work-order-detail/v3/chevron-down.svg" alt="" width="14" height="14" />
+              <button type="button" class="wo-v3-modal__search-slot" (click)="openAddItemFromCatalog($event)" aria-label="Search service">
+                <img src="assets/images/work-order-detail/v3/search.svg" alt="" width="15" height="15" />
+              </button>
+            </div>
+          </label>
+          <label class="wo-v3-modal__field">
+            <span class="wo-v3-modal__label wo-v3-modal__label--sm">Quantity <em>*</em></span>
+            <input class="wo-v3-modal__input wo-v3-modal__input--task" type="text" inputmode="decimal"
+              placeholder="Enter decimal value" [(ngModel)]="addItemForm.quantity" />
+          </label>
+          <label class="wo-v3-modal__field">
+            <span class="wo-v3-modal__label wo-v3-modal__label--sm">Unit Price</span>
+            <div class="wo-v3-modal__select wo-v3-modal__select--task wo-v3-modal__select--grow">
+              <input class="wo-v3-modal__input wo-v3-modal__input--bare" type="text" inputmode="decimal"
+                placeholder="Enter amount" [(ngModel)]="addItemForm.unitPrice" />
+              <span class="wo-v3-modal__suffix">AED</span>
+            </div>
+          </label>
+          <div class="wo-v3-modal__field">
+            <span class="wo-v3-modal__label wo-v3-modal__label--sm">Duration</span>
+            <div class="wo-v3-duration-row">
+              <input class="wo-v3-modal__input wo-v3-modal__input--task" type="text" inputmode="decimal"
+                [(ngModel)]="addItemForm.durationValue" />
+              <div class="wo-v3-modal__select wo-v3-modal__select--task wo-v3-duration-unit">
+                <select class="wo-v3-modal__input wo-v3-modal__input--bare" [(ngModel)]="addItemForm.durationUnit">
+                  <option *ngFor="let unit of durationUnitOptions" [ngValue]="unit">{{ unit }}</option>
+                </select>
+                <img src="assets/images/work-order-detail/v3/chevron-down.svg" alt="" width="14" height="14" />
               </div>
-              <div *ngFor="let msg of messages" class="flex flex-col w-full"
-                [class.items-end]="msg.isMe" [class.items-start]="!msg.isMe">
-                <div class="flex items-end gap-3 max-w-[80%]" [class.flex-row-reverse]="msg.isMe">
-                  <span class="wo-avatar" [class.wo-avatar--me]="msg.isMe">{{ msg.avatar }}</span>
-                  <div class="flex flex-col" [class.items-end]="msg.isMe">
-                    <div class="flex items-center gap-2 mb-1 px-1 text-[11px]">
-                      <span class="font-semibold text-defaulttextcolor" *ngIf="!msg.isMe">{{ msg.sender }}</span>
-                      <span class="text-textmuted">{{ msg.time }}</span>
-                    </div>
-                    <div class="wo-bubble" [class.wo-bubble--me]="msg.isMe">{{ msg.text }}</div>
+              <div class="wo-v3-modal__select wo-v3-modal__select--task wo-v3-modal__select--grow">
+                <input class="wo-v3-modal__input wo-v3-modal__input--bare" type="text" inputmode="decimal"
+                  [(ngModel)]="addItemForm.durationHours" />
+                <span class="wo-v3-modal__suffix">Hours</span>
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <!-- Labors -->
+        <div class="wo-v3-modal__body wo-v3-modal__body--add-item" *ngIf="planDetailKind === 'Labors'">
+          <label class="wo-v3-modal__field">
+            <span class="wo-v3-modal__label wo-v3-modal__label--sm">Craft <em>*</em></span>
+            <div class="wo-v3-modal__select wo-v3-modal__select--task wo-v3-modal__select--locked">
+              <input class="wo-v3-modal__input wo-v3-modal__input--bare" type="text" [(ngModel)]="addItemForm.itemType" readonly />
+              <img src="assets/images/work-order-detail/v3/chevron-down.svg" alt="" width="14" height="14" />
+              <button type="button" class="wo-v3-modal__search-slot" (click)="openAddItemFromCatalog($event)" aria-label="Search craft">
+                <img src="assets/images/work-order-detail/v3/search.svg" alt="" width="15" height="15" />
+              </button>
+            </div>
+          </label>
+          <label class="wo-v3-modal__field">
+            <span class="wo-v3-modal__label wo-v3-modal__label--sm">Skill</span>
+            <div class="wo-v3-modal__select wo-v3-modal__select--task wo-v3-modal__select--grow">
+              <select class="wo-v3-modal__input wo-v3-modal__input--bare" [(ngModel)]="addItemForm.skill">
+                <option value="">Select an option</option>
+                <option *ngFor="let skill of skillOptions" [ngValue]="skill">{{ skill }}</option>
+              </select>
+              <img src="assets/images/work-order-detail/v3/chevron-down.svg" alt="" width="14" height="14" />
+            </div>
+          </label>
+          <label class="wo-v3-modal__field">
+            <span class="wo-v3-modal__label wo-v3-modal__label--sm">Quantity <em>*</em></span>
+            <input class="wo-v3-modal__input wo-v3-modal__input--task" type="text" inputmode="decimal"
+              placeholder="Input numerical value" [(ngModel)]="addItemForm.quantity" />
+          </label>
+          <div class="wo-v3-modal__field">
+            <span class="wo-v3-modal__label wo-v3-modal__label--sm">Duration</span>
+            <div class="wo-v3-duration-row">
+              <input class="wo-v3-modal__input wo-v3-modal__input--task" type="text" inputmode="decimal"
+                [(ngModel)]="addItemForm.durationValue" />
+              <div class="wo-v3-modal__select wo-v3-modal__select--task wo-v3-duration-unit">
+                <select class="wo-v3-modal__input wo-v3-modal__input--bare" [(ngModel)]="addItemForm.durationUnit">
+                  <option *ngFor="let unit of laborDurationUnitOptions" [ngValue]="unit">{{ unit }}</option>
+                </select>
+                <img src="assets/images/work-order-detail/v3/chevron-down.svg" alt="" width="14" height="14" />
+              </div>
+              <div class="wo-v3-modal__select wo-v3-modal__select--task wo-v3-modal__select--grow">
+                <input class="wo-v3-modal__input wo-v3-modal__input--bare" type="text" inputmode="decimal"
+                  [(ngModel)]="addItemForm.durationMinutes" />
+                <span class="wo-v3-modal__suffix">Minutes</span>
+              </div>
+            </div>
+          </div>
+          <div class="wo-v3-modal__row2">
+            <label class="wo-v3-modal__field">
+              <span class="wo-v3-modal__label wo-v3-modal__label--sm">Rate per Hour <em>*</em></span>
+              <div class="wo-v3-modal__select wo-v3-modal__select--task wo-v3-modal__select--grow wo-v3-modal__select--locked">
+                <input class="wo-v3-modal__input wo-v3-modal__input--bare" type="text" inputmode="decimal"
+                  [(ngModel)]="addItemForm.ratePerHour" />
+                <span class="wo-v3-modal__suffix">AED</span>
+              </div>
+            </label>
+            <label class="wo-v3-modal__field">
+              <span class="wo-v3-modal__label wo-v3-modal__label--sm">Total Amount <em>*</em></span>
+              <div class="wo-v3-modal__select wo-v3-modal__select--task wo-v3-modal__select--grow wo-v3-modal__select--locked">
+                <input class="wo-v3-modal__input wo-v3-modal__input--bare" type="text" [value]="laborTotalAmountDisplay" readonly />
+                <span class="wo-v3-modal__suffix">AED</span>
+              </div>
+            </label>
+          </div>
+        </div>
+
+        <!-- Misc -->
+        <div class="wo-v3-modal__body wo-v3-modal__body--add-item" *ngIf="planDetailKind === 'Misc'">
+          <label class="wo-v3-modal__field">
+            <span class="wo-v3-modal__label wo-v3-modal__label--sm">Name <em>*</em></span>
+            <input class="wo-v3-modal__input wo-v3-modal__input--task" type="text"
+              placeholder="e.g. Scaffolding rental" [(ngModel)]="addItemForm.miscName" />
+          </label>
+          <label class="wo-v3-modal__field">
+            <span class="wo-v3-modal__label wo-v3-modal__label--sm">Description</span>
+            <textarea class="wo-v3-modal__textarea" rows="3" placeholder="Add a short description"
+              [(ngModel)]="addItemForm.miscDescription"></textarea>
+          </label>
+          <div class="wo-v3-modal__row2">
+            <label class="wo-v3-modal__field">
+              <span class="wo-v3-modal__label wo-v3-modal__label--sm">Unit Price <em>*</em></span>
+              <div class="wo-v3-modal__select wo-v3-modal__select--task wo-v3-modal__select--grow wo-v3-modal__select--prefix">
+                <span class="wo-v3-modal__prefix">AED</span>
+                <input class="wo-v3-modal__input wo-v3-modal__input--bare" type="text" inputmode="decimal"
+                  [(ngModel)]="addItemForm.unitPrice" />
+              </div>
+            </label>
+            <label class="wo-v3-modal__field">
+              <span class="wo-v3-modal__label wo-v3-modal__label--sm">Quantity <em>*</em></span>
+              <input class="wo-v3-modal__input wo-v3-modal__input--task" type="text" inputmode="decimal"
+                [(ngModel)]="addItemForm.quantity" />
+            </label>
+          </div>
+          <div class="wo-v3-modal__row2">
+            <label class="wo-v3-modal__field">
+              <span class="wo-v3-modal__label wo-v3-modal__label--sm">UOM</span>
+              <div class="wo-v3-modal__select wo-v3-modal__select--task wo-v3-modal__select--grow">
+                <select class="wo-v3-modal__input wo-v3-modal__input--bare" [(ngModel)]="addItemForm.uom">
+                  <option value="">Select</option>
+                  <option *ngFor="let uom of uomOptions" [ngValue]="uom">{{ uom }}</option>
+                </select>
+                <img src="assets/images/work-order-detail/v3/chevron-down.svg" alt="" width="14" height="14" />
+              </div>
+            </label>
+            <label class="wo-v3-modal__field">
+              <span class="wo-v3-modal__label wo-v3-modal__label--sm">Total Cost</span>
+              <div class="wo-v3-modal__select wo-v3-modal__select--task wo-v3-modal__select--grow wo-v3-modal__select--locked wo-v3-modal__select--prefix">
+                <span class="wo-v3-modal__prefix">AED</span>
+                <input class="wo-v3-modal__input wo-v3-modal__input--bare" type="text" [value]="miscTotalCostDisplay" readonly />
+              </div>
+            </label>
+          </div>
+          <label class="wo-v3-modal__field">
+            <span class="wo-v3-modal__label wo-v3-modal__label--sm">Cost Type <em>*</em></span>
+            <div class="wo-v3-modal__select wo-v3-modal__select--task wo-v3-modal__select--grow">
+              <select class="wo-v3-modal__input wo-v3-modal__input--bare" [(ngModel)]="addItemForm.costType">
+                <option value="">Select</option>
+                <option *ngFor="let type of costTypeOptions" [ngValue]="type">{{ type }}</option>
+              </select>
+              <img src="assets/images/work-order-detail/v3/chevron-down.svg" alt="" width="14" height="14" />
+            </div>
+          </label>
+        </div>
+
+        <div class="wo-v3-modal__foot wo-v3-modal__foot--task">
+          <button type="button" class="wo-v3-btn wo-v3-btn--round" (click)="closeAddItemModal()">Cancel</button>
+          <button type="button" class="wo-v3-btn wo-v3-btn--primary wo-v3-btn--sm wo-v3-btn--round" (click)="saveAddItem()">Save</button>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- Workflow (non-Open) -->
+  <section class="wo-v3-workflow" *ngIf="showWorkflowStepper">
+    <div class="wo-v3-workflow__head">
+      <div class="wo-v3-card__title-row">
+        <img src="assets/images/work-order-detail/v3/arrow-right.svg" alt="" width="16" height="16" />
+        <h2 class="wo-v3-card__title">Workflow</h2>
+      </div>
+      <button type="button" class="wo-v3-link" (click)="toggleFullWorkflow()">
+        {{ showFullWorkflow ? 'Hide full workflow' : 'Show full workflow' }}
+      </button>
+    </div>
+    <div class="wo-v3-workflow__phases">
+      <div class="wo-v3-phase" *ngFor="let phase of workflowPhases; let i = index" [attr.data-state]="phase.state">
+        <div class="wo-v3-phase__track">
+          <span class="wo-v3-phase__line" [class.is-hidden]="i === 0" [class.is-done]="i > 0 && (workflowPhases[i - 1].state === 'done' || workflowPhases[i - 1].state === 'skipped')"></span>
+          <span class="wo-v3-phase__node">
+            <img *ngIf="phase.state === 'done'" src="assets/images/work-order-detail/v3/check-white.svg" alt="" width="14" height="14" />
+            <span *ngIf="phase.state !== 'done'">{{ i + 1 }}</span>
+          </span>
+          <span class="wo-v3-phase__line" [class.is-done]="phase.state === 'done' || phase.state === 'skipped'" [class.is-hidden]="i === workflowPhases.length - 1"></span>
+        </div>
+        <p class="wo-v3-phase__label">{{ phase.label }}</p>
+        <p class="wo-v3-phase__sub">{{ phase.sub }}</p>
+      </div>
+    </div>
+    <div class="wo-v3-workflow__flow" *ngIf="showFullWorkflow">
+      <p class="wo-v3-workflow__flow-title">Status flow <span>· the blue button in the header always moves the work order to the next status</span></p>
+    </div>
+  </section>
+
+  <!-- Tabs shell -->
+  <div class="wo-v3-shell">
+    <div class="wo-v3-tabs" role="tablist">
+      <button type="button" *ngFor="let tab of tabs" (click)="setActiveTab(tab)"
+        class="wo-v3-tabs__btn" [class.is-active]="activeTab === tab" role="tab"
+        [attr.aria-selected]="activeTab === tab">{{ tab }}</button>
+    </div>
+
+    <!-- SUMMARY -->
+    <div class="wo-v3-panel" *ngIf="activeTab === 'Summary'">
+      <div class="wo-v3-summary__grid">
+        <div class="wo-v3-summary__left">
+          <section class="wo-v3-card">
+            <div class="wo-v3-card__head">
+              <div class="wo-v3-card__title-row">
+                <img src="assets/images/work-order-detail/v3/clipboard-gold.svg" alt="" width="18" height="18" />
+                <h2 class="wo-v3-card__title">Work order details</h2>
+              </div>
+              <span class="wo-v3-pill">Primary details</span>
+            </div>
+
+            <div class="wo-v3-desc">
+              <span class="wo-v3-field__label">Description</span>
+              <p class="wo-v3-desc__text">{{ workOrderDetails.description || workOrderDetails.title || '-' }}</p>
+            </div>
+
+            <div class="wo-v3-fields">
+              <div class="wo-v3-field">
+                <span class="wo-v3-field__label">Site</span>
+                <span class="wo-v3-field__value">{{ workOrderDetails.site || '—' }}</span>
+              </div>
+              <div class="wo-v3-field">
+                <span class="wo-v3-field__label">Building</span>
+                <span class="wo-v3-field__value">{{ workOrderDetails.building || workOrderDetails.site || '—' }}</span>
+              </div>
+              <div class="wo-v3-field">
+                <span class="wo-v3-field__label">Space / Asset</span>
+                <span class="wo-v3-field__value wo-v3-field__value--link">{{ workOrderDetails.asset || workOrderDetails.building || workOrderDetails.site || '—' }}</span>
+              </div>
+              <div class="wo-v3-field">
+                <span class="wo-v3-field__label">Category</span>
+                <span class="wo-v3-field__value">{{ workOrderDetails.category || '—' }}</span>
+              </div>
+              <div class="wo-v3-field">
+                <span class="wo-v3-field__label">Sub-category</span>
+                <span class="wo-v3-field__value wo-v3-field__value--link">{{ workOrderDetails.subcategory || '—' }}</span>
+              </div>
+              <div class="wo-v3-field">
+                <span class="wo-v3-field__label">Priority</span>
+                <span [ngClass]="priorityChipClass(workOrderDetails.priority)">
+                  <span class="wo-v3-chip__dot" aria-hidden="true"></span>
+                  {{ workOrderDetails.priority || '—' }}
+                </span>
+              </div>
+              <div class="wo-v3-field">
+                <span class="wo-v3-field__label">Internal / External team</span>
+                <span class="wo-v3-field__value">{{ teamTypeLabel }}</span>
+              </div>
+              <div class="wo-v3-field">
+                <span class="wo-v3-field__label">Watchman</span>
+                <span class="wo-v3-field__value">{{ workOrderDetails.watchman || '—' }}</span>
+              </div>
+              <div class="wo-v3-field">
+                <span class="wo-v3-field__label">Work order type</span>
+                <span class="wo-v3-field__value">{{ workOrderDetails.workOrderType || '—' }}</span>
+              </div>
+              <div class="wo-v3-field">
+                <span class="wo-v3-field__label">Maintenance type</span>
+                <span class="wo-v3-field__value">{{ workOrderDetails.maintenanceType || '—' }}</span>
+              </div>
+              <div class="wo-v3-field">
+                <span class="wo-v3-field__label">Supervisor</span>
+                <span class="wo-v3-field__value">{{ dash(personnel.responsiblePerson) }}</span>
+              </div>
+              <div class="wo-v3-field">
+                <span class="wo-v3-field__label">Technician</span>
+                <span class="wo-v3-field__value">{{ dash(personnel.technician) }}</span>
+              </div>
+            </div>
+
+            <div class="wo-v3-fields" *ngIf="showMoreDetails">
+              <div class="wo-v3-field">
+                <span class="wo-v3-field__label">ID</span>
+                <span class="wo-v3-field__value">{{ workOrderDetails.id }}</span>
+              </div>
+              <div class="wo-v3-field">
+                <span class="wo-v3-field__label">Due date</span>
+                <span class="wo-v3-field__value">{{ workOrderDetails.due_date || '—' }}</span>
+              </div>
+              <div class="wo-v3-field">
+                <span class="wo-v3-field__label">Estimated duration</span>
+                <span class="wo-v3-field__value">{{ workOrderDetails.estimation || '—' }}</span>
+              </div>
+              <div class="wo-v3-field">
+                <span class="wo-v3-field__label">Visiting slot</span>
+                <span class="wo-v3-field__value">{{ workOrderDetails.visiting_slot || '—' }}</span>
+              </div>
+              <div class="wo-v3-field">
+                <span class="wo-v3-field__label">Landlord</span>
+                <span class="wo-v3-field__value">{{ dash(personnel.landlord) }}</span>
+              </div>
+              <div class="wo-v3-field">
+                <span class="wo-v3-field__label">Vendor</span>
+                <span class="wo-v3-field__value">{{ dash(personnel.vendor) }}</span>
+              </div>
+              <div class="wo-v3-field">
+                <span class="wo-v3-field__label">Active tenant</span>
+                <span class="wo-v3-field__value">{{ dash(personnel.activeTenant) }}</span>
+              </div>
+              <div class="wo-v3-field">
+                <span class="wo-v3-field__label">Raised by</span>
+                <span class="wo-v3-field__value">{{ dash(personnel.raisedBy) }}</span>
+              </div>
+            </div>
+
+            <button type="button" class="wo-v3-view-more" (click)="openDetailsModal($event)">
+              <img src="assets/images/work-order-detail/v3/arrow-right.svg" alt="" width="14" height="14" />
+              View more
+            </button>
+          </section>
+
+          <!-- Comments & Attachments (Figma Summary left) -->
+          <section class="wo-v3-card wo-v3-ca">
+            <div class="wo-v3-ca__tabs">
+              <button type="button" class="wo-v3-ca__tab" [class.is-active]="summarySideTab === 'Comments'"
+                (click)="summarySideTab = 'Comments'">Comments</button>
+              <button type="button" class="wo-v3-ca__tab" [class.is-active]="summarySideTab === 'Attachments'"
+                (click)="summarySideTab = 'Attachments'">Attachments</button>
+            </div>
+            <div class="wo-v3-ca__list" *ngIf="summarySideTab === 'Comments' && comments?.length">
+              <article class="wo-v3-comment" *ngFor="let row of comments">
+                <span class="wo-avatar">{{ initials(row.author) }}</span>
+                <div class="wo-v3-comment__body">
+                  <div class="wo-v3-comment__meta">
+                    <strong>{{ row.author }}</strong>
+                    <span>{{ row.role }}</span>
+                    <span>{{ row.when }}</span>
+                    <span class="wo-v3-chip wo-v3-chip--warn" *ngIf="row.tag"><span class="wo-v3-chip__dot"></span>{{ row.tag }}</span>
                   </div>
+                  <p class="wo-v3-comment__text">{{ row.text }}</p>
+                </div>
+              </article>
+              <button type="button" class="wo-v3-btn wo-v3-btn--sm">
+                <img src="assets/images/work-order-detail/v3/chat.svg" alt="" width="14" height="14" />
+                Add Comment
+              </button>
+            </div>
+            <div class="wo-v3-empty wo-v3-empty--inline" *ngIf="summarySideTab === 'Comments' && !comments?.length">
+              <div class="wo-v3-empty__icon wo-v3-empty__icon--sm">
+                <img src="assets/images/work-order-detail/v3/chat.svg" alt="" width="28" height="28" />
+              </div>
+              <div class="wo-v3-empty__copy">
+                <h3 class="wo-v3-empty__title">No comments added yet</h3>
+                <p class="wo-v3-empty__sub">Be the first to leave a comment and start the conversation</p>
+                <button type="button" class="wo-v3-btn">
+                  <img src="assets/images/work-order-detail/v3/chat.svg" alt="" width="14" height="14" />
+                  Add Comment
+                </button>
+              </div>
+            </div>
+            <div class="wo-v3-ca__list" *ngIf="summarySideTab === 'Attachments' && attachments?.length">
+              <div class="wo-v3-attach" *ngFor="let row of attachments">
+                <div class="wo-v3-attach__ico">
+                  <img src="assets/images/work-order-detail/v3/clipboard-gold.svg" alt="" width="18" height="18" />
+                </div>
+                <div class="wo-v3-attach__meta">
+                  <strong class="wo-v3-field__value--link">{{ row.name }}</strong>
+                  <span>{{ row.size }} · {{ row.by }} · {{ row.when }}</span>
                 </div>
               </div>
-              <p class="text-[13px] text-textmuted text-center m-0" *ngIf="!messages.length">{{ 'web.facility.workOrders.noMessagesYet' | translate }}</p>
+              <button type="button" class="wo-v3-btn wo-v3-btn--sm">Add Attachment</button>
             </div>
-            <div class="wo-messages__composer">
-              <button type="button" class="wo-composer-attach" aria-label="Attach">
-                <img src="assets/images/action-menu/paperclip.svg" alt="" width="18" height="18" />
-              </button>
-              <input type="text" [(ngModel)]="newMessage" (keydown.enter)="sendMessage()"
-                [placeholder]="'web.facility.workOrders.phWriteMessage' | translate" class="wo-composer-input" />
-              <button type="button" (click)="sendMessage()" class="wo-composer-send" aria-label="Send">
-                <i class="ri-send-plane-fill text-[14px]"></i>
-              </button>
+            <div class="wo-v3-empty wo-v3-empty--inline" *ngIf="summarySideTab === 'Attachments' && !attachments?.length">
+              <div class="wo-v3-empty__icon wo-v3-empty__icon--sm">
+                <img src="assets/images/work-order-detail/v3/clipboard-gold.svg" alt="" width="28" height="28" />
+              </div>
+              <div class="wo-v3-empty__copy">
+                <h3 class="wo-v3-empty__title">No attachments yet</h3>
+                <p class="wo-v3-empty__sub">Upload photos or documents related to this work order</p>
+                <button type="button" class="wo-v3-btn">Add Attachment</button>
+              </div>
+            </div>
+          </section>
+        </div>
+
+        <aside class="wo-v3-summary__right">
+          <!-- Open · Action Required — Figma 397:12736 -->
+          <section class="wo-v3-action-card" *ngIf="statusKey === 'open' && isUnassigned">
+            <div class="wo-v3-action-card__eyebrow">
+              <img src="assets/images/work-order-detail/v3/arrow-info.svg" alt="" width="18" height="18" />
+              ACTION REQUIRED
+            </div>
+            <h3 class="wo-v3-action-card__title">Assign a supervisor</h3>
+            <div class="wo-v3-action-card__row">
+              <span>Who acts</span>
+              <strong>Facility manager / admin</strong>
+            </div>
+            <div class="wo-v3-action-card__row">
+              <span>Next action</span>
+              <strong>Assign Supervisor — work order can’t move until a supervisor owns it</strong>
+            </div>
+            <div class="wo-v3-action-card__row">
+              <span>Since</span>
+              <strong>{{ workOrderDetails.createdDate || '—' }}</strong>
+            </div>
+            <div class="wo-v3-action-card__row">
+              <span>Due</span>
+              <strong>Response due {{ workOrderDetails.due_date || '—' }}</strong>
+            </div>
+            <div class="wo-v3-action-card__btns">
+              <button type="button" class="wo-v3-btn wo-v3-btn--primary wo-v3-btn--sm" (click)="onNextStep($event)">Assign Supervisor</button>
+              <button type="button" class="wo-v3-btn wo-v3-btn--sm" (click)="openUpdatePanel($event)">Update Workorder</button>
+            </div>
+          </section>
+
+          <!-- Awaiting Technician — Figma 397:13265 -->
+          <section class="wo-v3-action-card wo-v3-action-card--warn" *ngIf="statusKey === 'awaitingTechnician'">
+            <div class="wo-v3-action-card__eyebrow">
+              <img src="assets/images/work-order-detail/v3/arrow-info.svg" alt="" width="18" height="18" />
+              ACTION REQUIRED
+            </div>
+            <h3 class="wo-v3-action-card__title">Assign a technician</h3>
+            <div class="wo-v3-action-card__row">
+              <span>Who acts</span>
+              <strong>{{ hasSupervisor ? (personnel.responsiblePerson + ' · Supervisor') : 'Supervisor' }}</strong>
+            </div>
+            <div class="wo-v3-action-card__row">
+              <span>Next action</span>
+              <strong>Assign Technician — pick Internal (technician) or External (vendor)</strong>
+            </div>
+            <div class="wo-v3-action-card__row">
+              <span>Since</span>
+              <strong>{{ workOrderDetails.lastUpdated || workOrderDetails.createdDate || '—' }}</strong>
+            </div>
+            <div class="wo-v3-action-card__row">
+              <span>Due</span>
+              <strong>Due {{ workOrderDetails.due_date || '—' }}</strong>
+            </div>
+            <div class="wo-v3-action-card__btns">
+              <button type="button" class="wo-v3-btn wo-v3-btn--primary wo-v3-btn--sm" (click)="onNextStep($event)">Assign Technician</button>
+              <button type="button" class="wo-v3-btn wo-v3-btn--sm" (click)="onNextStep($event)">Re-assign Supervisor</button>
+            </div>
+          </section>
+
+          <!-- Awaiting Work Start — Figma 397:13817 -->
+          <section class="wo-v3-action-card wo-v3-action-card--warn" *ngIf="statusKey === 'awaitingStart'">
+            <div class="wo-v3-action-card__eyebrow">
+              <img src="assets/images/work-order-detail/v3/arrow-info.svg" alt="" width="18" height="18" />
+              ACTION REQUIRED
+            </div>
+            <h3 class="wo-v3-action-card__title">Start the work</h3>
+            <div class="wo-v3-action-card__row">
+              <span>Who acts</span>
+              <strong>{{ hasTechnician ? (personnel.technician + ' · Technician') : (assignedToDisplay + ' · Technician') }}</strong>
+            </div>
+            <div class="wo-v3-action-card__row">
+              <span>Next action</span>
+              <strong>Start Work — a before-work photo is required</strong>
+            </div>
+            <div class="wo-v3-action-card__row">
+              <span>Since</span>
+              <strong>{{ workOrderDetails.lastUpdated || workOrderDetails.createdDate || '—' }}</strong>
+            </div>
+            <div class="wo-v3-action-card__row">
+              <span>Due</span>
+              <strong>Due {{ workOrderDetails.due_date || '—' }}</strong>
+            </div>
+            <div class="wo-v3-action-card__btns">
+              <button type="button" class="wo-v3-btn wo-v3-btn--primary wo-v3-btn--sm" (click)="onStartWork($event)">Start Work</button>
+              <button type="button" class="wo-v3-btn wo-v3-btn--sm" (click)="onNextStep($event)">Re-assign Technician</button>
+            </div>
+          </section>
+
+          <!-- WIP — Figma 397:14369 -->
+          <section class="wo-v3-action-card" *ngIf="statusKey === 'wip'">
+            <div class="wo-v3-action-card__eyebrow">
+              <img src="assets/images/work-order-detail/v3/arrow-info.svg" alt="" width="18" height="18" />
+              IN PROGRESS · TIMER RUNNING
+            </div>
+            <h3 class="wo-v3-action-card__title">Work in progress</h3>
+            <div class="wo-v3-action-card__row">
+              <span>Who acts</span>
+              <strong>{{ hasTechnician ? (personnel.technician + ' · Technician') : (assignedToDisplay + ' · Technician') }}</strong>
+            </div>
+            <div class="wo-v3-action-card__row">
+              <span>Next action</span>
+              <strong>Resolve when finished, or Pause if something blocks the work</strong>
+            </div>
+            <div class="wo-v3-action-card__row">
+              <span>Since</span>
+              <strong>Started {{ workOrderDetails.lastUpdated || workOrderDetails.createdDate || '—' }}</strong>
+            </div>
+            <div class="wo-v3-action-card__row">
+              <span>Due</span>
+              <strong>Due {{ workOrderDetails.due_date || '—' }}</strong>
+            </div>
+            <div class="wo-v3-action-card__btns">
+              <button type="button" class="wo-v3-btn wo-v3-btn--primary wo-v3-btn--sm wo-v3-action-card__resolve" (click)="onResolveWork($event)">Resolve</button>
+              <button type="button" class="wo-v3-btn wo-v3-btn--sm" (click)="onPauseWork($event)">Pause</button>
+            </div>
+          </section>
+
+          <!-- On Hold — Figma 397:14932 -->
+          <section class="wo-v3-action-card wo-v3-action-card--warn" *ngIf="statusKey === 'onHold'">
+            <div class="wo-v3-action-card__eyebrow">
+              <img src="assets/images/work-order-detail/v3/arrow-info.svg" alt="" width="18" height="18" />
+              ON HOLD
+            </div>
+            <h3 class="wo-v3-action-card__title">Work paused</h3>
+            <div class="wo-v3-action-card__row">
+              <span>Who acts</span>
+              <strong>{{ hasTechnician ? (personnel.technician + ' · Technician') : (assignedToDisplay + ' · Technician') }}</strong>
+            </div>
+            <div class="wo-v3-action-card__row">
+              <span>Next action</span>
+              <strong>Resume when ready, or Create Inventory Request if parts are needed</strong>
+            </div>
+            <div class="wo-v3-action-card__row">
+              <span>Since</span>
+              <strong>Paused {{ workOrderDetails.lastUpdated || workOrderDetails.createdDate || '—' }}</strong>
+            </div>
+            <div class="wo-v3-action-card__row">
+              <span>Due</span>
+              <strong>Due {{ workOrderDetails.due_date || '—' }}</strong>
+            </div>
+            <div class="wo-v3-action-card__row" *ngIf="pauseComment">
+              <span>Pause comment</span>
+              <strong>“{{ pauseComment }}”</strong>
+            </div>
+            <div class="wo-v3-action-card__btns">
+              <button type="button" class="wo-v3-btn wo-v3-btn--primary wo-v3-btn--sm" (click)="onPauseWork($event)">Resume</button>
+              <button type="button" class="wo-v3-btn wo-v3-btn--sm" (click)="onCreateInventoryRequest($event)">Create Inventory Request</button>
+            </div>
+          </section>
+
+          <!-- Responsibility -->
+          <section class="wo-v3-card">
+            <div class="wo-v3-card__head">
+              <div class="wo-v3-card__title-row">
+                <img src="assets/images/work-order-detail/v3/users.svg" alt="" width="18" height="18" />
+                <h2 class="wo-v3-card__title">Responsibility</h2>
+              </div>
+              <button type="button" class="wo-v3-link" *ngIf="hasSupervisor || hasTechnician"
+                (click)="openAssignModal($event)">Re-assign</button>
+            </div>
+            <div class="wo-v3-resp" *ngIf="isUnassigned">
+              <div class="wo-v3-resp__ico">
+                <img src="assets/images/work-order-detail/v3/clipboard.svg" alt="" width="22" height="22" />
+              </div>
+              <div>
+                <p class="wo-v3-resp__title">No assignment yet</p>
+                <p class="wo-v3-resp__sub">This work order has not been assigned yet.</p>
+              </div>
+            </div>
+            <ng-container *ngIf="!isUnassigned">
+              <div class="wo-v3-resp wo-v3-resp--person" *ngIf="hasSupervisor">
+                <div class="wo-v3-resp__ico wo-v3-resp__ico--avatar">
+                  <span class="wo-avatar">{{ initials(personnel.responsiblePerson) }}</span>
+                </div>
+                <div class="wo-v3-resp__meta">
+                  <p class="wo-v3-resp__title">{{ personnel.responsiblePerson }}</p>
+                  <p class="wo-v3-resp__sub">{{ teamTypeLabel }}</p>
+                </div>
+                <span class="wo-v3-chip wo-v3-chip--info"><span class="wo-v3-chip__dot"></span>Supervisor</span>
+              </div>
+              <div class="wo-v3-resp wo-v3-resp--person" *ngIf="hasTechnician">
+                <div class="wo-v3-resp__ico wo-v3-resp__ico--avatar">
+                  <span class="wo-avatar">{{ initials(personnel.technician) }}</span>
+                </div>
+                <div class="wo-v3-resp__meta">
+                  <p class="wo-v3-resp__title">{{ personnel.technician }}</p>
+                  <p class="wo-v3-resp__sub">{{ teamTypeLabel }}</p>
+                </div>
+                <span class="wo-v3-chip wo-v3-chip--info"><span class="wo-v3-chip__dot"></span>Technician</span>
+              </div>
+              <div class="wo-v3-resp wo-v3-resp--person wo-v3-resp--empty" *ngIf="hasSupervisor && !hasTechnician">
+                <div class="wo-v3-resp__ico wo-v3-resp__ico--avatar">
+                  <span class="wo-avatar">—</span>
+                </div>
+                <div class="wo-v3-resp__meta">
+                  <p class="wo-v3-resp__title">Not assigned yet</p>
+                  <p class="wo-v3-resp__sub">Technician</p>
+                </div>
+                <span class="wo-v3-chip wo-v3-chip--muted"><span class="wo-v3-chip__dot"></span>Technician</span>
+              </div>
+            </ng-container>
+          </section>
+
+          <!-- Location -->
+          <section class="wo-v3-card">
+            <div class="wo-v3-card__head">
+              <div class="wo-v3-card__title-row">
+                <img src="assets/images/work-order-detail/v3/pin.svg" alt="" width="18" height="18" />
+                <h2 class="wo-v3-card__title">Location details</h2>
+              </div>
+            </div>
+            <p class="wo-v3-loc__primary">{{ workOrderDetails.building || workOrderDetails.site || '—' }}</p>
+            <p class="wo-v3-loc__secondary">{{ workOrderDetails.site || '—' }}</p>
+          </section>
+
+          <!-- Time details -->
+          <section class="wo-v3-card">
+            <div class="wo-v3-card__head">
+              <div class="wo-v3-card__title-row">
+                <img src="assets/images/work-order-detail/v3/clock.svg" alt="" width="18" height="18" />
+                <h2 class="wo-v3-card__title">Time details · Dubai (UTC+4)</h2>
+              </div>
+            </div>
+            <div class="wo-v3-timer">
+              <div class="wo-v3-timer__units">
+                <div class="wo-v3-timer__box"><strong>00</strong><span>HR</span></div>
+                <div class="wo-v3-timer__box"><strong>00</strong><span>MIN</span></div>
+                <div class="wo-v3-timer__box"><strong>00</strong><span>SEC</span></div>
+              </div>
+              <div class="wo-v3-timer__tasks">
+                <strong>0</strong>
+                <span>Completed of 0 tasks</span>
+              </div>
+            </div>
+            <div class="wo-v3-timebox">
+              <span class="wo-v3-timebox__label">Scheduled</span>
+              <div class="wo-v3-timebox__row">
+                <div><strong>{{ timePart(workOrderDetails.createdDate) }}</strong><span>{{ datePart(workOrderDetails.createdDate) }}</span></div>
+                <span class="wo-v3-timebox__to">to</span>
+                <div class="text-end"><strong>{{ timePart(workOrderDetails.due_date) }}</strong><span>{{ datePart(workOrderDetails.due_date) }}</span></div>
+              </div>
+            </div>
+            <div class="wo-v3-timebox">
+              <span class="wo-v3-timebox__label">Actual</span>
+              <div class="wo-v3-timebox__row">
+                <div><strong>{{ actualStart }}</strong><span>{{ actualStartDate }}</span></div>
+                <span class="wo-v3-timebox__to">to</span>
+                <div class="text-end"><strong>{{ actualEnd }}</strong><span>{{ actualEndDate }}</span></div>
+              </div>
+            </div>
+            <div class="wo-v3-time-duo">
+              <div class="wo-v3-timebox">
+                <span class="wo-v3-timebox__label">Response due</span>
+                <strong>{{ timePart(workOrderDetails.due_date) }}</strong>
+                <span>{{ datePart(workOrderDetails.due_date) }}</span>
+              </div>
+              <div class="wo-v3-timebox">
+                <span class="wo-v3-timebox__label">Due date</span>
+                <strong>{{ timePart(workOrderDetails.due_date) }}</strong>
+                <span>{{ datePart(workOrderDetails.due_date) }}</span>
+              </div>
+            </div>
+            <div class="wo-v3-sla-row">
+              <span>Response SLA</span>
+              <span class="wo-v3-chip" [ngClass]="statusKey === 'open' ? 'wo-v3-chip--info' : 'wo-v3-chip--success'">
+                <span class="wo-v3-chip__dot"></span>
+                {{ statusKey === 'open' ? 'Pending · 23h 51m left' : 'Met' }}
+              </span>
+            </div>
+            <div class="wo-v3-sla-row">
+              <span>Resolution SLA</span>
+              <span class="wo-v3-chip wo-v3-chip--info"><span class="wo-v3-chip__dot"></span>On track · 4d 23h left</span>
+            </div>
+          </section>
+
+          <!-- Cost -->
+          <section class="wo-v3-card">
+            <div class="wo-v3-card__head">
+              <div class="wo-v3-card__title-row">
+                <img src="assets/images/work-order-detail/v3/wallet.svg" alt="" width="18" height="18" />
+                <h2 class="wo-v3-card__title">Cost (AED)</h2>
+              </div>
+            </div>
+            <div class="wo-v3-cost-row">
+              <div>
+                <span class="wo-v3-field__label">Maintenance cost</span>
+                <strong>{{ formatMoney(costTotals.total) }}</strong>
+              </div>
+              <button type="button" class="wo-v3-link" (click)="setActiveTab('Financial')">View details</button>
+            </div>
+            <div class="wo-v3-cost-row">
+              <div>
+                <span class="wo-v3-field__label">Estimated cost</span>
+                <strong>0.00</strong>
+              </div>
+              <button type="button" class="wo-v3-link" (click)="setActiveTab('Financial')">View details</button>
+            </div>
+          </section>
+
+          <!-- Latest activity -->
+          <section class="wo-v3-card wo-v3-activity">
+            <div class="wo-v3-card__head">
+              <div class="wo-v3-card__title-row">
+                <img src="assets/images/work-order-detail/v3/chat.svg" alt="" width="18" height="18" />
+                <h2 class="wo-v3-card__title">Latest activity</h2>
+              </div>
+              <button type="button" class="wo-v3-link" (click)="setActiveTab('History')">History</button>
+            </div>
+            <ul class="wo-v3-activity__list" *ngIf="activities?.length">
+              <li class="wo-v3-activity__item" *ngFor="let row of activities | slice:0:3">
+                <span class="wo-v3-activity__dot"></span>
+                <div>
+                  <p class="wo-v3-activity__title">{{ row.notes || row.status || 'Activity' }}</p>
+                  <p class="wo-v3-activity__sub">{{ row.createdby || 'System' }} · {{ row.created_date | date:'dd MMM, h:mm a' }}</p>
+                </div>
+              </li>
+            </ul>
+            <div class="wo-v3-activity__item" *ngIf="!activities?.length">
+              <span class="wo-v3-activity__dot"></span>
+              <div>
+                <p class="wo-v3-activity__title">Work order created</p>
+                <p class="wo-v3-activity__sub">{{ personnel.raisedBy || 'System' }} · {{ workOrderDetails.createdDate || '-' }}</p>
+              </div>
+            </div>
+          </section>
+        </aside>
+      </div>
+    </div>
+
+    <!-- TASKS — Figma 398:6837 -->
+    <div class="wo-v3-panel" *ngIf="activeTab === 'Tasks'">
+      <section class="wo-v3-card wo-v3-tasks">
+        <div class="wo-v3-card__head">
+          <div class="wo-v3-card__title-row">
+            <img src="assets/images/work-order-detail/v3/clipboard-gold.svg" alt="" width="18" height="18" />
+            <h2 class="wo-v3-card__title">Tasks</h2>
+          </div>
+          <div class="wo-v3-card__actions">
+            <span class="wo-v3-muted">{{ tasksCompletedLabel }}</span>
+            <button type="button" class="wo-v3-btn wo-v3-btn--primary wo-v3-btn--sm" (click)="openTaskModal($event)">
+              + Add Task
+            </button>
+          </div>
+        </div>
+
+        <div class="wo-v3-task-list" *ngIf="tasks.length; else tasksEmpty">
+          <article class="wo-v3-task-row" *ngFor="let task of tasks">
+            <div class="wo-v3-task-row__main">
+              <strong>{{ task.name }}</strong>
+              <span *ngIf="task.description">{{ task.description }}</span>
+            </div>
+            <span class="wo-v3-task-row__meta">{{ task.criticality }}</span>
+          </article>
+        </div>
+        <ng-template #tasksEmpty>
+          <div class="wo-v3-empty wo-v3-empty--tall">
+            <div class="wo-v3-empty__icon">
+              <img src="assets/images/work-order-detail/v3/clipboard-gold.svg" alt="" width="28" height="28" />
+            </div>
+            <h3 class="wo-v3-empty__title">No open tasks available</h3>
+            <p class="wo-v3-empty__sub">There are no open tasks for this work order yet. Add a task to break the work into checklist steps.</p>
+            <button type="button" class="wo-v3-btn" (click)="openTaskModal($event)">+ Add Task</button>
+          </div>
+        </ng-template>
+      </section>
+    </div>
+
+    <!-- PLANS — Figma 398:7550 -->
+    <div class="wo-v3-panel" *ngIf="activeTab === 'Plans'">
+      <section class="wo-v3-card wo-v3-plans">
+        <div class="wo-v3-plans__bar">
+          <div class="wo-v3-plans-tabs">
+            <button type="button" class="wo-v3-plans-tabs__btn" *ngFor="let sub of plansSubTabs"
+              [class.is-active]="plansSubTab === sub" (click)="setPlansSubTab(sub)">{{ sub }}</button>
+          </div>
+          <div class="wo-v3-plans__ir" (click)="$event.stopPropagation()">
+            <button type="button" class="wo-v3-btn wo-v3-btn--sm" (click)="showInventoryMenu = !showInventoryMenu">
+              Inventory Request
+              <img src="assets/images/work-order-detail/v3/chevron-down.svg" alt="" width="14" height="14" />
+            </button>
+            <div class="wo-v3-plans__ir-menu" *ngIf="showInventoryMenu">
+              <button type="button" (click)="onInventoryMenu('select', $event, 'Plans')">Select Item Types</button>
+              <button type="button" (click)="onInventoryMenu('create', $event, 'Plans')">Create Inventory Request</button>
             </div>
           </div>
         </div>
-      </div>
+        <div class="wo-v3-plans__divider"></div>
 
-      <!-- NOTES -->
-      <div class="p-5" *ngIf="activeTab === 'Notes'"> 
-        <app-notes-table [selectedTab]="selectedTab"></app-notes-table>
-      </div>
-
-      <!-- QUOTATIONS -->
-      <div class="p-5" *ngIf="activeTab === 'Quotations'">
-        <div class="flex flex-wrap items-center justify-between gap-3 mb-4">
-          <h5 class="ov-card-title m-0">{{ 'web.facility.quotations.title' | translate }}</h5>
-          <button type="button" [routerLink]="['/facility/quotations/request']" class="ov-btn ov-btn-primary !h-9" [attr.data-tooltip]="'web.facility.quotations.requestQuotation' | translate">
-            <img src="assets/images/work-orders/plus.svg" alt="" width="16" height="16" class="wo-ico wo-ico--on-primary" />
-            {{ 'web.facility.quotations.requestQuotation' | translate }}
-          </button>
-        </div>
-        <div class="ov-toolbar !px-0 !border-0 !h-auto mb-3">
-          <div class="ov-search flex-1 max-w-[280px]">
-            <img src="assets/images/work-orders/search.svg" alt="" width="15" height="15" class="ov-search__icon" />
-            <input type="text" class="ov-input ov-search__input" [placeholder]="'web.common.phSearch' | translate">
-          </div>
-        </div>
-        <div class="overflow-x-auto">
-          <app-shared-table [columns]="quotationColumns" [data]="quotations" [hasActions]="false"
-            [totalRecords]="quotations.length" [pageSize]="10">
-            <ng-template #colTemplate let-row="row" let-col="col">
-              <ng-container [ngSwitch]="col.key">
-                <ng-container *ngSwitchCase="'code'">
-                  <a href="javascript:void(0)" class="ov-link font-semibold">{{ row.code }}</a>
-                </ng-container>
-                <ng-container *ngSwitchCase="'status_nm'">
-                  <span class="wo-badge" [ngClass]="{
-                    'wo-badge--soft': row.status_nm === 'Pending',
-                    'wo-badge--dark': row.status_nm === 'Approved',
-                    'wo-badge--danger': row.status_nm === 'Rejected'
-                  }">{{ row.status_nm }}</span>
-                </ng-container>
-                <ng-container *ngSwitchCase="'action'">
-                  <a href="javascript:void(0)" class="ov-link text-[12px] font-semibold">{{ 'web.facility.workOrders.viewActivity' | translate }}</a>
-                </ng-container>
-              </ng-container>
-            </ng-template>
-          </app-shared-table>
-        </div>
-      </div>
-
-      <!-- INVENTORY REQUEST -->
-      <div class="p-5" *ngIf="activeTab === 'Inventory Request'">
-        <div class="flex flex-wrap items-center justify-between gap-3 mb-4">
-          <h5 class="ov-card-title m-0">{{ 'web.facility.workOrders.lblInventoryRequests' | translate }}</h5>
-          <button type="button" class="ov-btn ov-btn-primary !h-9" (click)="openInventoryRequestModal()">
-            <img src="assets/images/work-orders/plus.svg" alt="" width="16" height="16" class="wo-ico wo-ico--on-primary" />
-            {{ 'web.facility.workOrders.addInventoryRequest' | translate }}
-          </button>
-        </div>
-        <div class="ov-toolbar !px-0 !border-0 !h-auto mb-3">
-          <div class="ov-search flex-1 max-w-[280px]">
-            <img src="assets/images/work-orders/search.svg" alt="" width="15" height="15" class="ov-search__icon" />
-            <input type="text" class="ov-input ov-search__input" [placeholder]="'web.common.phSearch' | translate"
-              [(ngModel)]="inventoryRequestSearch">
-          </div>
-        </div>
-        <div class="overflow-x-auto">
-          <app-shared-table [columns]="inventoryRequestColumns" [data]="filteredInventoryRequests" [hasActions]="false"
-            [totalRecords]="filteredInventoryRequests.length" [pageSize]="10">
-            <ng-template #colTemplate let-row="row" let-col="col">
-              <ng-container [ngSwitch]="col.key">
-                <ng-container *ngSwitchCase="'id'">
-                  <a href="javascript:void(0)" class="ov-link font-semibold">{{ row.id }}</a>
-                </ng-container>
-                <ng-container *ngSwitchCase="'status'">
-                  <span class="wo-badge wo-badge--soft">{{ row.status }}</span>
-                </ng-container>
-              </ng-container>
-            </ng-template>
-          </app-shared-table>
-        </div>
-      </div>
-
-      <!-- ATTACHMENTS -->
-      <div class="p-5" *ngIf="activeTab === 'Attachments'">
-        <app-attachments-table [selectedTab]="selectedTab"></app-attachments-table>
-      </div>
-    </div>
-  </div>
-</div>
-
-<!-- Modal: Add Additional Cost -->
-<div *ngIf="showAddCostModal" class="ov-modal-backdrop" role="dialog" aria-modal="true">
-  <div class="ov-modal-stack" style="max-width: 420px">
-    <button type="button" class="ov-modal__float-close" (click)="closeAddCostModal()" aria-label="Close">
-      <img src="assets/images/common/close-plus.svg" alt="" width="20" height="20" class="ov-ico-x" />
-    </button>
-    <div class="ov-modal ov-modal--sm">
-    <div class="ov-modal__header">
-      <h4 class="ov-modal__title">{{ 'web.facility.workOrders.addAdditionalCost' | translate }}</h4>
-    </div>
-    <div class="ov-modal__body flex flex-col gap-4">
-      <div>
-        <label class="ov-label">{{ 'web.facility.workOrders.costDescription' | translate }} <span class="text-danger">*</span></label>
-        <input type="text" [(ngModel)]="costDescription" [placeholder]="'web.common.lblEnter' | translate" class="ov-input" />
-      </div>
-      <div class="ov-fields ov-fields--2">
-        <div>
-          <label class="ov-label">{{ 'web.contacts.lblCategories' | translate }} <span class="text-danger">*</span></label>
-          <select [(ngModel)]="costCategory" class="ov-input">
-            <option value="" disabled selected>{{ 'web.facility.workOrders.phSelectCategory' | translate }}</option>
-            <option *ngFor="let cat of categories" [value]="cat">{{ cat }}</option>
-          </select>
-        </div>
-        <div>
-          <label class="ov-label">{{ 'web.facility.workOrders.lblCost' | translate }} <span class="text-danger">*</span></label>
-          <input type="number" [(ngModel)]="costAmount" placeholder="0.00" class="ov-input" />
-        </div>
-      </div>
-      <div>
-        <label class="ov-label">{{ 'web.leases.lblDate' | translate }}</label>
-        <input type="date" [(ngModel)]="costDate" class="ov-input" />
-        <span class="ov-modal__hint">{{ 'web.facility.workOrders.costDateHint' | translate }}</span>
-      </div>
-      <label class="ov-modal__check">
-        <input type="checkbox" [(ngModel)]="includeInTotal" />
-        <span>{{ 'web.facility.workOrders.includeCostTotal' | translate }}</span>
-      </label>
-    </div>
-    <div class="ov-modal__footer">
-      <button type="button" (click)="closeAddCostModal()" class="ov-btn ov-btn-ghost">{{ 'web.common.lblCancel' | translate }}</button>
-      <button type="button" (click)="saveCost()" class="ov-btn ov-btn-primary">{{ 'web.common.lblSave' | translate }}</button>
-    </div>
-  </div>
-  </div>
-</div>
-
-<!-- Modal: Add Inventory Request -->
-<div *ngIf="showInventoryRequestModal" class="ov-modal-backdrop" role="dialog" aria-modal="true">
-  <div class="ov-modal-stack" style="max-width: 640px">
-    <button type="button" class="ov-modal__float-close" (click)="closeInventoryRequestModal()" aria-label="Close">
-      <img src="assets/images/common/close-plus.svg" alt="" width="20" height="20" class="ov-ico-x" />
-    </button>
-    <div class="ov-modal ov-modal--lg">
-      <div class="ov-modal__header">
-        <h4 class="ov-modal__title">{{ 'web.facility.workOrders.tabInventoryRequest' | translate }}</h4>
-      </div>
-      <div class="ov-modal__body">
-        <div class="ov-fields ov-fields--2">
-          <div class="ov-fields__full">
-            <label class="ov-label">{{ 'web.contacts.lblName' | translate }} <span class="text-danger">*</span></label>
-            <input type="text" class="ov-input" [(ngModel)]="irForm.name" />
-          </div>
-          <div class="ov-fields__full">
-            <label class="ov-label">{{ 'web.leases.lblDescription' | translate }}</label>
-            <textarea class="ov-input wo-textarea !h-auto" rows="3" [placeholder]="'web.common.lblEnter' | translate"
-              [(ngModel)]="irForm.description"></textarea>
-          </div>
-          <div>
-            <label class="ov-label">{{ 'web.facility.workOrders.lblRequestedDate' | translate }}</label>
-            <input type="text" class="ov-input" [value]="irForm.requestedDate" disabled />
-          </div>
-          <div>
-            <label class="ov-label">{{ 'web.facility.workOrders.lblRequiredDate' | translate }}</label>
-            <input type="date" class="ov-input" [(ngModel)]="irForm.requiredDate" />
-          </div>
-          <div>
-            <label class="ov-label">{{ 'web.facility.workOrders.lblRequestedBy' | translate }}</label>
-            <input type="text" class="ov-input" [value]="currentUserName" disabled />
-          </div>
-          <div>
-            <label class="ov-label">{{ 'web.facility.workOrders.lblRequestedFor' | translate }} <span class="text-danger">*</span></label>
-            <select class="ov-input" [(ngModel)]="irForm.requestedFor">
-              <option value="" disabled>{{ 'web.common.lblSelect' | translate }}</option>
-              <option *ngFor="let p of requestedForOptions" [value]="p">{{ p }}</option>
-            </select>
-          </div>
-          <div class="ov-fields__full">
-            <label class="ov-label">{{ 'web.facility.workOrders.lblSite' | translate }} <span class="text-danger">*</span></label>
-            <input type="text" class="ov-input" [value]="workOrderDetails.site || '-'" disabled />
-          </div>
-          <div>
-            <label class="ov-label">{{ 'web.facility.workOrders.lblStoreroom' | translate }} <span class="text-danger">*</span></label>
-            <select class="ov-input" [(ngModel)]="irForm.storeroom">
-              <option value="" disabled>{{ 'web.common.lblSelect' | translate }}</option>
-              <option *ngFor="let s of storeroomOptions" [value]="s">{{ s }}</option>
-            </select>
-          </div>
-          <div>
-            <label class="ov-label">{{ 'web.facility.workOrders.title' | translate }}</label>
-            <input type="text" class="ov-input" [value]="(workOrderDetails.id || workOrderId) + ' ' + (workOrderDetails.title || '')" disabled />
-          </div>
-          <div class="ov-fields__full">
-            <label class="ov-label">{{ 'web.facility.workOrders.lblWorkOrderCategory' | translate }}</label>
-            <input type="text" class="ov-input" [value]="workOrderDetails.category || '-'" disabled />
-          </div>
-        </div>
-
-        <h5 class="wo-ir-section">{{ 'web.facility.quotations.lineItems' | translate }}</h5>
-        <div class="overflow-x-auto">
-          <table class="wo-ir-table">
+        <div class="wo-v3-plan-table-wrap" *ngIf="hasPlanRows; else plansEmpty">
+          <table class="wo-v3-plan-table">
             <thead>
               <tr>
-                <th class="w-[96px]">{{ 'web.common.lblSelect' | translate }}</th>
-                <th>{{ 'web.contacts.lblName' | translate }} & {{ 'web.leases.lblDescription' | translate }}</th>
-                <th class="w-[100px]">{{ 'web.leases.lblAvailable' | translate }} Qty</th>
-                <th class="w-[120px]">Qty</th>
-                <th class="w-[44px]"></th>
+                <th>ID</th>
+                <th>Name</th>
+                <th>Description</th>
+                <th>Category</th>
+                <th class="is-right">Qty</th>
               </tr>
             </thead>
             <tbody>
-              <tr *ngFor="let line of irForm.lines; let i = index">
-                <td>
-                  <select class="ov-input" [(ngModel)]="line.type">
-                    <option *ngFor="let t of lineItemTypes" [value]="t">{{ t }}</option>
-                  </select>
-                </td>
-                <td>
-                  <select class="ov-input" [(ngModel)]="line.itemId">
-                    <option value="" disabled>{{ 'web.common.lblSelect' | translate }}</option>
-                    <option *ngFor="let item of inventoryItems" [value]="item.id">{{ item.name }} / {{ item.location }}</option>
-                  </select>
-                </td>
-                <td class="wo-ir-table__qty">{{ availableQty(line) }}</td>
-                <td>
-                  <input type="number" min="1" class="ov-input" [placeholder]="'web.common.lblEnter' | translate" [(ngModel)]="line.qty" />
-                </td>
-                <td>
-                  <button type="button" class="wo-icon-sq wo-icon-sq--danger" aria-label="Remove line"
-                    *ngIf="irForm.lines.length > 1" (click)="removeLineItem(i)">
-                    <img src="assets/images/work-order-detail/trash.svg" alt="" width="16" height="16" />
-                  </button>
-                </td>
+              <tr *ngFor="let row of planRowsForActiveTab">
+                <td><a href="javascript:void(0)">{{ row.id }}</a></td>
+                <td>{{ row.name }}</td>
+                <td [class.is-empty]="row.description === '—'">{{ row.description }}</td>
+                <td>{{ row.category }}</td>
+                <td class="is-right" [class.is-empty]="row.qty === '—'">{{ row.qty }}</td>
               </tr>
             </tbody>
           </table>
         </div>
-        <button type="button" class="ov-btn ov-btn-ghost !h-9 !text-[13px] mt-3" (click)="addLineItem()">
-          <img src="assets/images/work-orders/plus.svg" alt="" width="16" height="16" class="wo-ico" />
-          {{ 'web.common.lblAddNew' | translate }}
+        <ng-template #plansEmpty>
+          <div class="wo-v3-empty wo-v3-empty--tall">
+            <div class="wo-v3-empty__icon">
+              <img src="assets/images/work-order-detail/v3/package-empty.svg" alt="" width="28" height="28" />
+            </div>
+            <h3 class="wo-v3-empty__title">{{ plansEmptyTitle }}</h3>
+            <p class="wo-v3-empty__sub">{{ plansEmptySub }}</p>
+            <button type="button" class="wo-v3-btn wo-v3-btn--primary wo-v3-btn--sm" (click)="onPlansEmptyCta($event)">
+              + {{ plansEmptyCta }}
+            </button>
+          </div>
+        </ng-template>
+      </section>
+    </div>
+
+    <!-- ACTUALS — Figma 398:8263 (Plans-style child tabs) -->
+    <div class="wo-v3-panel" *ngIf="activeTab === 'Actuals'">
+      <section class="wo-v3-card wo-v3-plans wo-v3-actuals">
+        <div class="wo-v3-plans__bar">
+          <div class="wo-v3-plans-tabs">
+            <button type="button" class="wo-v3-plans-tabs__btn" *ngFor="let sub of actualsSubTabs"
+              [class.is-active]="actualsSubTab === sub" (click)="setActualsSubTab(sub)">{{ sub }}</button>
+          </div>
+          <div class="wo-v3-actuals__actions">
+            <div class="wo-v3-plans__ir" (click)="$event.stopPropagation()">
+              <button type="button" class="wo-v3-btn wo-v3-btn--sm" (click)="showActualInventoryMenu = !showActualInventoryMenu">
+                Inventory Request
+                <img src="assets/images/work-order-detail/v3/chevron-down.svg" alt="" width="14" height="14" />
+              </button>
+              <div class="wo-v3-plans__ir-menu" *ngIf="showActualInventoryMenu">
+                <button type="button" (click)="onInventoryMenu('select', $event, 'Actuals')">Select Item Types</button>
+                <button type="button" (click)="onInventoryMenu('create', $event, 'Actuals')">Create Inventory Request</button>
+              </div>
+            </div>
+            <button type="button" class="wo-v3-btn wo-v3-btn--sm" *ngIf="actualsSubTab === 'Items'" (click)="onReturnItems($event)">
+              <img src="assets/images/work-order-detail/v3/arrow-back.svg" alt="" width="15" height="15" />
+              Return Items
+            </button>
+          </div>
+        </div>
+        <div class="wo-v3-plans__divider"></div>
+
+        <div class="wo-v3-actuals__body" *ngIf="hasActualRows; else actualsEmpty">
+          <div class="wo-v3-actuals__toolbar">
+            <div class="wo-v3-actuals__title-row">
+              <h3 class="wo-v3-actuals__title">{{ actualsUsedTitle }}</h3>
+              <span class="wo-v3-actuals__count">{{ actualRowsForActiveTab.length }}</span>
+            </div>
+            <div class="wo-v3-actuals__toolbar-actions">
+              <button type="button" class="wo-v3-btn wo-v3-btn--sm">
+                <img src="assets/images/work-order-detail/v3/filter.svg" alt="" width="15" height="15" />
+                Filter
+              </button>
+              <button type="button" class="wo-v3-btn wo-v3-btn--primary wo-v3-btn--sm" (click)="onActualsSelectCta($event)">
+                + {{ actualsSelectCta }}
+              </button>
+            </div>
+          </div>
+
+          <div class="wo-v3-actuals-table-wrap">
+            <table class="wo-v3-actuals-table">
+              <thead>
+                <tr>
+                  <th>ID</th>
+                  <th>{{ actualsSubTab === 'Labors' ? 'Craft' : (actualsSubTab === 'Misc' ? 'Name' : actualsSubTab.slice(0, -1)) }}</th>
+                  <th>{{ actualsSubTab === 'Items' || actualsSubTab === 'Tools' ? 'Storeroom' : 'Type' }}</th>
+                  <th>Transaction State</th>
+                  <th>Quantity</th>
+                  <th>Unit Price</th>
+                  <th>Total Amount</th>
+                </tr>
+              </thead>
+              <tbody>
+                <tr *ngFor="let row of actualRowsForActiveTab">
+                  <td>{{ row.id }}</td>
+                  <td><a class="wo-v3-actuals-table__link" href="javascript:void(0)">{{ row.name }}</a></td>
+                  <td>{{ row.storeroom }}</td>
+                  <td>
+                    <span class="wo-v3-use-chip">
+                      <span class="wo-v3-use-chip__dot"></span>
+                      {{ row.state }}
+                    </span>
+                  </td>
+                  <td>{{ row.qty }}</td>
+                  <td>AED {{ row.unitPrice }}</td>
+                  <td>AED {{ row.total }}</td>
+                </tr>
+              </tbody>
+            </table>
+          </div>
+
+          <div class="wo-v3-actuals__total">
+            <span>{{ actualsTotalLabel }}</span>
+            <strong>AED {{ actualsTotalAmount }}</strong>
+          </div>
+        </div>
+
+        <ng-template #actualsEmpty>
+          <div class="wo-v3-empty wo-v3-empty--tall">
+            <div class="wo-v3-empty__icon">
+              <img src="assets/images/work-order-detail/v3/package-empty.svg" alt="" width="28" height="28" />
+            </div>
+            <h3 class="wo-v3-empty__title">{{ actualsEmptyTitle }}</h3>
+            <p class="wo-v3-empty__sub">{{ actualsEmptySub }}</p>
+            <button type="button" class="wo-v3-btn wo-v3-btn--primary wo-v3-btn--sm" (click)="onActualsSelectCta($event)">
+              + {{ actualsSelectCta }}
+            </button>
+          </div>
+        </ng-template>
+      </section>
+    </div>
+
+    <!-- FINANCIAL — Figma 398:8976 -->
+    <div class="wo-v3-panel" *ngIf="activeTab === 'Financial'">
+      <section class="wo-v3-card wo-v3-plans wo-v3-financial">
+        <div class="wo-v3-plans__bar">
+          <div class="wo-v3-plans-tabs">
+            <button type="button" class="wo-v3-plans-tabs__btn" [class.is-active]="financialSubTab === 'Quote'"
+              (click)="setFinancialSubTab('Quote')">Quote</button>
+            <button type="button" class="wo-v3-plans-tabs__btn" [class.is-active]="financialSubTab === 'Invoice'"
+              (click)="setFinancialSubTab('Invoice')">Invoice</button>
+          </div>
+          <div class="wo-v3-financial__actions">
+            <div class="wo-v3-view-toggle" aria-hidden="true">
+              <span class="wo-v3-view-toggle__btn is-active">
+                <img src="assets/images/work-order-detail/v3/chart.svg" alt="" width="15" height="15" />
+              </span>
+              <span class="wo-v3-view-toggle__btn">
+                <img src="assets/images/work-order-detail/v3/clipboard.svg" alt="" width="15" height="15" />
+              </span>
+            </div>
+            <button type="button" class="wo-v3-btn wo-v3-btn--primary wo-v3-btn--sm" *ngIf="financialSubTab === 'Quote'"
+              [routerLink]="['/facility/quotations/request']">+ Create Quote</button>
+            <button type="button" class="wo-v3-btn wo-v3-btn--primary wo-v3-btn--sm" *ngIf="financialSubTab === 'Invoice'"
+              (click)="onWorkOrderAction('invoice')">+ Create Invoice</button>
+          </div>
+        </div>
+        <div class="wo-v3-plans__divider"></div>
+        <div class="wo-v3-empty wo-v3-empty--tall" *ngIf="financialSubTab === 'Quote'">
+          <div class="wo-v3-empty__icon">
+            <img src="assets/images/work-order-detail/v3/receipt.svg" alt="" width="28" height="28" />
+          </div>
+          <h3 class="wo-v3-empty__title">No quotes generated</h3>
+          <p class="wo-v3-empty__sub">Quotes are not yet generated for this work order.<br />Create a quote to share the estimated cost with the client.</p>
+        </div>
+        <div class="wo-v3-empty wo-v3-empty--tall" *ngIf="financialSubTab === 'Invoice'">
+          <div class="wo-v3-empty__icon">
+            <img src="assets/images/work-order-detail/v3/receipt.svg" alt="" width="28" height="28" />
+          </div>
+          <h3 class="wo-v3-empty__title">No invoices yet</h3>
+          <p class="wo-v3-empty__sub">Invoices for this work order will show here once created.</p>
+        </div>
+      </section>
+    </div>
+
+    <!-- METRICS — Figma 398:9689 -->
+    <div class="wo-v3-panel wo-v3-metrics" *ngIf="activeTab === 'Metrics'">
+      <section class="wo-v3-card wo-v3-metrics__card">
+        <div class="wo-v3-metrics__head">
+          <div class="wo-v3-metrics__title-row">
+            <img src="assets/images/work-order-detail/v3/clock.svg" alt="" width="18" height="18" />
+            <h2 class="wo-v3-metrics__title">SLA Metrics</h2>
+            <span class="wo-v3-metrics__tag">Corrective Work Order</span>
+          </div>
+          <div class="wo-v3-seg">
+            <button type="button" class="wo-v3-seg__btn" [class.is-active]="metricsSlaView === 'Active'"
+              (click)="setMetricsSlaView('Active')">Active</button>
+            <button type="button" class="wo-v3-seg__btn" [class.is-active]="metricsSlaView === 'History'"
+              (click)="setMetricsSlaView('History')">History</button>
+          </div>
+        </div>
+        <div class="wo-v3-metrics-table-wrap">
+          <table class="wo-v3-metrics-table">
+            <thead>
+              <tr>
+                <th>Commitment</th>
+                <th>Breach</th>
+                <th>Start Time</th>
+                <th>Due Time</th>
+                <th>Status</th>
+                <th>Escalation</th>
+              </tr>
+            </thead>
+            <tbody>
+              <tr *ngFor="let row of slaMetrics">
+                <td>{{ row.commitment }}</td>
+                <td>{{ row.breach }}</td>
+                <td>{{ row.start }}</td>
+                <td>{{ row.due }}</td>
+                <td>
+                  <span class="wo-v3-tone-chip" [class.is-success]="row.statusTone === 'success'"
+                    [class.is-info]="row.statusTone === 'info'" [class.is-warn]="row.statusTone === 'warn'"
+                    [class.is-muted]="row.statusTone === 'muted'">
+                    <span class="wo-v3-tone-chip__dot"></span>{{ row.status }}
+                  </span>
+                </td>
+                <td class="is-muted">{{ row.escalation }}</td>
+              </tr>
+            </tbody>
+          </table>
+        </div>
+      </section>
+
+      <section class="wo-v3-card wo-v3-metrics__card">
+        <div class="wo-v3-metrics__head">
+          <div class="wo-v3-metrics__title-row">
+            <img src="assets/images/work-order-detail/v3/chart.svg" alt="" width="18" height="18" />
+            <h2 class="wo-v3-metrics__title">Status Log</h2>
+          </div>
+          <div class="wo-v3-metrics__tz">
+            <img src="assets/images/work-order-detail/v3/clock.svg" alt="" width="14" height="14" />
+            Dubai time (UTC+4)
+          </div>
+        </div>
+        <div class="wo-v3-metrics-table-wrap">
+          <table class="wo-v3-metrics-table wo-v3-metrics-table--status">
+            <thead>
+              <tr>
+                <th>State</th>
+                <th>Start Time</th>
+                <th>End Time</th>
+                <th>Performed by</th>
+                <th>Duration</th>
+              </tr>
+            </thead>
+            <tbody>
+              <tr *ngFor="let row of statusLog">
+                <td>
+                  <span class="wo-v3-tone-chip" [class.is-info]="row.tone === 'info'"
+                    [class.is-warn]="row.tone === 'warn'" [class.is-muted]="row.tone === 'muted'"
+                    [class.is-success]="row.tone === 'success'">
+                    <span class="wo-v3-tone-chip__dot"></span>{{ row.state }}
+                  </span>
+                </td>
+                <td>{{ row.start }}</td>
+                <td [class.is-muted]="row.end === '—'">{{ row.end }}</td>
+                <td>{{ row.by }}</td>
+                <td>{{ row.duration }}</td>
+              </tr>
+            </tbody>
+          </table>
+        </div>
+      </section>
+    </div>
+
+    <!-- RELATED — Figma Related List 398:10402 / 401:7883 -->
+    <div class="wo-v3-panel wo-v3-related" *ngIf="activeTab === 'Related'">
+      <div class="wo-v3-related__intro">
+        <h2 class="wo-v3-related__title">Related List</h2>
+        <p class="wo-v3-related__sub">Records linked to this work order across modules</p>
+      </div>
+
+      <!-- Work Order Cost -->
+      <section class="wo-v3-rel">
+        <button type="button" class="wo-v3-rel__head" (click)="toggleRelated('cost')">
+          <span class="wo-v3-rel__left">
+            <img class="wo-v3-rel__chev" [class.is-open]="relatedExpanded['cost']"
+              src="assets/images/work-order-detail/v3/chevron-down.svg" alt="" width="16" height="16" />
+            <span class="wo-v3-rel__name">Work Order Cost</span>
+            <span class="wo-v3-rel__count">{{ relatedCount('cost') }}</span>
+          </span>
+          <span class="wo-v3-rel__right" *ngIf="relatedExpanded['cost']" (click)="$event.stopPropagation()">
+            <span class="wo-v3-rel__meta">
+              <img src="assets/images/work-order-detail/v3/clipboard.svg" alt="" width="15" height="15" />
+              Columns
+            </span>
+            <button type="button" class="wo-v3-link wo-v3-rel__view">View all
+              <img src="assets/images/work-order-detail/v3/arrow-link.svg" alt="" width="14" height="14" />
+            </button>
+          </span>
         </button>
-      </div>
-      <div class="ov-modal__footer">
-        <button type="button" (click)="closeInventoryRequestModal()" class="ov-btn ov-btn-ghost">{{ 'web.common.lblCancel' | translate }}</button>
-        <button type="button" (click)="submitInventoryRequest()" class="ov-btn ov-btn-primary">{{ 'web.facility.workOrders.btnSubmitDetails' | translate }}</button>
-      </div>
+        <div class="wo-v3-rel__body" *ngIf="relatedExpanded['cost']">
+          <div class="wo-v3-rel-table wo-v3-rel-table--cost" *ngIf="relatedCostRows.length">
+            <div class="wo-v3-rel-table__head">
+              <span class="w-id">ID</span><span class="w-name">Name</span><span class="w-cost">Cost</span>
+              <span class="w-type">Cost Type</span><span class="w-qty">Quantity</span>
+              <span class="w-time">Timestamp</span><span class="w-time">Modified Time</span>
+            </div>
+            <div class="wo-v3-rel-table__row" *ngFor="let row of relatedCostRows">
+              <span class="w-id">{{ row.id }}</span><span class="w-name">{{ row.name }}</span>
+              <span class="w-cost">{{ row.cost }}</span><span class="w-type">{{ row.costType }}</span>
+              <span class="w-qty">{{ row.quantity }}</span><span class="w-time">{{ row.timestamp }}</span>
+              <span class="w-time">{{ row.modified }}</span>
+            </div>
+          </div>
+          <div class="wo-v3-rel-empty" *ngIf="!relatedCostRows.length">
+            <div class="wo-v3-empty__icon wo-v3-empty__icon--sm">
+              <img src="assets/images/work-order-detail/v3/wallet.svg" alt="" width="28" height="28" />
+            </div>
+            <h3 class="wo-v3-empty__title">No Work Order Cost Found</h3>
+            <p class="wo-v3-empty__sub">Add costs to track materials, labor, and other expenses for this work order.</p>
+            <button type="button" class="wo-v3-btn wo-v3-btn--primary wo-v3-btn--sm" (click)="setActiveTab('Financial')">+ Add Additional Cost</button>
+          </div>
+        </div>
+      </section>
+
+      <!-- Work Permit -->
+      <section class="wo-v3-rel">
+        <button type="button" class="wo-v3-rel__head" (click)="toggleRelated('permit')">
+          <span class="wo-v3-rel__left">
+            <img class="wo-v3-rel__chev" [class.is-open]="relatedExpanded['permit']"
+              src="assets/images/work-order-detail/v3/chevron-down.svg" alt="" width="16" height="16" />
+            <span class="wo-v3-rel__name">Work Permit</span>
+            <span class="wo-v3-rel__count">{{ relatedCount('permit') }}</span>
+          </span>
+        </button>
+        <div class="wo-v3-rel__body" *ngIf="relatedExpanded['permit']">
+          <div class="wo-v3-rel-empty">
+            <h3 class="wo-v3-empty__title">No Work Permit Found</h3>
+            <p class="wo-v3-empty__sub">Work permits linked to this work order will appear here.</p>
+          </div>
+        </div>
+      </section>
+
+      <!-- Inventory Request -->
+      <section class="wo-v3-rel">
+        <button type="button" class="wo-v3-rel__head" (click)="toggleRelated('inventory')">
+          <span class="wo-v3-rel__left">
+            <img class="wo-v3-rel__chev" [class.is-open]="relatedExpanded['inventory']"
+              src="assets/images/work-order-detail/v3/chevron-down.svg" alt="" width="16" height="16" />
+            <span class="wo-v3-rel__name">Inventory Request</span>
+            <span class="wo-v3-rel__count">{{ relatedCount('inventory') }}</span>
+          </span>
+          <span class="wo-v3-rel__right" *ngIf="relatedExpanded['inventory']" (click)="$event.stopPropagation()">
+            <span class="wo-v3-rel__meta">
+              <img src="assets/images/work-order-detail/v3/clipboard.svg" alt="" width="15" height="15" />
+              Columns
+            </span>
+            <button type="button" class="wo-v3-link wo-v3-rel__view">View all
+              <img src="assets/images/work-order-detail/v3/arrow-link.svg" alt="" width="14" height="14" />
+            </button>
+          </span>
+        </button>
+        <div class="wo-v3-rel__body" *ngIf="relatedExpanded['inventory']">
+          <div class="wo-v3-rel-table wo-v3-rel-table--inventory" *ngIf="inventoryRequests.length">
+            <div class="wo-v3-rel-table__head">
+              <span class="w-id">ID</span><span class="w-name">Name</span><span class="w-status">Reservation Status</span>
+              <span class="w-store">Store Room</span><span class="w-by">Created By</span><span class="w-ctime">Created Time</span>
+            </div>
+            <div class="wo-v3-rel-table__row" *ngFor="let row of inventoryRequests">
+              <span class="w-id">{{ row.id || row.code }}</span>
+              <span class="w-name w-link">{{ row.name || row.title }}</span>
+              <span class="w-status"><span class="wo-v3-chip wo-v3-chip--success"><span class="wo-v3-chip__dot"></span>{{ row.status || row.reservation_status || '—' }}</span></span>
+              <span class="w-store w-link">{{ row.storeroom || row.store_room || row.storeRoom || '—' }}</span>
+              <span class="w-by">{{ row.createdby || row.created_by || row.creator || '—' }}</span>
+              <span class="w-ctime">{{ row.created_date || row.created_time || '—' }}</span>
+            </div>
+          </div>
+          <div class="wo-v3-rel-empty" *ngIf="!inventoryRequests.length">
+            <h3 class="wo-v3-empty__title">No Inventory Request Found</h3>
+            <p class="wo-v3-empty__sub">Request materials or tools needed to complete this work order.</p>
+            <button type="button" class="wo-v3-btn wo-v3-btn--primary wo-v3-btn--sm">+ Add Inventory Request</button>
+          </div>
+        </div>
+      </section>
+
+      <!-- Purchase Request -->
+      <section class="wo-v3-rel">
+        <button type="button" class="wo-v3-rel__head" (click)="toggleRelated('purchaseRequest')">
+          <span class="wo-v3-rel__left">
+            <img class="wo-v3-rel__chev" [class.is-open]="relatedExpanded['purchaseRequest']"
+              src="assets/images/work-order-detail/v3/chevron-down.svg" alt="" width="16" height="16" />
+            <span class="wo-v3-rel__name">Purchase Request</span>
+            <span class="wo-v3-rel__count">{{ relatedCount('purchaseRequest') }}</span>
+          </span>
+          <span class="wo-v3-rel__right" *ngIf="relatedExpanded['purchaseRequest']" (click)="$event.stopPropagation()">
+            <span class="wo-v3-rel__meta">
+              <img src="assets/images/work-order-detail/v3/clipboard.svg" alt="" width="15" height="15" />
+              Columns
+            </span>
+            <button type="button" class="wo-v3-link wo-v3-rel__view">View all
+              <img src="assets/images/work-order-detail/v3/arrow-link.svg" alt="" width="14" height="14" />
+            </button>
+          </span>
+        </button>
+        <div class="wo-v3-rel__body" *ngIf="relatedExpanded['purchaseRequest']">
+          <div class="wo-v3-rel-table wo-v3-rel-table--pr" *ngIf="purchaseRequests.length">
+            <div class="wo-v3-rel-table__head">
+              <span class="w-id">ID</span><span class="w-name">Name</span><span class="w-date">Requested Date</span>
+              <span class="w-date">Required Date</span><span class="w-status">Status</span><span class="w-cost">Total Cost</span>
+            </div>
+            <div class="wo-v3-rel-table__row" *ngFor="let row of purchaseRequests">
+              <span class="w-id">{{ row.id || row.code }}</span>
+              <span class="w-name w-link">{{ row.name || row.title }}</span>
+              <span class="w-date">{{ row.requested_date || row.requestedDate || '—' }}</span>
+              <span class="w-date">{{ row.required_date || row.requiredDate || '—' }}</span>
+              <span class="w-status"><span class="wo-v3-chip wo-v3-chip--info"><span class="wo-v3-chip__dot"></span>{{ row.status || '—' }}</span></span>
+              <span class="w-cost">{{ row.total_cost || row.totalCost || '—' }}</span>
+            </div>
+          </div>
+          <div class="wo-v3-rel-empty" *ngIf="!purchaseRequests.length">
+            <h3 class="wo-v3-empty__title">No Purchase Request Found</h3>
+            <p class="wo-v3-empty__sub">Purchase requests created from this work order will appear here.</p>
+          </div>
+        </div>
+      </section>
+
+      <!-- Purchase Order -->
+      <section class="wo-v3-rel">
+        <button type="button" class="wo-v3-rel__head" (click)="toggleRelated('purchaseOrder')">
+          <span class="wo-v3-rel__left">
+            <img class="wo-v3-rel__chev" [class.is-open]="relatedExpanded['purchaseOrder']"
+              src="assets/images/work-order-detail/v3/chevron-down.svg" alt="" width="16" height="16" />
+            <span class="wo-v3-rel__name">Purchase Order</span>
+            <span class="wo-v3-rel__count">{{ relatedCount('purchaseOrder') }}</span>
+          </span>
+          <span class="wo-v3-rel__right" *ngIf="relatedExpanded['purchaseOrder']" (click)="$event.stopPropagation()">
+            <span class="wo-v3-rel__meta">
+              <img src="assets/images/work-order-detail/v3/clipboard.svg" alt="" width="15" height="15" />
+              Columns
+            </span>
+            <button type="button" class="wo-v3-link wo-v3-rel__view">View all
+              <img src="assets/images/work-order-detail/v3/arrow-link.svg" alt="" width="14" height="14" />
+            </button>
+          </span>
+        </button>
+        <div class="wo-v3-rel__body" *ngIf="relatedExpanded['purchaseOrder']">
+          <div class="wo-v3-rel-table wo-v3-rel-table--po" *ngIf="purchaseOrders.length">
+            <div class="wo-v3-rel-table__head">
+              <span class="w-id">ID</span><span class="w-name">Name</span><span class="w-vendor">Vendor</span>
+              <span class="w-store">Storeroom</span><span class="w-date">Ordered Date</span>
+              <span class="w-status">Status</span><span class="w-cost">Total Cost</span>
+            </div>
+            <div class="wo-v3-rel-table__row" *ngFor="let row of purchaseOrders">
+              <span class="w-id">{{ row.id || row.code }}</span>
+              <span class="w-name w-link">{{ row.name || row.title }}</span>
+              <span class="w-vendor">{{ row.vendor || '—' }}</span>
+              <span class="w-store">{{ row.storeroom || row.store_room || row.storeRoom || '—' }}</span>
+              <span class="w-date">{{ row.ordered_date || row.orderedDate || '—' }}</span>
+              <span class="w-status"><span class="wo-v3-chip wo-v3-chip--info"><span class="wo-v3-chip__dot"></span>{{ row.status || '—' }}</span></span>
+              <span class="w-cost">{{ row.total_cost || row.totalCost || '—' }}</span>
+            </div>
+          </div>
+          <div class="wo-v3-rel-empty" *ngIf="!purchaseOrders.length">
+            <h3 class="wo-v3-empty__title">No Purchase Order Found</h3>
+            <p class="wo-v3-empty__sub">Purchase orders linked to this work order will appear here.</p>
+          </div>
+        </div>
+      </section>
+
+      <!-- Quote -->
+      <section class="wo-v3-rel">
+        <button type="button" class="wo-v3-rel__head" (click)="toggleRelated('quote')">
+          <span class="wo-v3-rel__left">
+            <img class="wo-v3-rel__chev" [class.is-open]="relatedExpanded['quote']"
+              src="assets/images/work-order-detail/v3/chevron-down.svg" alt="" width="16" height="16" />
+            <span class="wo-v3-rel__name">Quote</span>
+            <span class="wo-v3-rel__count">{{ relatedCount('quote') }}</span>
+          </span>
+        </button>
+        <div class="wo-v3-rel__body" *ngIf="relatedExpanded['quote']">
+          <div class="wo-v3-rel-table wo-v3-rel-table--quote" *ngIf="relatedQuoteRows.length">
+            <div class="wo-v3-rel-table__head">
+              <span class="w-id">ID</span><span class="w-name">Name</span><span class="w-status">Status</span>
+              <span class="w-cost">Amount</span><span class="w-ctime">Created</span>
+            </div>
+            <div class="wo-v3-rel-table__row" *ngFor="let row of relatedQuoteRows">
+              <span class="w-id">{{ row.id }}</span>
+              <span class="w-name w-link">{{ row.name }}</span>
+              <span class="w-status"><span class="wo-v3-chip wo-v3-chip--info"><span class="wo-v3-chip__dot"></span>{{ row.status }}</span></span>
+              <span class="w-cost">{{ row.amount }}</span>
+              <span class="w-ctime">{{ row.created }}</span>
+            </div>
+          </div>
+          <div class="wo-v3-rel-empty" *ngIf="!relatedQuoteRows.length">
+            <h3 class="wo-v3-empty__title">No Quote Found</h3>
+            <p class="wo-v3-empty__sub">Quotes for this work order will appear here.</p>
+            <button type="button" class="wo-v3-btn wo-v3-btn--primary wo-v3-btn--sm" [routerLink]="['/facility/quotations/request']">+ Create Quote</button>
+          </div>
+        </div>
+      </section>
+
+      <!-- Dependent Work Orders -->
+      <section class="wo-v3-rel">
+        <button type="button" class="wo-v3-rel__head" (click)="toggleRelated('dependent')">
+          <span class="wo-v3-rel__left">
+            <img class="wo-v3-rel__chev" [class.is-open]="relatedExpanded['dependent']"
+              src="assets/images/work-order-detail/v3/chevron-down.svg" alt="" width="16" height="16" />
+            <span class="wo-v3-rel__name">Dependent Work Orders</span>
+            <span class="wo-v3-rel__count">{{ relatedCount('dependent') }}</span>
+          </span>
+        </button>
+        <div class="wo-v3-rel__body" *ngIf="relatedExpanded['dependent']">
+          <div class="wo-v3-rel-empty">
+            <h3 class="wo-v3-empty__title">No Dependent Work Orders Found</h3>
+            <p class="wo-v3-empty__sub">Child or dependent work orders linked here will appear in this list.</p>
+            <button type="button" class="wo-v3-btn wo-v3-btn--sm">+ Create Child Work Order</button>
+          </div>
+        </div>
+      </section>
+    </div>
+
+    <!-- HISTORY — Figma 398:11115 -->
+    <div class="wo-v3-panel" *ngIf="activeTab === 'History'">
+      <section class="wo-v3-card wo-v3-history">
+        <div class="wo-v3-history__top">
+          <div class="wo-v3-history__title-row">
+            <span class="wo-v3-history__icon">
+              <img src="assets/images/work-order-detail/v3/clock.svg" alt="" width="18" height="18" />
+            </span>
+            <h2 class="wo-v3-history__title">History &amp; audit</h2>
+            <span class="wo-v3-history__events">
+              <span class="wo-v3-history__events-dot"></span>{{ auditEventCountLabel }}
+            </span>
+            <span class="wo-v3-history__immutable">
+              <img src="assets/images/work-order-detail/v3/lock.svg" alt="" width="13" height="13" />
+              Immutable log
+            </span>
+          </div>
+          <div class="wo-v3-seg">
+            <button type="button" class="wo-v3-seg__btn" [class.is-active]="historySort === 'newest'"
+              (click)="setHistorySort('newest')">Newest first</button>
+            <button type="button" class="wo-v3-seg__btn" [class.is-active]="historySort === 'oldest'"
+              (click)="setHistorySort('oldest')">Oldest first</button>
+          </div>
+        </div>
+
+        <div class="wo-v3-history__filters">
+          <label class="wo-v3-history__search">
+            <img src="assets/images/work-order-detail/v3/search.svg" alt="" width="14" height="14" />
+            <input type="text" placeholder="Search history" [(ngModel)]="historySearch" />
+          </label>
+          <div class="wo-v3-history__chips">
+            <button type="button" class="wo-v3-history__chip" *ngFor="let f of historyFilters"
+              [class.is-active]="historyFilter === f" (click)="setHistoryFilter(f)">{{ f }}</button>
+          </div>
+          <button type="button" class="wo-v3-history__select">
+            <img src="assets/images/work-order-detail/v3/user.svg" alt="" width="14" height="14" />
+            All users
+            <img src="assets/images/work-order-detail/v3/chevron-down.svg" alt="" width="12" height="12" />
+          </button>
+          <button type="button" class="wo-v3-history__select">
+            <img src="assets/images/work-order-detail/v3/calendar.svg" alt="" width="14" height="14" />
+            17 Nov 2026
+            <img src="assets/images/work-order-detail/v3/chevron-down.svg" alt="" width="12" height="12" />
+          </button>
+        </div>
+
+        <div class="wo-v3-history__day">
+          <span class="wo-v3-history__day-label">TUESDAY, 17 NOV 2026</span>
+          <span class="wo-v3-history__day-line"></span>
+          <span class="wo-v3-history__day-tz">Dubai time (UTC+4)</span>
+        </div>
+
+        <div class="wo-v3-audit" *ngIf="filteredAuditEvents.length; else historyEmpty">
+          <div class="wo-v3-audit__item" *ngFor="let ev of filteredAuditEvents">
+            <span class="wo-v3-audit__time">{{ ev.time }}</span>
+            <div class="wo-v3-audit__rail">
+              <span class="wo-v3-audit__node">
+                <img *ngIf="ev.kind === 'status'" src="assets/images/work-order-detail/v3/arrow-right.svg" alt="" width="14" height="14" />
+                <img *ngIf="ev.kind !== 'status'" src="assets/images/work-order-detail/v3/clipboard.svg" alt="" width="14" height="14" />
+              </span>
+              <span class="wo-v3-audit__line"></span>
+            </div>
+            <div class="wo-v3-audit__event">
+              <span class="wo-v3-audit__avatar">{{ initials(ev.who) }}</span>
+              <span class="wo-v3-audit__who">{{ ev.who }}</span>
+              <span class="wo-v3-audit__action">{{ ev.action }}</span>
+              <span class="wo-v3-audit__colon" *ngIf="ev.from || ev.to || ev.toChip">:</span>
+              <span class="wo-v3-audit__value" *ngIf="ev.from">{{ ev.from }}</span>
+              <img *ngIf="ev.from && (ev.to || ev.toChip)" class="wo-v3-audit__arrow"
+                src="assets/images/work-order-detail/v3/arrow-right.svg" alt="" width="13" height="13" />
+              <span class="wo-v3-audit__value wo-v3-audit__value--to" *ngIf="ev.to">{{ ev.to }}</span>
+              <span class="wo-v3-tone-chip is-info" *ngIf="ev.toChip">
+                <span class="wo-v3-tone-chip__dot"></span>{{ ev.toChip }}
+              </span>
+              <span class="wo-v3-audit__spacer"></span>
+              <span class="wo-v3-audit__source">{{ ev.source }}</span>
+              <img class="wo-v3-audit__chev" src="assets/images/work-order-detail/v3/chevron-down.svg" alt="" width="14" height="14" />
+            </div>
+          </div>
+        </div>
+        <ng-template #historyEmpty>
+          <div class="wo-v3-empty">
+            <div class="wo-v3-empty__icon">
+              <img src="assets/images/work-order-detail/v3/chat.svg" alt="" width="28" height="28" />
+            </div>
+            <h3 class="wo-v3-empty__title">No matching history</h3>
+            <p class="wo-v3-empty__sub">Try another filter or clear the search to see audit events.</p>
+          </div>
+        </ng-template>
+      </section>
     </div>
   </div>
 </div>
