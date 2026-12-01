@@ -18,6 +18,7 @@ import { ScreenId } from '../../../../shared/config/screen-ids.config';
 import { PagePermissionService } from '../../../../shared/services/page-permission.service';
 import { HasPermissionDirective } from '../../../../shared/directives/has-permission.directive';
 import { NgSelectModule } from '@ng-select/ng-select';
+import { FacilityService } from '../../facility.service';
 type DetailTab = 'overview' | 'messages' | 'notes';
 
 interface TicketNoteRow {
@@ -46,6 +47,7 @@ export class TicketDetailComponent {
   private commonTabsService = inject(Common_TabsService);
   private toastr=inject(ToastrService);
   public translate = inject(TranslateService);
+  public facilityservice = inject(FacilityService);
   public pagePermissionService = inject(PagePermissionService);
   currentUser = this.commonService.getCurrentUser(); 
   activeTab: DetailTab = 'overview';
@@ -54,6 +56,7 @@ export class TicketDetailComponent {
   showStatusDropdown = false;
   showApprovalModal = false;
   isAccept =false;
+  tranfer_documents =true;
   ApprovalModalText:string='';
   approveComments:string='';
   supervisor:any='';
@@ -139,7 +142,7 @@ export class TicketDetailComponent {
  
 activities:any=[];
   noteRows:any=[];
-  ngOnInit() {
+  ngOnInit() { 
     this.pagePermissionService.loadPagePermissions(ScreenId.Tickets).subscribe();
     this.initializeTabs();
     this.loadlookup(70,6,'statusOptions','','');
@@ -238,26 +241,27 @@ activities:any=[];
       } 
     ];
   } 
-  ApproveRejectLease() {
+  ApproveRejectTicket() {
     if(this.approveComments==null || this.approveComments==""){
       this.toastr.error(this.translate.instant('web.facility.tickets.invalidComments'));
       return;
     }
-    this.commonTabsService.getMasterByType({
-      typeId: 83,
-      filterId: this.isAccept ? 337 : 336,
-      filterText: this.ticketId,
-      filterText1: this.approveComments
-    }).subscribe({
+    let requestObject={ 
+      status_id: this.isAccept ? 337 : 336,
+      is_accept:this.isAccept,
+      transfer_attachments:this.tranfer_documents,
+      ticket_code: this.ticketId,
+      comments: this.approveComments,
+      supervisor_code:this.supervisor || '',
+      userid:this.currentUser?.userId,
+      company_id:this.currentUser?.companyId,
+      clientId:this.currentUser?.clientId
+    }
+    this.facilityservice.accept_reject_ticket(requestObject).subscribe({
       next: (res: any) => {
         if (res.statusCode == 200 && res.objResult) {
           this.toastr.success(this.translate.instant('web.facility.tickets.msgStatusUpdatedSuccess'));
-          this.showApprovalModal=false; 
-          // converted ticket - workorder assign to supervisor
-          if(this.isAccept && this.supervisor!=null && this.supervisor!=""){
-            let workorder_code=res.objResult.table[0].code;
-            this.loadlookup(119,0,'',this.supervisor,workorder_code);
-          }
+          this.showApprovalModal=false;  
           setTimeout(() => {
             this.router.navigate(['/facility/tickets']);
           }, 2000);

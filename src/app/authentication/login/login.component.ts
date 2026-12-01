@@ -26,7 +26,7 @@ export class LoginComponent {
   public error: string = '';
   public showPassword = false;
   public toggleClass = 'off-line';
-
+  curr_year: number = new Date().getFullYear();
   public isLoading = false;
 
   constructor(

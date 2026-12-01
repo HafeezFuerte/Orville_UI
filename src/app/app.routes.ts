@@ -9,6 +9,10 @@ export const App_Route: Route[] = [
     loadComponent: () =>
       import('../app/authentication/login/login.component').then((m) => m.LoginComponent),
   },{
+    path: 'auth/forgot-password',
+    loadComponent: () =>
+      import('../app/authentication/forgot-password/forgot-password.component').then((m) => m.ForgotPasswordComponent),
+  },{
     path: '',
     component: ContentLayoutComponent,
     loadChildren: () => import('./shared/routes/content.routes').then(m => m.content),
