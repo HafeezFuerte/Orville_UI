@@ -1,6 +1,6 @@
 import { TranslateModule, TranslateService } from '@ngx-translate/core';
-import { Component, HostListener, OnInit, inject } from '@angular/core';
-import { CommonModule } from '@angular/common';
+import { Component, HostListener, Inject, OnInit, inject } from '@angular/core';
+import { CommonModule,DatePipe  } from '@angular/common';
 import { FormsModule } from '@angular/forms';
 import { ActivatedRoute, Router, RouterModule } from '@angular/router';
 import { PropertiesService } from '../../../portfolio/services/properties.service';
@@ -10,12 +10,17 @@ import { ToastrService } from 'ngx-toastr';
 import { ScreenId } from '../../../../shared/config/screen-ids.config';
 import { PagePermissionService } from '../../../../shared/services/page-permission.service';
 import { HasPermissionDirective } from '../../../../shared/directives/has-permission.directive';
-
+import { FacilityService } from '../../facility.service';
+import { NgSelectModule } from '@ng-select/ng-select';
+import { forkJoin, Observable } from 'rxjs'; 
+import { FlowbiteDatepickerDirective } from '../../../../shared/directives/flowbite-datepicker.directive';
+import { PortfolioService } from '../../../portfolio/services/portfolio.service';
 @Component({
   selector: 'app-work-order-detail',
   standalone: true,
-  imports: [CommonModule, RouterModule, FormsModule, TranslateModule, HasPermissionDirective],
+  imports: [CommonModule, FlowbiteDatepickerDirective,NgSelectModule,RouterModule, FormsModule, TranslateModule, HasPermissionDirective],
   templateUrl: './work-order-detail.component.html',
+  providers: [DatePipe],
   styleUrl: './work-order-detail.component.scss'
 })
 export class WorkOrderDetailComponent implements OnInit {
@@ -27,13 +32,21 @@ export class WorkOrderDetailComponent implements OnInit {
   private toastr = inject(ToastrService);
   public translate = inject(TranslateService);
   public pagePermissionService = inject(PagePermissionService);
-
+  public facilityservice =inject(FacilityService); 
+  public portfolioService = inject(PortfolioService)
+  constructor(private datePipe: DatePipe) {}
+  currentUser = this.commonService.getCurrentUser();
   workOrderId = '';
   activeTab = 'Summary';
   tabs = ['Summary', 'Tasks', 'Plans', 'Actuals', 'Financial', 'Metrics', 'Related', 'History'];
   showUpdatePanel = false;
   showUpdateModal = false;
   showAssignModal = false;
+  showStartWorkModal = false;
+  showUploadAttachmentModal = false;
+  showCommentsModal = false;
+  showFeedbackModal = false;
+  showAssignTechnicianModal = false;
   showDetailsModal = false;
   showTaskModal = false;
   showSelectItemModal = false;
@@ -46,18 +59,43 @@ export class WorkOrderDetailComponent implements OnInit {
   showMoreDetails = false;
   showInventoryMenu = false;
   detailsNav: 'primary' | 'other' | 'sla' | 'procurement' = 'primary';
+  stars = [1, 2, 3, 4, 5];
+  
+  hoverRating: number = 0;
   detailsNavItems: Array<{ key: 'primary' | 'other' | 'sla' | 'procurement'; label: string }> = [
     { key: 'primary', label: 'Primary details' },
     { key: 'other', label: 'Other details' },
     { key: 'sla', label: 'SLA details' },
     { key: 'procurement', label: 'Procurement details' }
   ];
-  supervisorOptions = ['Prashanth', 'Ahmed Hassan', 'Karthik R', 'Suresh Nair'];
+  supervisorOptions :any=[];
+  categories :any=[]; 
+  subcategories :any=[];
+  techniciansOptions :any=[];
+  vendorOptions :any=[];
+  maintenanceTypeOptions :any=[];
+  priorityOptions =['Select', 'Normal', 'High', 'Medium', 'Low'];
   assignForm = {
-    supervisor: 'Prashanth',
-    updateSupervisor: 'Prashanth'
+    supervisor: "",
+    updateSupervisor: ""
   };
-  updateForm = {
+  assignTechnicianForm = {
+    technician: "",
+    vendor: "",
+    comments: ""
+  };
+  FeedbackForm = { 
+    comments: "", 
+    rating:  0
+  };
+  startWorkForm = { 
+    comments: "",
+    currentModel:0
+  };
+  commentsForm = { 
+    comments: ""
+  };
+  updateForm :any= {
     workOrderType: 'Reactive/Corrective',
     subject: '',
     description: '',
@@ -65,6 +103,7 @@ export class WorkOrderDetailComponent implements OnInit {
     maintenanceType: '',
     spaceAssetKind: 'Asset',
     spaceAsset: '',
+    due_date:'',
     category: '',
     subcategory: '',
     teamStaff: '',
@@ -82,6 +121,7 @@ export class WorkOrderDetailComponent implements OnInit {
   historySort: 'newest' | 'oldest' = 'newest';
   historyFilter: 'All' | 'Status' | 'Fields' | 'Uploads' | 'Material' | 'System' = 'All';
   historySearch = '';
+  beforeImages :any =[];
   historyFilters: string[] = ['All', 'Status', 'Fields', 'Uploads', 'Material', 'System'];
   slaMetrics: Array<{
     commitment: string;
@@ -124,23 +164,24 @@ export class WorkOrderDetailComponent implements OnInit {
     { state: 'Awaiting Technician Assignment', tone: 'warn', start: '17-11-2026 11:58', end: '17-11-2026 12:01', by: 'Prashanth', duration: '3 mins' },
     { state: 'Open', tone: 'muted', start: '17-11-2026 11:56', end: '17-11-2026 11:58', by: 'Prashanth', duration: '2 mins' }
   ];
-  auditEvents: Array<{
-    time: string;
-    kind: 'field' | 'status' | 'system' | 'upload' | 'material';
-    who: string;
-    action: string;
-    from?: string;
-    to?: string;
-    toChip?: string;
-    source: string;
-  }> = [
-    { time: '11:17 AM', kind: 'field', who: 'Prashanth', action: 'updated Subject', from: 'AC Not Cooling', to: 'AC Not Cooling – Apartment 305', source: 'Manual' },
-    { time: '11:16 AM', kind: 'field', who: 'Prashanth', action: 'updated Subject', from: 'AC not working', to: 'AC Not Cooling', source: 'Manual' },
-    { time: '10:42 AM', kind: 'status', who: 'Prashanth', action: 'changed status', from: 'On Hold', toChip: 'Material Request Raised', source: 'Manual' },
-    { time: '10:42 AM', kind: 'field', who: 'Prashanth', action: 'updated Material Request Raised', from: 'False', to: 'True', source: 'Manual' },
-    { time: '10:30 AM', kind: 'status', who: 'Prashanth', action: 'changed status', from: 'Awaiting Work Start', toChip: 'Work in Progress', source: 'Manual' },
-    { time: '11:58 AM', kind: 'system', who: 'System', action: 'created work order', to: '#119518 from service request SR-2026-00311 · priority High · SLA 24 h', source: 'System' }
-  ];
+  // auditEvents: Array<{
+  //   time: string;
+  //   kind: 'field' | 'status' | 'system' | 'upload' | 'material';
+  //   who: string;
+  //   action: string;
+  //   from?: string;
+  //   to?: string;
+  //   toChip?: string;
+  //   source: string;
+  // }> = [
+  //   { time: '11:17 AM', kind: 'field', who: 'Prashanth', action: 'updated Subject', from: 'AC Not Cooling', to: 'AC Not Cooling – Apartment 305', source: 'Manual' },
+  //   { time: '11:16 AM', kind: 'field', who: 'Prashanth', action: 'updated Subject', from: 'AC not working', to: 'AC Not Cooling', source: 'Manual' },
+  //   { time: '10:42 AM', kind: 'status', who: 'Prashanth', action: 'changed status', from: 'On Hold', toChip: 'Material Request Raised', source: 'Manual' },
+  //   { time: '10:42 AM', kind: 'field', who: 'Prashanth', action: 'updated Material Request Raised', from: 'False', to: 'True', source: 'Manual' },
+  //   { time: '10:30 AM', kind: 'status', who: 'Prashanth', action: 'changed status', from: 'Awaiting Work Start', toChip: 'Work in Progress', source: 'Manual' },
+  //   { time: '11:58 AM', kind: 'system', who: 'System', action: 'created work order', to: '#119518 from service request SR-2026-00311 · priority High · SLA 24 h', source: 'System' }
+  // ];
+  auditEvents:any=[];
   updatednotes = '';
   statusOptions: any[] = [];
   activities: any[] = [];
@@ -151,8 +192,9 @@ export class WorkOrderDetailComponent implements OnInit {
   purchaseOrders: any[] = [];
   workPermits: any[] = [];
   dependentWorkOrders: any[] = [];
-  comments: Array<{ author: string; role: string; text: string; when: string; tag?: string }> = [];
-  attachments: Array<{ name: string; size: string; by: string; when: string }> = [];
+  comments: any[] = [];
+  //comments: Array<{ author: string; role: string; text: string; when: string; tag?: string }> = [];
+  attachments: any = [];
   tasks: Array<{
     name: string;
     description: string;
@@ -299,22 +341,37 @@ export class WorkOrderDetailComponent implements OnInit {
     vendorTechnician: 'Not Assigned',
     landlord: '-'
   };
+  setRating(value: number) {
+    this.FeedbackForm.rating = value;
+  }
+  getRatingText(): string {
+    const value = this.hoverRating || this.FeedbackForm.rating;
 
+    const labels = [
+      'Poor',
+      'Fair',
+      'Good',
+      'Very Good',
+      'Excellent'
+    ];
+
+    return value ? labels[value - 1] : 'Select your rating';
+  }
   get statusText(): string {
     return String(this.workOrderDetails?.closingStatus || '').toLowerCase();
   }
 
   /** Figma status-flow keys for Summary chrome (397:12341 → 397:14520). */
-  get statusKey(): 'open' | 'awaitingTechnician' | 'awaitingStart' | 'wip' | 'onHold' | 'other' {
+  get statusKey(): 'open' | 'assigned' |  'awaitingTechnician' | 'awaitingStart' | 'wip' | 'onHold' | 'other' {
     const s = this.statusText;
     if (s.includes('hold') || s.includes('pause')) return 'onHold';
     if (s.includes('progress') || s.includes('working') || (s.includes('started') && !s.includes('awaiting'))) return 'wip';
     if (s.includes('awaiting work') || s.includes('work start') || (s.includes('start') && !s.includes('restart'))) return 'awaitingStart';
-    if (s.includes('technician') || s.includes('awaiting tech')) return 'awaitingTechnician';
+    if (s.includes('technician') ||s.includes('assigned') || s.includes('awaiting tech')) return 'awaitingTechnician';
     if (!s || s === '-' || s === 'open' || s === 'new') return 'open';
     return 'other';
   }
-
+   
   get isWorkInProgress(): boolean {
     return this.statusKey === 'wip';
   }
@@ -364,7 +421,7 @@ export class WorkOrderDetailComponent implements OnInit {
 
   get locationLine(): string {
     const building = this.workOrderDetails?.building;
-    const site = this.workOrderDetails?.site;
+    const site = this.workOrderDetails?.unit;
     if (building && building !== '-' && site && site !== '-' && building !== site) {
       return `${site} · ${building}`;
     }
@@ -372,21 +429,23 @@ export class WorkOrderDetailComponent implements OnInit {
   }
 
   get nextStepLabel(): string {
-    switch (this.statusKey) {
-      case 'awaitingTechnician': return 'Assign Technician';
-      case 'awaitingStart': return 'Start Work';
-      case 'wip': return 'Resolve';
-      case 'onHold': return 'Resume';
+    switch (this.workOrderDetails.statusid) {
+      case 204: return 'Assign Technician';
+      case 214: return 'Start Work';
+      case 215: return 'Resolve';
+      case 206: return 'Resume';
+      case 207: return '-';
       default: return 'Assign Supervisor';
     }
   }
 
   get primaryActionLabel(): string {
-    switch (this.statusKey) {
-      case 'awaitingTechnician': return 'Supervisor actions';
-      case 'awaitingStart':
-      case 'wip': return 'Technician actions';
-      case 'onHold': return 'Work is paused';
+    switch (this.workOrderDetails.statusid) {
+      case 204: return 'Supervisor actions';
+      case 214:
+      case 215: return 'Technician actions';
+      case 206: return 'Work is paused';
+      case 207: return this.currentUser?.roleCode=='T' ?'Tenant Action':'';
       default: return 'Next step';
     }
   }
@@ -709,7 +768,7 @@ export class WorkOrderDetailComponent implements OnInit {
   }
 
   get workflowPhases(): Array<{ key: string; label: string; sub: string; state: 'done' | 'active' | 'skipped' | 'pending' }> {
-    const status = String(this.workOrderDetails?.closingStatus || '').toLowerCase();
+    const status = this.workOrderDetails.statusid;// String(this.workOrderDetails?.closingStatus || '').toLowerCase();
     const created = this.workOrderDetails?.createdDate || '';
     const supervisor = this.personnel?.responsiblePerson && this.personnel.responsiblePerson !== '-'
       ? this.personnel.responsiblePerson : '';
@@ -717,12 +776,13 @@ export class WorkOrderDetailComponent implements OnInit {
       ? this.personnel.technician : '';
 
     const phaseIndex = (() => {
-      if (status.includes('close') || status.includes('closed')) return 6;
-      if (status.includes('resolve') || status.includes('done') || status.includes('complete')) return 5;
-      if (status.includes('hold') || status.includes('pause') || status.includes('progress') || status.includes('started') || status.includes('working')) return 4;
-      if (status.includes('awaiting work') || status.includes('start') || status.includes('technician')) return 3;
-      if (status.includes('supervisor') || status.includes('assign')) return 2;
-      if (status.includes('inspect')) return 1;
+      if (status===379) return 6; // closed 
+      if (status===207) return 5; // Resolved
+      if (status===215) return 4; // work in progress
+      if (status===214) return 3; // Assigned Technician
+      if (status==204) return 2; // Assigned Supervisor
+      if (status===202 || status===203) // Open /New
+       return 1;
       return 0;
     })();
 
@@ -731,7 +791,7 @@ export class WorkOrderDetailComponent implements OnInit {
       { key: 'inspection', label: 'Inspection', sub: 'Skipped · optional', state: 'skipped' },
       { key: 'supervisor', label: 'Supervisor', sub: supervisor || 'Not started', state: phaseIndex > 2 ? 'done' : (phaseIndex === 2 ? 'active' : (supervisor ? 'done' : 'pending')) },
       { key: 'technician', label: 'Technician', sub: tech || 'Not started', state: phaseIndex > 3 ? 'done' : (phaseIndex === 3 ? 'active' : (tech ? 'done' : 'pending')) },
-      { key: 'execution', label: 'Execution', sub: this.isOnHold ? 'On hold' : (this.isWorkInProgress ? 'In progress' : 'Not started'), state: phaseIndex === 4 ? 'active' : (phaseIndex > 4 ? 'done' : 'pending') },
+      { key: 'execution', label: 'Execution', sub: this.isOnHold ? 'On hold' : (this.isWorkInProgress ? 'In progress' : (phaseIndex > 4 ? 'done' : 'pending')), state: phaseIndex === 4 ? 'active' : (phaseIndex > 4 ? 'done' : 'pending') },
       { key: 'resolve', label: 'Resolve', sub: phaseIndex >= 5 ? 'Completed' : 'Not started', state: phaseIndex === 5 ? 'active' : (phaseIndex > 5 ? 'done' : 'pending') },
       { key: 'close', label: 'Close', sub: phaseIndex >= 6 ? 'Completed' : 'Not started', state: phaseIndex === 6 ? 'active' : 'pending' }
     ];
@@ -740,6 +800,12 @@ export class WorkOrderDetailComponent implements OnInit {
   ngOnInit(): void {
     this.pagePermissionService.loadPagePermissions(ScreenId.WorkOrders).subscribe();
     this.loadlookup(2, 29, 'statusOptions', '', '');
+    if(this.currentUser?.roleCode=="T"){
+      this.loadlookup(118, 1, '','', '');
+      this.tabs=['Summary', 'History']
+    }
+    else
+      this.loadlookup(39, 1, '','', '');  
     this.route.params.subscribe(params => {
       this.workOrderId = params['code'];
       if (this.workOrderId) this.getWorkOrderDetails();
@@ -758,26 +824,58 @@ export class WorkOrderDetailComponent implements OnInit {
           if (typeId == 77) {
             this.toastr.success(this.translate.instant('web.facility.workOrders.msgStatusUpdatedSuccess'));
             setTimeout(() => window.location.reload(), 5000);
-          } else {
-            (this as any)[targetProperty] = res.objResult.table || [];
+          }  
+          else if(typeId==2){
+            (this as any)[targetProperty] = res.objResult.table || []; 
+          }
+          else {
+            this.techniciansOptions = res.objResult.users || [];
+            this.vendorOptions = res.objResult.vendors || [];
+            this.supervisorOptions = res.objResult.managers || [];
+            this.categories = res.objResult.categories || [];
+            this.maintenanceTypeOptions=res.objResult.maintenance_types || [];
           }
         }
       },
       error: (err) => console.error(`Error fetching lookup ${filterId}:`, err)
     });
   }
+  onCategoryChange() {
+    this.updateForm.subcategory = null;
+    this.subcategories = [];
+    if ( this.updateForm.category) {
+      this.loadlookup(2, 53, 'subcategories',String( this.updateForm.category),''); 
+    }
+  }
+  calcualteSLA(startDate: string, endDate: string): string {
+    const start = new Date(startDate);
+    const end = new Date(endDate);
+  
+    const diffMs = end.getTime() - start.getTime();
+  
+    if (diffMs <= 0) {
+      return '0d 0h';
+    }
+  
+    const totalHours = Math.floor(diffMs / (1000 * 60 * 60));
+  
+    const days = Math.floor(totalHours / 24);
+    const hours = totalHours % 24;
+  
+    return `${days}d ${hours}h`;
+  }
 
   getWorkOrderDetails(): void {
-    const currentUser = this.commonService.getCurrentUser();
+
     this.propertiesService.getMasterDetails({
       typeId: 21,
       typeid: 21,
       filterId: 0,
       filterText: this.workOrderId,
       filterText1: '',
-      userId: currentUser?.userId || 1,
-      clientId: currentUser?.clientId || '74BB6922',
-      companyId: currentUser?.companyId || 1
+      userId: this.currentUser?.userId || 1,
+      clientId:  this.currentUser?.clientId || '74BB6922',
+      companyId:  this.currentUser?.companyId || 1
     }).subscribe({
       next: (res: any) => {
         if (!res?.objResult) {
@@ -795,22 +893,42 @@ export class WorkOrderDetailComponent implements OnInit {
           title: data.title || data.workOrder || '-',
           priority: data.priority || '-',
           category: data.maintenance_name || '-',
+          category_id: data.maintenance_category || '-',
           site: data.community_name || data.area_name || data.site_name || data.property_name || data.property || '-',
           building: data.building_name || data.building || data.property_name || data.property || '-',
           asset: data.asset_name || data.assestname || data.unit_name || data.space_name || data.building_name || data.property_name || '-',
           due_date: this.commonService.formatDateForInput(data.due_date),
           subcategory: data.maintenance_sub_name || '-',
-          createdDate: this.commonService.formatDateForInput(data.created_date) || '-',
-          lastUpdated: this.commonService.formatDateForInput(data.modified_date) || '-',
+          subcategory_id: data.maintenance_subcategory || '-',
+          unit:data.unit || '-', 
+          address_1:data.address_1,
+          available_date:data.available_date,
+          createdDate: this.datePipe.transform(data.created_date, 'dd MMM yyyy h:mma') || '',
+          lastUpdated: this.datePipe.transform(data.modified_date, 'dd MMM yyyy h:mma') || '-' ,
           closingStatus: data.status_nm || '-',
           updatestatusid: data.status,
+          statusid: data.status,
+          team:data.staff_code,
           visiting_slot: data.visitingslot || '',
           estimation: data.estimation_duration,
           description: data.desc || data.description || data.workOrder || data.title || '-',
           watchman: data.watchman || data.watchman_name || '—',
           workOrderType: data.work_order_type || data.workordertype || data.wo_type || '—',
-          maintenanceType: data.maintenance_type || data.maintenancetype || '—'
+          maintenanceType: data.maintainence_type || data.maintenancetype || '—' ,
+          maintenanceType_nm: data.maintenancetype || '—',
+          assigned_to:data.assigned_to,
+          update_supervisor_code:data.update_supervisor_code,
+          technician_id:data.technician_id,
+          vendor_id:data.vendor_id,
+          sla:this.calcualteSLA(data.available_date,data.due_date)
         };
+        if(this.workOrderDetails.category_id){
+          this.updateForm.category=this.workOrderDetails.category_id;
+          this.onCategoryChange();
+          setTimeout(() => {
+            this.workOrderDetails.subcategory_id=data.maintenance_subcategory;
+          }, 2000);
+        }
         this.personnel = {
           activeTenant: data.tenant || '-',
           raisedBy: data.createdby || '-',
@@ -820,7 +938,9 @@ export class WorkOrderDetailComponent implements OnInit {
           vendorTechnician: data.vendorTechnician || data.vendor_technician || 'Not Assigned',
           landlord: data.landlord || '-'
         };
-        this.activities = res.objResult.activities || [];
+        this.activities =this.auditEvents= res.objResult.activities || [];
+        this.comments=res.objResult.chatmessages || [];
+        this.attachments=res.objResult.documents || [];
         this.quotations = res.objResult.quotations || [];
         this.inventoryRequests = res.objResult.inventory_requests || res.objResult.inventoryRequests || [];
         this.purchaseRequests = res.objResult.purchase_requests || res.objResult.purchaseRequests || [];
@@ -913,10 +1033,10 @@ export class WorkOrderDetailComponent implements OnInit {
     if (blank(this.workOrderDetails.materialRequestRaised)) this.workOrderDetails.materialRequestRaised = 'No';
     if (blank(this.workOrderDetails.materialsAck)) this.workOrderDetails.materialsAck = 'Not Signed';
 
-    if (blank(this.personnel?.raisedBy)) this.personnel.raisedBy = 'Prashanth';
-    if (blank(this.personnel?.responsiblePerson)) this.personnel.responsiblePerson = 'Prashanth';
-    if (blank(this.personnel?.technician)) this.personnel.technician = 'Karthik R';
-    if (blank(this.personnel?.vendor)) this.personnel.vendor = '-';
+    // if (blank(this.personnel?.raisedBy)) this.personnel.raisedBy = '';
+    // if (blank(this.personnel?.responsiblePerson)) this.personnel.responsiblePerson = '';
+    // if (blank(this.personnel?.technician)) this.personnel.technician = '';
+    // if (blank(this.personnel?.vendor)) this.personnel.vendor = '-';
 
     this.actualStart = this.actualStart || '11:58';
     this.actualStartDate = this.actualStartDate || '17 Nov 2026';
@@ -924,21 +1044,21 @@ export class WorkOrderDetailComponent implements OnInit {
     this.actualEndDate = this.actualEndDate && this.actualEndDate !== '__/__/____' ? this.actualEndDate : '17 Nov 2026';
 
     if (!this.comments?.length) {
-      this.comments = [
-        {
-          author: 'Prashanth',
-          role: 'Maintenance Supervisor',
-          text: 'Tenant reported AC not cooling since morning. Please check compressor and capacitor on arrival.',
-          when: '17 Nov 2026, 11:58 AM'
-        },
-        {
-          author: 'Karthik R',
-          role: 'Technician',
-          text: 'Inspected unit. Run capacitor is bulged — requesting spare from GH Warehouse.',
-          when: '17 Nov 2026, 12:18 PM',
-          tag: 'Update'
-        }
-      ];
+      // this.comments = [
+      //   {
+      //     author: 'Prashanth',
+      //     role: 'Maintenance Supervisor',
+      //     text: 'Tenant reported AC not cooling since morning. Please check compressor and capacitor on arrival.',
+      //     when: '17 Nov 2026, 11:58 AM'
+      //   },
+      //   {
+      //     author: 'Karthik R',
+      //     role: 'Technician',
+      //     text: 'Inspected unit. Run capacitor is bulged — requesting spare from GH Warehouse.',
+      //     when: '17 Nov 2026, 12:18 PM',
+      //     tag: 'Update'
+      //   }
+      // ];
     }
 
     if (!this.attachments?.length) {
@@ -990,7 +1110,10 @@ export class WorkOrderDetailComponent implements OnInit {
   }
 
   goBack(): void {
-    this.router.navigate(['/facility/work-orders']);
+    if(this.currentUser?.roleCode=="T")
+    this.router.navigate(['/t_dashboard']);
+  else
+     this.router.navigate(['/facility/work-orders']);
   }
 
   setActiveTab(tab: string): void {
@@ -1025,25 +1148,16 @@ export class WorkOrderDetailComponent implements OnInit {
     this.historyFilter = filter as typeof this.historyFilter;
   }
 
-  get filteredAuditEvents(): Array<{
-    time: string;
-    kind: 'field' | 'status' | 'system' | 'upload' | 'material';
-    who: string;
-    action: string;
-    from?: string;
-    to?: string;
-    toChip?: string;
-    source: string;
-  }> {
+  get filteredAuditEvents():any {
     let rows = [...this.auditEvents];
     const q = this.historySearch.trim().toLowerCase();
     if (q) {
       rows = rows.filter(r =>
-        r.who.toLowerCase().includes(q) ||
-        r.action.toLowerCase().includes(q) ||
-        String(r.from || '').toLowerCase().includes(q) ||
-        String(r.to || '').toLowerCase().includes(q) ||
-        String(r.toChip || '').toLowerCase().includes(q)
+        r.createdby.toLowerCase().includes(q) ||
+        r.new_status.toLowerCase().includes(q) ||
+        String(r.from_status || '').toLowerCase().includes(q) ||
+        String(r.new_status || '').toLowerCase().includes(q) ||
+        String(r.notes || '').toLowerCase().includes(q)
       );
     }
     if (this.historyFilter !== 'All') {
@@ -1054,8 +1168,8 @@ export class WorkOrderDetailComponent implements OnInit {
         Material: 'material',
         System: 'system'
       };
-      const kind = map[this.historyFilter];
-      rows = rows.filter(r => r.kind === kind);
+      const new_status = map[this.historyFilter];
+      rows = rows.filter(r => r.new_status === new_status);
     }
     if (this.historySort === 'oldest') {
       rows = rows.reverse();
@@ -1097,51 +1211,192 @@ export class WorkOrderDetailComponent implements OnInit {
 
   openAssignModal(event?: Event): void {
     event?.stopPropagation();
-    const current = this.hasSupervisor ? this.personnel.responsiblePerson : (this.supervisorOptions[0] || '');
-    this.assignForm = {
-      supervisor: current,
-      updateSupervisor: current
-    };
+    // const current = this.hasSupervisor ? this.personnel.responsiblePerson : (this.supervisorOptions[0] || '');
+    // this.assignForm = {
+    //   supervisor: current,
+    //   updateSupervisor: current
+    // };
     this.showAssignModal = true;
     this.showUpdateModal = false;
     this.showDetailsModal = false;
     this.showUpdatePanel = false;
     this.showActionMenu = false;
+    this.showAssignTechnicianModal=false;
     this.showStatusDropdown = false;
+  }
+  removeFile(index: number): void {
+    this.beforeImages.splice(index, 1);
+    this.beforeImages.emit(this.beforeImages);
+  }
+  onFileSelected(event: any, type: 'before' | 'after' | 'video' | 'attachment') {
+    const files = event.target.files;
+    if (files) {
+      for (let i = 0; i < files.length; i++) {
+        if (type === 'before') this.beforeImages.push(files[i]); 
+      }
+    }
   }
 
   closeAssignModal(): void {
-    this.showAssignModal = false;
+    this.showAssignModal =this.showFeedbackModal =this.showCommentsModal= this.showAssignTechnicianModal=this.showUploadAttachmentModal= this.showStartWorkModal = false; 
   }
-
+  saveStartWork():void{
+    if(this.beforeImages.length==0){
+      this.toastr.error('Please upload image before work start');
+      return;
+    }
+    this.updateworkorderstatus(this.startWorkForm.currentModel,this.startWorkForm.comments,false,'','');
+    
+  }
+  CloseTicket():void{
+    if(this.FeedbackForm.comments==null || this.FeedbackForm.comments==""){
+      this.toastr.error('Please enter message/comments');
+      return;
+    }
+    this.updateworkorderstatus(379,this.FeedbackForm.comments,false,this.FeedbackForm.rating.toString(),'');
+    
+  }
   saveAssignModal(): void {
     const name = (this.assignForm.updateSupervisor || this.assignForm.supervisor || '').trim();
     if (!name) {
       this.toastr.error('Supervisor is required');
       return;
-    }
-    this.personnel = { ...this.personnel, responsiblePerson: name };
-    if (this.statusKey === 'open') {
-      this.workOrderDetails = {
-        ...this.workOrderDetails,
-        closingStatus: 'Awaiting Technician Assignment'
-      };
-    }
-    this.showAssignModal = false;
-    this.toastr.success('Supervisor assigned');
+    } 
+    this.updateworkorderstatus(204,'Assigned Supervisor',false,this.assignForm.supervisor,this.assignForm.updateSupervisor);
+    
+  }
+  saveAssignTechnicianModal(): void {
+    const name = (this.assignTechnicianForm.technician || this.assignTechnicianForm.vendor || '').trim();
+    if (!name) {
+      this.toastr.error('Technician/Vendor is required');
+      return;
+    } 
+    if (this.assignTechnicianForm.comments ==null || this.assignTechnicianForm.comments=="") {
+      this.toastr.error('Comments is required');
+      return;
+    } 
+    this.updateworkorderstatus(214,this.assignTechnicianForm.comments,false,this.assignTechnicianForm.technician,this.assignTechnicianForm.vendor);
+    
   }
 
+  updateworkorderstatus(statusid:number,comments:string,
+    is_update:boolean,assignuser:string,updateUser:string) {
+    if((statusid==null || statusid==0) && !is_update){
+      this.toastr.error('Invalid Status');
+      return;
+    }
+    let additional_fields =[];
+    if(is_update){
+      additional_fields.push(
+        {'title':this.updateForm.subject,
+        'description':this.updateForm.description,
+        'maintainence_type':this.updateForm.maintenanceType,
+        //'asset_code':this.updateForm.spaceAsset,
+        'maintenance_category':this.updateForm.category,
+        'maintenance_subcategory':this.updateForm.subcategory,
+        'staff_code':this.updateForm.teamStaff,
+        'due_date': this.commonService.parseInputDate(this.updateForm.due_date) || '',
+        'priority':this.updateForm.priority})
+    }
+    let requestObject={ 
+      status_id: statusid,  
+      workorder_code: this.workOrderId,
+      comments: comments,
+      update_supervisor_code:updateUser || '',
+      supervisor_code:assignuser || '',
+      userid:this.currentUser?.userId,
+      is_update:is_update,
+      company_id:this.currentUser?.companyId,
+      additional_fields: JSON.stringify(additional_fields) || [],
+      clientId:this.currentUser?.clientId
+    }
+    this.facilityservice.update_workorder_status(requestObject).subscribe({
+      next: (res: any) => {
+        if (res.statusCode == 200 && res.objResult) {
+          if(is_update){
+            this.showUpdateModal = false;
+            this.toastr.success('Work order updated');
+          }
+          else{
+          this.toastr.success(this.translate.instant('web.facility.tickets.msgStatusUpdatedSuccess'));
+          }
+          this.showUpdateModal =this.showCommentsModal=this.showUploadAttachmentModal =this.showFeedbackModal = this.showStartWorkModal=this.showAssignModal=this.showAssignTechnicianModal = false;
+          if (statusid == 215 || statusid==207) {
+            const uploadTasks: Observable<any>[] = [];
+
+            this.beforeImages.forEach((file: any) => {
+              uploadTasks.push(this.uploadFile(file, statusid==215 ?'Before Image' : 'After Image', this.workOrderId));
+            });
+            if (uploadTasks.length > 0) {
+              forkJoin(uploadTasks).subscribe({
+                next: () => { 
+                  setTimeout(() => {
+                    window.location.reload();
+                  }, 2000);
+                },
+                error: (err) => { 
+                }
+              });
+            
+            } 
+          } 
+          else{
+            setTimeout(() => {
+              window.location.reload();
+            }, 2000);
+          }
+        
+        }
+        else
+          this.toastr.error(res['message']);
+      },
+      error: (err) => {
+        console.error(`Error fetching typeid: 22:`, err);
+      }
+    });
+  }
+  uploadFile(file: File, documentType: string, workOrderCode: string): Observable<any> {
+    let docTypeInt = 27; // Default to Document (28)
+    if (documentType === 'Before Image') docTypeInt = 30;
+    else if (documentType === 'After Image') docTypeInt = 29;
+    else if (documentType === 'Video') docTypeInt = 28; // Photo
+    else if (documentType === 'Attachment') docTypeInt = 28; // Document
+
+    const request = {
+      ...this.commonService.commonPayload(),
+      code: '',
+      entity_id: workOrderCode,
+      entity: 'Workorder',
+      document_type: docTypeInt,
+      document_no: 'DOC-' + Math.floor(Math.random() * 1000000),
+      issue_date: new Date().toISOString().substring(0, 10),
+      expiry_date: new Date(Date.now() + 365 * 24 * 60 * 60 * 1000).toISOString().substring(0, 10),
+      issuing_authority: 'System',
+      share_with_tenants: true,
+      status:33,
+      share_with_landlords: true
+    };
+    const formData = new FormData();
+    formData.append('reqObject', JSON.stringify(request));
+    formData.append('file_path', file);
+    return this.portfolioService.saveAttachment(formData);
+  }
   openDetailsModal(event?: Event): void {
     event?.stopPropagation();
     this.detailsNav = 'primary';
     this.showDetailsModal = true;
     this.showUpdateModal = false;
     this.showAssignModal = false;
+    this.showFeedbackModal = this.showAssignTechnicianModal=this.showUploadAttachmentModal= this.showCommentsModal = false;
     this.showActionMenu = false;
   }
 
   closeDetailsModal(): void {
     this.showDetailsModal = false;
+  }
+  
+  openFeedbackModal(event?: Event): void {
+    this.showFeedbackModal = true;
   }
 
   setDetailsNav(key: 'primary' | 'other' | 'sla' | 'procurement'): void {
@@ -1152,20 +1407,22 @@ export class WorkOrderDetailComponent implements OnInit {
 
   seedUpdateForm(): void {
     const d = this.workOrderDetails || {};
-    const team = this.hasTechnician
-      ? `${this.teamTypeLabel === 'External' ? 'External' : 'In-house'} / ${this.personnel.technician}`
-      : (this.hasSupervisor ? `${this.teamTypeLabel === 'External' ? 'External' : 'In-house'} / ${this.personnel.responsiblePerson}` : '');
+
+    // const team = this.hasTechnician
+    //   ? `${this.teamTypeLabel === 'External' ? 'External' : 'In-house'} / ${this.personnel.technician}`
+    //   : (this.hasSupervisor ? `${this.teamTypeLabel === 'External' ? 'External' : 'In-house'} / ${this.personnel.responsiblePerson}` : '');
     this.updateForm = {
       workOrderType: d.workOrderType && d.workOrderType !== '—' ? String(d.workOrderType).replace(/\s*\/\s*/g, '/') : 'Reactive/Corrective',
       subject: d.title && d.title !== '-' ? d.title : '',
       description: d.description && d.description !== '-' ? d.description : '',
+      due_date:d.due_date || '',
       site: this.locationLine !== '-' ? this.locationLine.replace(' · ', ' · ') : '',
       maintenanceType: d.maintenanceType && d.maintenanceType !== '—' ? d.maintenanceType : '',
       spaceAssetKind: 'Asset',
       spaceAsset: d.asset && d.asset !== '-' ? d.asset : '',
-      category: d.category && d.category !== '-' ? d.category : '',
-      subcategory: d.subcategory && d.subcategory !== '—' && d.subcategory !== '-' ? d.subcategory : '',
-      teamStaff: team,
+      category: d.category_id || '',
+      subcategory: d.subcategory_id  || '',
+      teamStaff: d.team,
       priority: d.priority && d.priority !== '-' ? d.priority : ''
     };
   }
@@ -1173,30 +1430,46 @@ export class WorkOrderDetailComponent implements OnInit {
   saveUpdateModal(): void {
     // Frontend-only: sync visible detail fields; no API contract change.
     if (this.updateForm.subject) {
-      this.workOrderDetails = {
-        ...this.workOrderDetails,
-        title: this.updateForm.subject,
-        description: this.updateForm.description || this.workOrderDetails.description,
-        workOrderType: this.updateForm.workOrderType,
-        maintenanceType: this.updateForm.maintenanceType || this.workOrderDetails.maintenanceType,
-        asset: this.updateForm.spaceAsset || this.workOrderDetails.asset,
-        category: this.updateForm.category || this.workOrderDetails.category,
-        subcategory: this.updateForm.subcategory || this.workOrderDetails.subcategory,
-        priority: this.updateForm.priority || this.workOrderDetails.priority
-      };
+      if(this.updateForm.category==null || this.updateForm.category==""){
+        this.toastr.error('Invalid category');
+        return;
+      }
+      if(this.updateForm.subcategory==null || this.updateForm.subcategory==""){
+        this.toastr.error('Invalid subcategory');
+        return;
+      } 
+      else{
+        this.updateworkorderstatus(this.workOrderDetails.statusid,'',true,'','');
+      }
     }
-    this.showUpdateModal = false;
-    this.toastr.success('Work order updated');
+    
   }
 
   onNextStep(event?: Event): void {
     event?.stopPropagation();
-    if (this.statusKey === 'open' || this.statusKey === 'awaitingTechnician') {
+    if (this.workOrderDetails.statusid==202 || this.workOrderDetails.statusid==203|| this.workOrderDetails.statusid==204) {
+      this.assignForm.supervisor=this.workOrderDetails.assigned_to;
+      this.assignForm.updateSupervisor=this.workOrderDetails.update_supervisor_code;
       this.openAssignModal(event);
       return;
     }
     this.showUpdatePanel = true;
     this.showStatusDropdown = true;
+  }
+  assignTechnician(event?: Event): void {
+    event?.stopPropagation();
+    if (this.workOrderDetails.statusid==214 || this.workOrderDetails.statusid==204) {
+      this.assignTechnicianForm.technician=this.workOrderDetails.technician_id;
+      this.assignTechnicianForm.vendor=this.workOrderDetails.vendor_id;
+
+      this.showUpdateModal = false;
+      this.showDetailsModal = false;
+      this.showUpdatePanel = false;
+      this.showActionMenu = false; 
+      this.showStatusDropdown = false;
+      this.showAssignTechnicianModal = true; 
+    }
+    
   }
 
   openTaskModal(event?: Event): void {
@@ -1616,11 +1889,7 @@ export class WorkOrderDetailComponent implements OnInit {
     this.showUpdatePanel = true;
   }
 
-  onResolveWork(event?: Event): void {
-    event?.stopPropagation();
-    this.showUpdatePanel = true;
-    this.showStatusDropdown = true;
-  }
+  
 
   onWorkOrderAction(action: string): void {
     this.showActionMenu = false;
@@ -1648,9 +1917,81 @@ export class WorkOrderDetailComponent implements OnInit {
 
   onStartWork(event?: Event): void {
     event?.stopPropagation();
-    this.showUpdatePanel = true;
+    this.showStartWorkModal = true;
+    this.startWorkForm.currentModel=215;
   }
+  onResolveWork(event?: Event): void {
+    event?.stopPropagation();
+    this.showStartWorkModal = true; 
+    this.startWorkForm.currentModel=207;
+  }
+  onAttachment(event?: Event): void {
+    event?.stopPropagation();
+    this.showUploadAttachmentModal = true;  
+  }
+  onComment(event?: Event): void {
+    event?.stopPropagation();
+    this.showCommentsModal = true;  
+  }
+  saveComments():void {
+    if(this.commentsForm.comments==null || this.commentsForm.comments==""){
+      this.toastr.error('Please enter comments');
+      return;
+    }
+    let requestObject={ 
+      entity: "Workorder",  
+      entity_id: this.workOrderId, 
+      code:"",
+      group_id:"",
+      sender_id:this.currentUser?.userId,
+      message:this.commentsForm.comments,
+      userid:this.currentUser?.userId, 
+      company_id:this.currentUser?.companyId, 
+      clientId:this.currentUser?.clientId
+    }
+    this.facilityservice.save_chat_messages(requestObject).subscribe({
+      next: (res: any) => {
+        if (res.statusCode == 200 && res.objResult) {
+          this.toastr.success('Successfully added comments');
+          this.showUpdateModal =this.showCommentsModal=this.showUploadAttachmentModal = this.showStartWorkModal=this.showAssignModal=this.showAssignTechnicianModal = false;
+          setTimeout(() => {
+            window.location.reload();
+          }, 2000); 
+        
+        }
+        else
+          this.toastr.error(res['message']);
+      },
+      error: (err) => {
+        console.error(`Error fetching typeid: 22:`, err);
+      }
+    });
+  }
+  UploadAttachment() :void{
+    if(this.beforeImages.length==0){
+      this.toastr.error('Please upload image before work start');
+      return;
+    }
+    const uploadTasks: Observable<any>[] = [];
 
+    this.beforeImages.forEach((file: any) => {
+      uploadTasks.push(this.uploadFile(file,  'Attachment', this.workOrderId));
+    });
+    if (uploadTasks.length > 0) {
+      forkJoin(uploadTasks).subscribe({
+        next: () => { 
+          this.toastr.show('Successfully uploaded ' +this.beforeImages.length +' file[s]' );
+          setTimeout(() => {
+            window.location.reload();
+          }, 2000);
+        },
+        error: (err) => { 
+        }
+      });
+    
+    }
+
+  }
   onCreateInventoryRequest(event?: Event): void {
     event?.stopPropagation();
     this.router.navigate(['/facility/inventory']);
@@ -1659,7 +2000,7 @@ export class WorkOrderDetailComponent implements OnInit {
   priorityChipClass(priority?: string): string {
     const value = String(priority || '').toLowerCase();
     if (value === 'high' || value === 'emergency' || value === 'critical') return 'wo-v3-chip wo-v3-chip--danger';
-    if (value === 'low') return 'wo-v3-chip wo-v3-chip--muted';
+    if (value === 'low' || value === 'medium') return 'wo-v3-chip wo-v3-chip--muted';
     return 'wo-v3-chip wo-v3-chip--info';
   }
 

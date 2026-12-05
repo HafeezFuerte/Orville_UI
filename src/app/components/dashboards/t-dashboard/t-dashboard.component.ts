@@ -66,7 +66,7 @@ export class TDashboardComponent {
           this.receipt_dtls=res.objResult.receipt_dtls || [];
           this.paid_rcp_dtls=res.objResult.paid_summary || [];
           this.active_rcp_dtls=res.objResult.next_payment_dtls[0] || {};
-          this.maintenanceRequests=res.objResult.workorders || [];
+          this.maintenanceRequests=res.objResult.tickets || [];
 
           this.total_receipts=this.receipt_dtls.filter((item:any)=>item.isSecurityDeposit==0)?.length;
           this.active_lease=this.lease_list.filter((item:any)=>item.status==177)[0] ||{};
@@ -140,6 +140,27 @@ export class TDashboardComponent {
         return 't-badge--warning';
       case 'Resolved':
       case 'Approved':
+        return 't-badge--success';
+      default:
+        return 't-badge--neutral';
+    }
+  }
+  
+  public getWorkorderStatusClass(status: string): string {
+    switch (status) {
+      case 'In progress':
+      case 'Open':
+      case 'Pending':
+        return 't-badge--info';
+      case 'Rejected':
+        return 't-badge--warning';
+      case 'Assigned Supervisor':
+      case 'Assigned Technician/Vendor':
+          return 't-badge--neutral';
+      case 'Resolved':
+      case 'Approved':
+      case 'Work in Progress':
+      case 'Closed':
         return 't-badge--success';
       default:
         return 't-badge--neutral';

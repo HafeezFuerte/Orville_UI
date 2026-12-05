@@ -19,6 +19,7 @@ import { PagePermissionService } from '../../../../shared/services/page-permissi
 import { HasPermissionDirective } from '../../../../shared/directives/has-permission.directive';
 import { NgSelectModule } from '@ng-select/ng-select';
 import { FacilityService } from '../../facility.service';
+import { FlowbiteDatepickerDirective } from '../../../../shared/directives/flowbite-datepicker.directive';
 type DetailTab = 'overview' | 'messages' | 'notes';
 
 interface TicketNoteRow {
@@ -36,7 +37,7 @@ interface TicketNoteRow {
 @Component({
   selector: 'app-ticket-detail',
   standalone: true,
-  imports: [CommonModule, NgSelectModule,OvExtraFieldsViewComponent, NotesComponent,FormsModule, RouterModule, SharedTableComponent, ColumnMenuComponent, TranslateModule, HasPermissionDirective],
+  imports: [CommonModule,FlowbiteDatepickerDirective, NgSelectModule,OvExtraFieldsViewComponent, NotesComponent,FormsModule, RouterModule, SharedTableComponent, ColumnMenuComponent, TranslateModule, HasPermissionDirective],
   templateUrl: './ticket-detail.component.html',
   styleUrl: './ticket-detail.component.scss'
 })
@@ -59,6 +60,7 @@ export class TicketDetailComponent {
   tranfer_documents =true;
   ApprovalModalText:string='';
   approveComments:string='';
+  due_date:any='';
   supervisor:any='';
   draftMessage = ''; 
   attachfiles:any=[];
@@ -187,6 +189,8 @@ activities:any=[];
               status: this.commonService.getArabicLookupName(data,'status_nm'),
               leaseId: data.active_lease || 'N/A',
               property: data.property,
+              workorder_status: data.workorder_status || '-',
+              workorder_code: data.workorder_code,
               statusid:data.status,
               unit: data.unitcode,
               contact: data.contact,
@@ -252,6 +256,7 @@ activities:any=[];
       transfer_attachments:this.tranfer_documents,
       ticket_code: this.ticketId,
       comments: this.approveComments,
+      due_date:this.commonService.parseInputDate(this.due_date) || '',
       supervisor_code:this.supervisor || '',
       userid:this.currentUser?.userId,
       company_id:this.currentUser?.companyId,

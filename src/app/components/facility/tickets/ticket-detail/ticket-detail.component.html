@@ -115,6 +115,10 @@
             <span class="td-status-dark td-status-dark--sm">{{ ticket.status }}</span>
           </div>
           <div class="ov-kv">
+            <span class="ov-kv__label">Work Order Status:</span>
+            <a class="td-status-warning td-status-warning--sm font-bold" [routerLink]="['/facility/work-orders', ticket?.workorder_code]" >{{ ticket.workorder_status }}</a>
+          </div>
+          <div class="ov-kv">
             <span class="ov-kv__label">{{ 'web.facility.tickets.colProperty' | translate }}:</span>
             <a class="ov-link font-bold" [routerLink]="['/properties', ticket?.property_code]" >{{ ticket.property }}</a>
           </div>
@@ -321,6 +325,13 @@
       <ng-select [items]="managerslist" bindValue="code" bindLabel="name" [(ngModel)]="supervisor"
         [placeholder]="'web.common.lblSelect' | translate" class="ov-select w-full" appendTo="body">
       </ng-select>
+    </div>
+    <div class="ov-modal__body flex flex-col gap-4" *ngIf="isAccept"> 
+        <label class="ov-label">{{ 'web.facility.workOrders.colDueDate' | translate }}<span class="text-danger">*</span></label> 
+        <div class="ct-date">
+          <img class="ov-date__icon" src="assets/images/work-orders/calendar-week.svg" alt="" width="16" height="16">
+          <input appFlowbiteDatepicker class="ov-input ct-date__input" type="text" [(ngModel)]="due_date" /> 
+        </div> 
     </div>
     <div class="ov-modal__body flex flex-col gap-4">
       <div>

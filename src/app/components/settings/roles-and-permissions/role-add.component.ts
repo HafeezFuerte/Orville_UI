@@ -89,6 +89,8 @@ export class RoleAddComponent implements OnInit {
             this.roleName = temp.name || '';
             this.roleFilter = temp.code || '';
             this.isSystem = !!temp.issystem_role;
+            if(this.currentUser?.roleCode=="A")
+              this.isSystem=false;
 
             try {
               this.rawRolePermissions = typeof temp.permissions === 'string'

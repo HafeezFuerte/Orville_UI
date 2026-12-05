@@ -184,7 +184,7 @@
           <h2 class="t-card__title">Maintenance requests</h2>
           <p class="t-card__sub">Track the status of your service requests</p>
         </div>
-        <a class="t-link t-link--gold" routerLink="/facility/work-orders">View all</a>
+        <a class="t-link t-link--gold" routerLink="/facility/tickets">View all</a>
       </div>
 
       <div class="t-table-responsive">
@@ -194,24 +194,24 @@
               <th>Code</th>
               <th>Request</th>
               <th>Submitted On</th>
-              <th>Category</th>
-              <th>Technician</th>
+              <th>Category</th> 
               <th>Status</th>
+              <th>Work-order Status</th>
             </tr>
           </thead>
           <tbody>
             <tr *ngFor="let req of maintenanceRequests">
-              <td class="t-table__primary"><a href="facility/work-orders/{{req.code}}">{{ req.code }}</a></td>
+              <td class="t-table__primary"><a href="facility/tickets/{{req.code}}">{{ req.code }}</a></td>
               <td class="t-table__primary">{{ req.title }}</td>
               <td class="t-table__muted">{{ req.created_date  | date:'MM-dd-yyyy'  }}</td>
-              <td class="t-table__muted">{{ req.maintenance_name }}</td>
-              <td class="t-table__muted">{{ req.technician_name }}</td>
+              <td class="t-table__muted">{{ req.maintenance_name }}</td> 
               <td>
                 <span class="t-badge" [ngClass]="getMaintenanceStatusClass(req.status_nm)">
                   <span class="t-badge__dot"></span>
                   {{ req.status_nm }}
                 </span>
               </td>
+              <td class="t-table__muted"><a href="facility/work-orders/{{req.workorder_code}}"><span class="t-badge" [ngClass]="getWorkorderStatusClass(req.workorder_status)">{{ req.workorder_status || '-' }}</span></a></td> 
             </tr>
           </tbody>
         </table>

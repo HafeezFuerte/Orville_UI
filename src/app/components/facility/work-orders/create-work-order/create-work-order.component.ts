@@ -113,7 +113,7 @@ export class CreateWorkOrderComponent implements OnInit {
     this.selectedSubcategory = null;
     this.subcategories = [];
     if (this.selectedCategory) {
-      this.loadmasters(2, 31, 'subcategories',String(this.selectedCategory)); 
+      this.loadmasters(2, 53, 'subcategories',String(this.selectedCategory)); 
     }
   }
 
@@ -196,9 +196,9 @@ export class CreateWorkOrderComponent implements OnInit {
       available_date:this.commonService.parseInputDate(this.availableDate),
       visiting_slot: this.selectedVisitingHours || 0,
       status: 1,
-      responsible_user: this.selectedResponsiblePerson || 0,
-      technician_id: this.selectedTechincian || 0,
-      vendor_id: this.selectedVendor || 0,
+      responsible_user: this.selectedResponsiblePerson || '',
+      technician_id: this.selectedTechincian || '',
+      vendor_id: this.selectedVendor || '',
       tags: this.tags.join(','),
       assigned_to: this.selectedResponsiblePerson 
     };
@@ -353,12 +353,12 @@ export class CreateWorkOrderComponent implements OnInit {
             this.selectedDurationType = data.estimation_duration_type || null;
             this.duration = data.estimation_duration || "";
             this.selectedVisitingHours =Number(data.visiting_slot) || 0;
-            this.selectedPriority=data.priority || '';
+            this.selectedPriority=data.priority ;
             this.dueDate =this.commonService.formatDateForInput(data.due_date);
             this.availableDate =this.commonService.formatDateForInput(data.available_date); 
 
-            this.selectedResponsiblePerson = data.assigned_to || 0;
-            this.selectedTechincian = data.technician_id || 0; 
+            this.selectedResponsiblePerson = data.assigned_to;
+            this.selectedTechincian = data.technician_id; 
 
             this.selectedVendor = data.vendor_id || data.vendor_code || data.vendor;
             

@@ -3077,7 +3077,7 @@ export const locale = {
           "property": "Property",
           "unit": "Unit",
           "vendor": "Vendor",
-          "responsible": "Responsible person(s)",
+          "responsible": "Supervisor",
           "invalidTitle": "Invalid Title",
           "invalidProperty": "Invalid Property",
           "invalidCategory": "Invalid Category",

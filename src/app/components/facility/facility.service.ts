@@ -34,6 +34,12 @@ export class FacilityService {
      accept_reject_ticket(payload: any): Observable<any> { 
       return this.http.post(environment.apiurl+'api/Application/accept_reject_ticket', payload, { headers: this.commonservice.updateHeaders() });
      }
+     update_workorder_status(payload: any): Observable<any> { 
+      return this.http.post(environment.apiurl+'api/Application/update_workorder_status', payload, { headers: this.commonservice.updateHeaders() });
+     }
+     save_chat_messages(payload: any): Observable<any> { 
+      return this.http.post(environment.apiurl+'api/Masters/save_chat_messages', payload, { headers: this.commonservice.updateHeaders() });
+     }
      savePreventiveMaintenence(payload: any): Observable<any> { 
       return this.http.post(environment.apiurl+'api/Application/save_update_preventive_maintenance', payload, { headers: this.commonservice.updateHeaders() });
      }
