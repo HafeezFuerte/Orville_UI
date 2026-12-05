@@ -6,6 +6,24 @@
   height: 100%;
 }
 
+/* Keep left menu scrollbar visible (SimpleBar) */
+:host ::ng-deep .main-sidebar .simplebar-track.simplebar-vertical {
+  width: 10px !important;
+  opacity: 1 !important;
+  visibility: visible !important;
+  right: 0;
+}
+
+:host ::ng-deep .main-sidebar .simplebar-scrollbar:before {
+  background: rgb(var(--text-muted, 107 107 125)) !important;
+  opacity: 0.55 !important;
+  border-radius: 8px;
+}
+
+:host ::ng-deep .main-sidebar .simplebar-scrollbar.simplebar-visible:before {
+  opacity: 0.75 !important;
+}
+
 :host .app-sidebar {
   display: flex;
   flex-direction: column;
@@ -121,6 +139,28 @@
 
 :host ::ng-deep .orville-sidebar-body.is-settings .simplebar-content-wrapper {
   overflow: auto !important;
+  scrollbar-width: thin;
+  scrollbar-color: rgb(var(--text-muted, 107 107 125) / 0.55) transparent;
+}
+
+/* Settings list panel — keep SimpleBar track visible */
+:host ::ng-deep .orville-sidebar-body.is-settings .simplebar-track.simplebar-vertical {
+  width: 8px !important;
+  right: 2px !important;
+  opacity: 1 !important;
+  visibility: visible !important;
+  display: block !important;
+}
+
+:host ::ng-deep .orville-sidebar-body.is-settings .simplebar-scrollbar:before {
+  background: rgb(var(--text-muted, 107 107 125)) !important;
+  opacity: 0.55 !important;
+  left: 1px !important;
+  right: 1px !important;
+}
+
+:host ::ng-deep .orville-sidebar-body.is-settings .simplebar-scrollbar.simplebar-visible:before {
+  opacity: 0.8 !important;
 }
 
 .orville-settings-search {
@@ -183,16 +223,33 @@
   justify-self: start;
   width: 3.5rem;
   min-height: 0;
-  padding: 10px 10px 16px;
+  height: 100%;
+  max-height: 100%;
+  padding: 10px 4px 16px 10px;
   border-inline-end: 1px solid rgb(var(--default-border));
   background-color: inherit;
   overflow-x: hidden;
   overflow-y: auto;
-  scrollbar-width: none;
+  scrollbar-width: thin;
+  scrollbar-color: rgb(var(--text-muted, 107 107 125) / 0.55) transparent;
   transition: width 0.15s ease, box-shadow 0.15s ease;
 
   &::-webkit-scrollbar {
-    display: none;
+    display: block;
+    width: 6px;
+  }
+
+  &::-webkit-scrollbar-track {
+    background: transparent;
+  }
+
+  &::-webkit-scrollbar-thumb {
+    background: rgb(var(--text-muted, 107 107 125) / 0.45);
+    border-radius: 999px;
+  }
+
+  &::-webkit-scrollbar-thumb:hover {
+    background: rgb(var(--text-muted, 107 107 125) / 0.7);
   }
 
   &:hover,

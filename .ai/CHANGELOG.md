@@ -2,6 +2,14 @@
  
 Append-only. Newest entry at the top. Keep entries short; no pasted conversations.
 
+## 2026-12-05 — Cursor, enable page + sidebar + Settings scrollbars
+
+Task: Make page, left menubar, and Settings two-panel scrollbars visible.
+1. Global webkit scrollbar was width 0; SimpleBar thumb opacity 0.1.
+2. Settings icon rail had scrollbar hidden (`display: none` / `scrollbar-width: none`).
+3. Changed: `orville-ds.scss`, `tailwind/_custom.scss`, `global/_global.scss`, `assets/css/style.css`, `sidebar.component.scss`.
+4. Next: commit on request.
+
 ## 2026-12-01 — Cursor, View More Details popup pixel match (397:15346)
 
 Task: Pixel-match Work Order Details (View more) modal to Figma Portals `397:15346`.

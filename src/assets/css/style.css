@@ -219,7 +219,7 @@ h6 {
 }
 
 .simplebar-scrollbar.simplebar-visible:before {
-  @apply opacity-[.1] !important;
+  @apply opacity-70 !important;
 }
 
 .ng-select.ng-select-focused:not(.ng-select-opened) > .ng-select-container {
@@ -11833,19 +11833,29 @@ body {
   @apply flex flex-col h-full min-h-screen;
 }
 
+/* Page + container scrollbars visible (was w-[0px] / hidden) */
 ::-webkit-scrollbar {
-  @apply w-[0px] h-[5px] bg-gray-100;
+  @apply w-2 h-2 bg-gray-100;
 }
 
 ::-webkit-scrollbar-thumb {
-  @apply w-[0px] h-[2px] bg-gray-300;
+  @apply w-2 h-2 rounded-full bg-gray-300;
+}
+
+::-webkit-scrollbar-track {
+  @apply bg-transparent;
+}
+
+* {
+  scrollbar-width: thin;
+  scrollbar-color: rgb(var(--default-border, 228 228 236)) transparent;
 }
 
 .dark ::-webkit-scrollbar {
   @apply bg-black/20;
 }
 .dark ::-webkit-scrollbar-thumb {
-  @apply bg-black/20;
+  @apply bg-black/40;
 }
 
 code {
@@ -11872,11 +11882,13 @@ code {
 }
 
 .simplebar-scrollbar:before {
-  @apply bg-gray-200 !important;
+  @apply bg-gray-400 !important;
 }
 
 .simplebar-track.simplebar-vertical {
   @apply w-[10px] !important;
+  opacity: 1 !important;
+  visibility: visible !important;
 }
 
 [data-toggled=icon-overlay-close] .content {
