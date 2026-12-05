@@ -20,12 +20,15 @@
       <ng-select
         id="wa-screen"
         [items]="screens"
+        bindLabel="name"
+        bindValue="feature"
         [(ngModel)]="selectedScreen"
         (change)="onscreenChange($event)"
+        [loading]="loadingScreens"
         [placeholder]="'web.common.phSelectScreen' | translate"
-        [clearable]="true" 
+        [clearable]="true"
         class="wa-select">
-      </ng-select> 
+      </ng-select>
     </div>
     
     <label
@@ -68,10 +71,10 @@
           <button
             type="button"
             class="cf-menu__item"
-            *ngFor="let m of modules"
-            [class.is-active]="filterModule === m"
-            (click)="applyFilterModule(m)">
-            {{ m }}
+            *ngFor="let m of screens"
+            [class.is-active]="filterModule === m.feature"
+            (click)="applyFilterModule(m.feature)">
+            {{ m.name }}
           </button>
 
           <p class="cf-menu__label">Data Type</p>
@@ -383,7 +386,7 @@
                 id="cf-module"
                 class="ov-input cursor-pointer appearance-none pr-8"
                 [(ngModel)]="draft.module">
-                <option *ngFor="let m of modules" [ngValue]="m">{{ m }}</option>
+                <option *ngFor="let m of screens" [ngValue]="m.feature">{{ m.name }}</option>
               </select>
               <img
                 src="./assets/images/settings/chevron-down.svg"

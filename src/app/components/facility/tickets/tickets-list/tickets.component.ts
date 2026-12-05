@@ -87,8 +87,7 @@ export class FacilityTicketsComponent {
       visible: true,
       useTemplate: true,
       width: '90px',
-      headerClass: 'text-start sticky left-0 z-[2] bg-white dark:bg-bodybg',
-      cellClass: 'sticky left-0 z-[1] bg-white dark:bg-bodybg'
+      headerClass: 'text-start'
     },
     {
       key: 'title',
@@ -96,8 +95,7 @@ export class FacilityTicketsComponent {
       visible: true,
       useTemplate: true,
       width: '220px',
-      headerClass: 'text-start sticky left-[90px] z-[2] bg-white dark:bg-bodybg',
-      cellClass: 'sticky left-[90px] z-[1] bg-white dark:bg-bodybg'
+      headerClass: 'text-start'
     },
     { key: 'property', label: 'web.facility.tickets.colProperty', visible: true, width: '180px',useTemplate: true },
     { key: 'unitcode', label: 'web.facility.tickets.colUnit', visible: true, width: '140px',useTemplate: true },
@@ -519,7 +517,7 @@ export class FacilityTicketsComponent {
 
   navigateToEdit(id:string): void {
     this.closeRowAction();
-    this.router.navigate(['/facility/tickets/create',id]);
+    this.router.navigate(['/facility/tickets/edit', id]);
   }
 
   @HostListener('document:click', ['$event'])

@@ -13,10 +13,10 @@
     </div>
   </div>
   <div class="td-action relative" (click)="$event.stopPropagation()" *ngIf="activeTab === 'overview'">
-    <button *ngIf="(ticket.statusid==330 || ticket.statusid==331) && pagePermissionService.hasPermissionIfDefined(['ApproveTicket', 'ApproveRequest', 'approve'])" type="button" class="ov-btn ov-status--success !h-10 gap-2" (click)="approveRequest(1)">
+    <button *ngIf="(ticket.statusid==330 || ticket.statusid==331) && pagePermissionService.hasPermission(['AcceptTicket', 'ApproveTicket', 'ApproveRequest', 'approve'])" type="button" class="ov-btn ov-status--success !h-10 gap-2" (click)="approveRequest(1)">
       {{ 'web.facility.tickets.approveRequest' | translate }}
     </button>
-    <button *ngIf="(ticket.statusid==330 || ticket.statusid==331) && pagePermissionService.hasPermissionIfDefined(['DeclineTicket', 'RejectTicket', 'DeclineRequest', 'decline', 'reject'])" type="button" class="ov-btn ov-status--warning !h-10 gap-2" (click)="approveRequest(0)">
+    <button *ngIf="(ticket.statusid==330 || ticket.statusid==331) && pagePermissionService.hasPermission(['DeclineTicket', 'RejectTicket', 'DeclineRequest', 'decline', 'reject'])" type="button" class="ov-btn ov-status--warning !h-10 gap-2" (click)="approveRequest(0)">
       {{ 'web.facility.tickets.declineRequest' | translate }}
     </button>
 
@@ -65,7 +65,7 @@
         <button type="button" class="flex-1 ov-btn ov-btn-ghost !h-9 !text-[13px] !font-semibold !text-textmuted">
           {{ 'web.facility.tickets.viewActivity' | translate }}
         </button>
-        <button type="button" (click)="goEdit()"
+        <button *appHasPermission="['EditTicket', 'EditTickets', 'edit']" type="button" (click)="goEdit()"
           class="flex-1 ov-btn ov-btn-ghost !h-9 !text-[13px] !font-semibold !text-defaulttextcolor gap-1.5">
           {{ 'web.facility.tickets.editTicket' | translate }}
           <img src="assets/images/work-order-detail/union-arrow.svg" alt="" width="16" height="8" />
@@ -264,7 +264,7 @@
           <div class="td-messages__thread">
             <div class="td-messages__thread-head">
               <div>
-                <h6 class="ov-card-title m-0 !text-[16px]">Zaid Rahman</h6>
+                <h6 class="ov-card-title m-0 !text-[16px]">{{ (conversations.length ? conversations[0].name : '') || ticket.contact || ('web.facility.tickets.lblContact' | translate) }}</h6>
                 <span class="text-[13px] text-textmuted">{{ 'web.contacts.lblTenant' | translate }}</span>
               </div>
               <span class="td-active-pill">
@@ -276,6 +276,10 @@
             <div class="td-messages__body">
               <div class="text-center">
                 <span class="td-day-chip">{{ 'web.common.lblToday' | translate }}</span>
+              </div>
+
+              <div *ngIf="messages.length === 0" class="py-8 text-center text-[13px] text-textmuted">
+                No messages yet. Start a conversation below.
               </div>
 
               <ng-container *ngFor="let msg of messages">

@@ -57,7 +57,21 @@ export class CustomFieldsComponent implements OnInit {
   isLoading = false;
   isSaving = false;
   selectedScreen: string | null = null;
-  screens = ['Property', 'Units', 'Rooms', 'Tenants', 'Landlords', 'Vendors', 'Leases', 'Work Orders', 'Tickets', 'Invoices', 'Expenses'];
+  loadingScreens = false;
+  screens: { feature: string; name: string }[] = [
+    { feature: 'PROPERTY', name: 'PROPERTY' },
+    { feature: 'UNITS', name: 'UNITS' },
+    { feature: 'ROOMS', name: 'ROOMS' },
+    { feature: 'TENANTS', name: 'TENANTS' },
+    { feature: 'LANDLORDS', name: 'LANDLORDS' },
+    { feature: 'VENDORS', name: 'VENDORS' },
+    { feature: 'WORKORDERS', name: 'WORKORDERS' },
+    { feature: 'LEASES', name: 'LEASES' },
+    { feature: 'TICKETS', name: 'TICKETS' },
+    { feature: 'INVOICES', name: 'INVOICES' },
+    { feature: 'EXPENSES', name: 'EXPENSES' },
+    { feature: 'REMINDERS', name: 'REMINDERS' },
+  ];
   fieldNameManuallyEdited = false;
   sortKey: SortKey = 'fieldName';
   sortDir: SortDir = 'asc';
@@ -91,13 +105,68 @@ export class CustomFieldsComponent implements OnInit {
   constructor(private readonly host: ElementRef<HTMLElement>) {}
 
   ngOnInit(): void {
+    this.loadScreens();
     this.fetchLookupTypes();
-   // this.loadCachedFields();
     this.fetchCustomFields();
   }
+
+  formatFeatureName(feat: string): string {
+    if (!feat) return '';
+    return feat.replace(/_/g, ' ').replace(/\b\w/g, (c) => c.toUpperCase());
+  }
+
+  private normalizeFeatureKey(val: string): string {
+    return (val || '').trim().replace(/[^a-z0-9]/gi, '').toLowerCase();
+  }
+
+  private resolveScreenFeature(val: string): string {
+    const target = this.normalizeFeatureKey(val);
+    if (!target) return this.screens[0]?.feature || 'PROPERTY';
+    const match = this.screens.find((s) => this.normalizeFeatureKey(s.feature) === target || this.normalizeFeatureKey(s.name) === target);
+    return match ? match.feature : val;
+  }
+
+  // Pull gridviews list from POST /api/Masters/_getMasters (typeId: 24), matching Email Templates
+  loadScreens(): void {
+    this.loadingScreens = true;
+    const user = this.commonService.getCurrentUser();
+    const payload = {
+      typeId: 24,
+      filterId: 0,
+      filterText: 'F3CBB534',
+      filterText1: '',
+      userId: Number(user?.userId) || 1,
+      clientId: user?.clientId || '74BB6922',
+      companyId: Number(user?.companyId) || 1,
+    };
+    const url = environment.apiurl + 'api/Masters/_getMasters';
+    this.http.post<any>(url, payload, { headers: this.commonService.updateHeaders() }).subscribe({
+      next: (res) => {
+        this.loadingScreens = false;
+        const list = res?.objResult?.table;
+        if ((res?.statusCode === 200 || res?.statusCode === '200') && Array.isArray(list) && list.length > 0) {
+          this.screens = list
+            .filter((item: any) => !!item?.feature)
+            .map((item: any) => ({
+              feature: String(item.feature),
+              name: this.formatFeatureName(String(item.feature)),
+            }));
+          if (this.draft?.module) {
+            this.draft.module = this.resolveScreenFeature(this.draft.module);
+          }
+        }
+      },
+      error: (err) => {
+        this.loadingScreens = false;
+        console.error('Failed to load gridviews list (typeId: 24):', err);
+      },
+    });
+  }
+
   onscreenChange(ev: any) {
-    const selected = (typeof ev === 'object' && ev !== null) ? (ev.name || ev.value || ev) : ev;
+    const selected = (typeof ev === 'object' && ev !== null) ? (ev.feature || ev.name || ev.value || ev) : ev;
     this.selectedScreen = selected || null;
+    this.pageIndex = 0;
     this.rows = [];
     if (!this.selectedScreen) {
       this.isLoading = false;
@@ -216,9 +285,9 @@ export class CustomFieldsComponent implements OnInit {
       return [];
     }
     const q = this.searchQuery.trim().toLowerCase();
-    const activeScreen = this.selectedScreen.trim().toLowerCase();
+    const activeScreen = this.normalizeFeatureKey(this.selectedScreen);
     let list = this.rows.filter((row) => {
-      if (row.module && row.module.trim().toLowerCase() !== activeScreen) {
+      if (row.module && this.normalizeFeatureKey(row.module) !== activeScreen) {
         return false;
       }
 if (this.filterDataType && row.dataType !== this.filterDataType) {
@@ -502,10 +571,10 @@ if (this.filterDataType && row.dataType !== this.filterDataType) {
 
   applyFilterModule(value: CustomFieldModule | ''): void {
     this.filterModule = value;
+    this.selectedScreen = value || null;
     this.pageIndex = 0;
     this.fetchCustomFields();
   }
-
   applyFilterDataType(value: string): void {
     this.filterDataType = value;
     this.pageIndex = 0;
@@ -559,7 +628,7 @@ if (this.filterDataType && row.dataType !== this.filterDataType) {
       : (this.dataTypes[0]?.id || 'TX');
     this.draft = {
       ...EMPTY_CUSTOM_FIELD,
-      module: this.selectedScreen || this.filterModule || 'Property',
+      module: this.resolveScreenFeature(this.selectedScreen || this.filterModule || this.screens[0]?.feature || 'PROPERTY'),
       dataType: defaultType,
       sortOrder: this.rows.length + 1,
     };
@@ -586,7 +655,7 @@ if (this.filterDataType && row.dataType !== this.filterDataType) {
       fieldName: colName,
       fieldLabel: fieldLbl,
       dataType: row.dataType || row.control_type || 'TX',
-      module: row.module || row.feature || 'Property',
+      module: this.resolveScreenFeature(row.module || row.feature || this.selectedScreen || 'PROPERTY'),
       sortOrder: row.sortOrder ?? row.sort_order ?? 0,
       isMandatory: !!(row.isMandatory ?? row.is_mandatory),
       isReadonly: !!(row.isReadonly ?? row.is_readonly),

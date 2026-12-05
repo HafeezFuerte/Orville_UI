@@ -61,7 +61,7 @@ export enum ScreenId {
   Requests = 75,
   WorkOrders = 29,
   Quotations = 13,
-  PreventiveMaintenance = 29,
+  PreventiveMaintenance = 35,
   Assets = 69,
   Inventory = 80,
   PurchaseOrders = 41,
@@ -95,7 +95,7 @@ export enum ScreenId {
   MobileStats = 59,
   Feedbacks = 43,
   TrackedActions = 64,
-  Imports = 64,
+  Imports = 3,
 
   // Dashboards
   MyDay = 8,
@@ -143,11 +143,11 @@ export const SCREEN_DEFINITIONS: ScreenDefinition[] = [
   { menuName: 'Requests', url: '/requests', screenId: 75 },
   { menuName: 'Work Orders', url: '/work_orders', screenId: 29 },
   { menuName: 'Quotations', url: '/quotations', screenId: 13 },
-  { menuName: 'Preventive Maintenance', url: '/p_maintenances', screenId: 29 },
+  { menuName: 'Preventive Maintenance', url: '/p_maintenances', screenId: 35 },
   { menuName: 'Assets', url: '/assets', screenId: 69 },
   { menuName: 'Parts/Inventory', url: '/inventory', screenId: 80 },
   { menuName: 'Purchase Orders', url: '/purchase_order', screenId: 41 },
-  { menuName: 'Tickets', url: '/tickets', screenId: 34 },
+  { menuName: 'Tickets', url: '/tickets', screenId: 33 },
   { menuName: 'All Visitors', url: '/all_visitors', screenId: 31 },
   { menuName: 'Check-In Visitors', url: '/check_in_visitors', screenId: 31 },
   { menuName: 'Check-Out Visitors', url: '/check_out_visitors', screenId: 31 },
@@ -166,7 +166,7 @@ export const SCREEN_DEFINITIONS: ScreenDefinition[] = [
   { menuName: 'Mobile Stats', url: '/mobile-stats', screenId: 59 },
   { menuName: 'Feedbacks', url: '/feedbacks', screenId: 43 },
   { menuName: 'Tracked Actions', url: '/tracked-actions', screenId: 64 },
-  { menuName: 'Imports', url: '/imports', screenId: 64 },
+  { menuName: 'Imports', url: '/imports', screenId: 3 },
 ];
 
 /**

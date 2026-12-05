@@ -7,6 +7,7 @@ import { Store } from '@ngrx/store';
 import { clearAuthProps, setAuthPropsData } from '../../components/common/store/login-auth-params/auth.actions';
 import { selectCurrentUser } from '../../components/common/store/login-auth-params/auth.selectors';
 import { Observable, throwError } from 'rxjs';
+import { PagePermissionService } from './page-permission.service';
 
 export interface User {
   userName: string;
@@ -40,7 +41,12 @@ export class AuthService {
   baseUrl: string = environment.apiurl;
   commonData: any;
 
-  constructor(private http: HttpClient, private router: Router, private store: Store) { }
+  constructor(
+    private http: HttpClient,
+    private router: Router,
+    private store: Store,
+    private pagePermissionService: PagePermissionService
+  ) { }
  
   loginWithApi(userName: string, password: string): Observable<any> {
     const body:any = {};
@@ -98,6 +104,7 @@ export class AuthService {
   }
   // ✅ LOGOUT
   signOut(): void {
+     this.pagePermissionService.clearCache();
      this.store.dispatch(clearAuthProps());
       this.router.navigate(['/login']);
   }

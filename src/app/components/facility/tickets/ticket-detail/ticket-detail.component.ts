@@ -7,6 +7,7 @@ import { SharedTableComponent } from '../../../../shared/components/shared-table
 import { ColumnMenuComponent } from '../../../../shared/components/column-menu/column-menu.component';
 import { PropertiesService } from '../../../portfolio/services/properties.service';
 import { CommonService } from '../../../../services/common.service';
+import { PortfolioService } from '../../../portfolio/services/portfolio.service';
 
 import { AttachmentsComponent } from '../../../child-tables/attachments/attachments.component';
 import { NotesComponent } from '../../../child-tables/notes/notes.component'; 
@@ -46,6 +47,7 @@ export class TicketDetailComponent {
   private router = inject(Router); 
   private commonService = inject(CommonService);
   private commonTabsService = inject(Common_TabsService);
+  private portfolioService = inject(PortfolioService);
   private toastr=inject(ToastrService);
   public translate = inject(TranslateService);
   public facilityservice = inject(FacilityService);
@@ -72,75 +74,29 @@ export class TicketDetailComponent {
   updatednotes:any='';
   statusOptions:any=[];
   ticket :any= {
-    title: 'Kitchen Full of Cockroaches',
+    title: '',
     id: this.ticketId,
-    priority: 'High',
-    status: 'Rejected',
-    statusid:'0',
-    leaseId: '92523',
-    property: 'Dubai Marina, Tower A, Dubai',
-    unit: 'Apartment 402-PR-4',
-    contact: 'James T. Hirai',
-    source: '1 month',
-    department: 'Facility Group',
-    category: 'Maintenance and Repairs',
-    created: '07-01-2026',
-    description:
-      'The kitchen is full of cockroaches and baby cockroaches. They are crawling everywhere, including during daytime with the light on. Every time a cabinet is opened, cockroaches fall out. The tenant reports a serious hygiene and health concern and requests immediate pest-control action.'
+    priority: '',
+    status: '',
+    statusid: '0',
+    leaseId: '',
+    property: '',
+    unit: '',
+    contact: '',
+    source: '',
+    department: '',
+    category: '',
+    created: '',
+    description: ''
   };
 
-  attachments = [
-    { name: 'Img_4125.jpg', meta: 'Photo · 1.8 MB', kind: 'photo' as const },
-    { name: 'IMG_5732.mov', meta: 'Video · 1.8 MB', kind: 'video' as const },
-    { name: 'IMG_5732.mov', meta: 'Video · 1.8 MB', kind: 'video' as const },
-    { name: 'IMG_5732.mov', meta: 'Video · 1.8 MB', kind: 'video' as const }
-  ];
+  attachments: any[] = [];
 
   recentTickets :any=[];
 
-  conversations = [
-    {
-      initials: 'MZ',
-      name: 'Mohammed Zaid',
-      preview: 'Lorem ipsum dolor sit amet, consectetur adipiscing elit.',
-      time: '09:58',
-      active: true
-    }
-  ];
+  conversations: { initials: string; name: string; preview: string; time: string; active: boolean }[] = [];
 
-  messages = [
-    {
-      from: 'them' as const,
-      initials: 'MZ',
-      name: 'Mohammed Zaid',
-      text: 'Lorem ipsum dolor sit amet, consectetur adipiscing elit. Nullam interdum finibus mi vel bibendum.',
-      meta: 'Mohammed Zaid · 09:58'
-    },
-    {
-      from: 'me' as const,
-      text: 'Lorem ipsum dolor sit amet, consectetur adipiscing elit. Nullam interdum finibus mi vel bibendum.',
-      meta: 'You · 10:05'
-    },
-    {
-      from: 'them' as const,
-      initials: 'MZ',
-      name: 'Mohammed Zaid',
-      text: 'Lorem ipsum dolor sit amet, consectetur adipiscing elit. Nullam interdum finibus mi vel bibendum.',
-      meta: 'Mohammed Zaid · 10:18'
-    },
-    {
-      from: 'me' as const,
-      text: 'Lorem ipsum dolor sit amet, consectetur adipiscing elit. Nullam interdum finibus mi vel bibendum.',
-      meta: 'You · 10:05'
-    },
-    {
-      from: 'them' as const,
-      initials: 'MZ',
-      name: 'Mohammed Zaid',
-      text: 'Lorem ipsum dolor sit amet, consectetur adipiscing elit. Nullam interdum finibus mi vel bibendum.',
-      meta: 'Mohammed Zaid · 10:18'
-    }
-  ];
+  messages: { from: 'me' | 'them'; initials?: string; name?: string; text: string; meta: string }[] = [];
  
 activities:any=[];
   noteRows:any=[];
@@ -211,6 +167,7 @@ activities:any=[];
           this.activities=res.objResult.activities; 
           this.recentTickets=res.objResult.recentickets;
          this.initializeTabs();
+         this.initChatThread();
         }
       },
       error: (err: any) => console.error("Error loading work order details:", err)
@@ -360,17 +317,76 @@ activities:any=[];
     }
   }
 
+  private getChatStorageKey(): string {
+    return this.ticketId ? `ticket_chat_messages_${this.ticketId}` : 'ticket_chat_messages_default';
+  }
+
+  private getInitials(name: string): string {
+    const parts = (name || '').trim().split(/\s+/).filter(Boolean);
+    if (parts.length === 0) return 'TC';
+    if (parts.length === 1) return parts[0].slice(0, 2).toUpperCase();
+    return (parts[0][0] + parts[parts.length - 1][0]).toUpperCase();
+  }
+
+  initChatThread(): void {
+    try {
+      const saved = localStorage.getItem(this.getChatStorageKey());
+      this.messages = saved ? JSON.parse(saved) : [];
+    } catch {
+      this.messages = [];
+    }
+    const contactName = this.ticket?.contact || 'Ticket Contact';
+    const lastMsg = this.messages[this.messages.length - 1];
+    this.conversations = [{
+      initials: this.getInitials(contactName),
+      name: contactName,
+      preview: lastMsg ? lastMsg.text : 'No messages yet',
+      time: lastMsg ? (lastMsg.meta.split('·')[1]?.trim() || '') : '',
+      active: true
+    }];
+  }
+
   sendMessage(): void {
     const text = this.draftMessage.trim();
     if (!text) {
       return;
     }
+    const now = new Date();
+    const timeLabel = now.toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' });
     this.messages.push({
       from: 'me',
       text,
-      meta: 'You · just now'
+      meta: `You · ${timeLabel}`
     });
+    if (this.conversations.length > 0) {
+      this.conversations[0].preview = text;
+      this.conversations[0].time = timeLabel;
+    }
     this.draftMessage = '';
+    try {
+      localStorage.setItem(this.getChatStorageKey(), JSON.stringify(this.messages));
+    } catch {}
+    const user = this.commonService.getCurrentUser();
+    const nowIso = now.toISOString();
+    this.portfolioService.saveChatMessage({
+      userid: Number(user?.userId) || 1,
+      company_id: Number(user?.companyId) || 1,
+      clientId: user?.clientId || '74BB6922',
+      source: 'web',
+      languageid: 1,
+      entity: 'Tickets',
+      code: '',
+      entity_id: String(this.ticketId || ''),
+      group_id: '0',
+      sender_id: Number(user?.userId) || 1,
+      receiver_id: 1,
+      message: text,
+      send_on: nowIso,
+      read_on: nowIso,
+      edited_on: nowIso
+    }).subscribe({
+      error: (err) => console.error('Error saving ticket chat message:', err)
+    });
   }
  
   @HostListener('document:click')

@@ -2,10 +2,10 @@ import { Injectable, inject } from '@angular/core';
 import { HttpClient } from '@angular/common/http';
 import { Router, NavigationEnd } from '@angular/router';
 import { BehaviorSubject, Observable, of } from 'rxjs';
-import { map, catchError, filter } from 'rxjs/operators';
+import { map, catchError, filter, finalize, shareReplay } from 'rxjs/operators';
 import { environment } from '../../../environments/environment';
 import { CommonService } from '../../services/common.service';
-import { getScreenId, ScreenId } from '../config/screen-ids.config';
+import { getScreenId } from '../config/screen-ids.config';
 
 export interface ActionPermission {
   Key: string;
@@ -45,8 +45,9 @@ export class PagePermissionService {
     map(state => state.permissions)
   );
 
-  // In-memory cache by screenId
-  private cache = new Map<number, ScreenPermissionState>();
+  // Deduplicates concurrent calls for the same (user, screenId) during a single navigation only (not cached after completion)
+  private inFlightKey: string | null = null;
+  private inFlight$: Observable<Record<string, boolean>> | null = null;
 
   constructor() {
     this.router.events.pipe(
@@ -61,8 +62,8 @@ export class PagePermissionService {
   }
 
   /**
-   * Load permissions for a given screenId or URL/route string.
-   * If screenIdOrUrl is omitted, attempts to auto-detect from router.url.
+   * Load permissions directly from API (TypeId: 111) for a given screenId or URL/route string.
+   * No cross-navigation cache is retained so user/role changes always reflect immediately.
    */
   loadPagePermissions(screenIdOrUrl?: number | string, forceRefresh = false): Observable<Record<string, boolean>> {
     let resolvedScreenId: number | null = null;
@@ -88,22 +89,23 @@ export class PagePermissionService {
       return of({});
     }
 
-    // Check cache
-    if (!forceRefresh && this.cache.has(resolvedScreenId)) {
-      const cached = this.cache.get(resolvedScreenId)!;
-      this.currentStateSubject.next(cached);
-      return of(cached.permissions);
+    const user = this.commonService.getCurrentUser();
+    const requestKey = `${user?.userId || 0}:${resolvedScreenId}`;
+
+    if (!forceRefresh && this.inFlight$ && this.inFlightKey === requestKey) {
+      return this.inFlight$;
     }
 
-    // Set loading state
+    // Clear previous screen permissions immediately while fetching fresh permissions
     this.currentStateSubject.next({
-      ...this.currentStateSubject.value,
       screenId: resolvedScreenId,
+      menuName: '',
+      permissions: {},
+      actions: [],
       loading: true,
       error: null
     });
 
-    const user = this.commonService.getCurrentUser();
     const payload = {
       TypeId: 111,
       filterId: resolvedScreenId,
@@ -117,7 +119,7 @@ export class PagePermissionService {
     const url = `${environment.apiurl}api/Masters/_getMasters`;
     const headers = this.commonService.updateHeaders ? this.commonService.updateHeaders() : undefined;
 
-    return this.http.post<any>(url, payload, { headers }).pipe(
+    const req$ = this.http.post<any>(url, payload, { headers }).pipe(
       map(res => {
         const row = res?.objResult?.table?.[0] || res?.data?.[0];
         const rawActions: any = row?.actions;
@@ -156,7 +158,6 @@ export class PagePermissionService {
           error: null
         };
 
-        this.cache.set(resolvedScreenId!, newState);
         this.currentStateSubject.next(newState);
         return permMap;
       }),
@@ -171,8 +172,19 @@ export class PagePermissionService {
         };
         this.currentStateSubject.next(errorState);
         return of({});
-      })
+      }),
+      finalize(() => {
+        if (this.inFlightKey === requestKey) {
+          this.inFlightKey = null;
+          this.inFlight$ = null;
+        }
+      }),
+      shareReplay(1)
     );
+
+    this.inFlightKey = requestKey;
+    this.inFlight$ = req$;
+    return req$;
   }
 
   /**
@@ -182,10 +194,12 @@ export class PagePermissionService {
   hasPermission(actionKey: string | string[], screenId?: number): boolean {
     if (!actionKey) return true;
 
-    const targetPermissions = screenId && this.cache.has(screenId)
-      ? this.cache.get(screenId)!.permissions
-      : this.currentStateSubject.value.permissions;
+    const state = this.currentStateSubject.value;
+    if (screenId !== undefined && state.screenId !== null && state.screenId !== screenId) {
+      return false;
+    }
 
+    const targetPermissions = state.permissions;
     if (!targetPermissions || Object.keys(targetPermissions).length === 0) {
       return false;
     }
@@ -217,16 +231,20 @@ export class PagePermissionService {
 
   /**
    * Checks permission ONLY if at least one matching action key exists in the loaded screen's
-   * TypeId 111 actions. If no matching key is configured for this screen, returns `true`
-   * so secondary workflow buttons (e.g. Print, Approve/Decline) are not hidden unintentionally.
+   * TypeId 111 actions. Returns false while still loading so buttons do not flicker.
    */
   hasPermissionIfDefined(actionKey: string | string[], screenId?: number): boolean {
     if (!actionKey) return true;
 
-    const targetPermissions = screenId && this.cache.has(screenId)
-      ? this.cache.get(screenId)!.permissions
-      : this.currentStateSubject.value.permissions;
+    const state = this.currentStateSubject.value;
+    if (state.loading) {
+      return false;
+    }
+    if (screenId !== undefined && state.screenId !== null && state.screenId !== screenId) {
+      return false;
+    }
 
+    const targetPermissions = state.permissions;
     if (!targetPermissions || Object.keys(targetPermissions).length === 0) {
       return true;
     }
@@ -256,13 +274,14 @@ export class PagePermissionService {
   }
 
   /**
-   * Get all actions returned for the current or specified screen
+   * Get all actions returned for the current screen
    */
   getActions(screenId?: number): ActionPermission[] {
-    if (screenId && this.cache.has(screenId)) {
-      return this.cache.get(screenId)!.actions;
+    const state = this.currentStateSubject.value;
+    if (screenId !== undefined && state.screenId !== screenId) {
+      return [];
     }
-    return this.currentStateSubject.value.actions;
+    return state.actions;
   }
 
   /**
@@ -289,10 +308,11 @@ export class PagePermissionService {
   }
 
   /**
-   * Clear permissions cache (e.g. on logout or company switch)
+   * Reset active permission state (e.g. on logout or company switch)
    */
   clearCache(): void {
-    this.cache.clear();
+    this.inFlightKey = null;
+    this.inFlight$ = null;
     this.currentStateSubject.next({
       screenId: null,
       permissions: {},
