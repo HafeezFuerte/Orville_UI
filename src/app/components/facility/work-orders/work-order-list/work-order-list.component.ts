@@ -102,6 +102,7 @@ export class WorkOrderListComponent implements OnInit {
     { key: 'unit', label: 'web.leases.lblUnit', visible: true, useTemplate: true },
     { key: 'priority', label: 'web.leases.lblPriority', visible: true, useTemplate: true },
     { key: 'status_nm', label: 'web.common.lblStatus', visible: true, useTemplate: true },
+    { key: 'internal_status', label: 'web.Unit.lblclosingStatus', visible: true, useTemplate: true },
     { key: 'vendor_name', label: 'web.contacts.lblVendor', visible: true, useTemplate: true },
     { key: 'maintenance_name', label: 'web.contacts.lblCategories', visible: true },
     { key: 'responsiblePerson', label: 'web.facility.workOrders.responsible', visible: true, useTemplate: true },
