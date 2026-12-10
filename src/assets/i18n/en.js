@@ -1234,6 +1234,7 @@ export const locale = {
         "errFailedToSaveParking": "Failed to save parking."
       },
       "common": {
+        "lblUnit": "Unit",
         "lblApprove": "Approve",
         "lblReject": "Reject",
         "lblDone": "Done",
