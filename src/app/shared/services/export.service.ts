@@ -36,6 +36,7 @@ export interface ExportOptions {
   endDate: string;
   status: ExportStatusFilter;
   filter_condition: string;
+  rowCount?: number;
 }
 
 export interface ExportResult {
@@ -68,7 +69,7 @@ export class ExportService {
   }
 
   executeExport(config: ExportModalConfig, options: ExportOptions): Observable<ExportResult> {
-    return this.fetchRows(config).pipe(
+    return this.fetchRows(config, options).pipe(
       map((rawRows) => {
         const filtered = this.applyFilters(rawRows, config, options);
         if (!filtered || filtered.length === 0) {
@@ -87,11 +88,33 @@ export class ExportService {
     );
   }
 
-  private fetchRows(config: ExportModalConfig): Observable<any[]> {
+  private fetchRows(config: ExportModalConfig, options: ExportOptions): Observable<any[]> {
     const fallbackRows = Array.isArray(config.rows) ? config.rows : [];
     if (!config.featureId) {
       return of(fallbackRows);
     }
+
+    const filterList: { key: string; value: any }[] = [...(config.extraFilterList || [])];
+
+    if (options.startDate && options.endDate) {
+      const startSql = this.formatSqlDate(options.startDate);
+      const endSql = this.formatSqlDate(options.endDate);
+      if (startSql && endSql) {
+        filterList.push({
+          key: 'P.created_date',
+          value: ` between '${startSql}' and '${endSql}'`
+        });
+      }
+    }
+
+    if (options.status === 'active' || options.status === 'inactive') {
+      filterList.push({
+        key: 'P.is_active',
+        value: options.status === 'active' ? 1 : 0
+      });
+    }
+
+    const pageCount = options.rowCount && options.rowCount > 0 ? options.rowCount : 5000;
 
     const user = this.commonService.getCurrentUser();
     const payload = {
@@ -104,9 +127,9 @@ export class ExportService {
       page_no: 0,
       seqno: 0,
       search_keyword: config.searchKeyword || '',
-      pagecount: 5000,
+      pagecount: pageCount,
       filter_by: '',
-      filter_list: JSON.stringify(config.extraFilterList || []),
+      filter_list: JSON.stringify(filterList),
       featureid: config.featureId
     };
 
@@ -450,6 +473,27 @@ export class ExportService {
       clientId: user?.clientId || '74BB6922'
     };
     this.commonTabsService.saveDownloads(payload).pipe(catchError(() => of(null))).subscribe();
+  }
+
+  private formatSqlDate(value: string): string {
+    if (!value || !value.trim()) return '';
+    const raw = value.trim();
+    const dmy = /^(\d{1,2})[\/-](\d{1,2})[\/-](\d{4})$/.exec(raw);
+    if (dmy) {
+      const dd = dmy[1].padStart(2, '0');
+      const mm = dmy[2].padStart(2, '0');
+      return `${dmy[3]}-${mm}-${dd}`;
+    }
+    const ymd = /^(\d{4})-(\d{2})-(\d{2})/.exec(raw);
+    if (ymd) {
+      return `${ymd[1]}-${ymd[2]}-${ymd[3]}`;
+    }
+    const dt = new Date(raw);
+    if (isNaN(dt.getTime())) return '';
+    const yyyy = dt.getFullYear();
+    const mm = String(dt.getMonth() + 1).padStart(2, '0');
+    const dd = String(dt.getDate()).padStart(2, '0');
+    return `${yyyy}-${mm}-${dd}`;
   }
 
   private formatBytes(bytes: number): string {

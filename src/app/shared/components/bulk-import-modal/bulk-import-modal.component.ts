@@ -112,7 +112,9 @@ export class BulkImportModalComponent implements OnInit, OnChanges {
 
   ngOnInit(): void {
     this.initRows();
-    this.loadLookups();
+    if (this.isOpen) {
+      this.loadLookups();
+    }
   }
 
   ngOnChanges(changes: SimpleChanges): void {
