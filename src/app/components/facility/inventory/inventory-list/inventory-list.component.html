@@ -58,8 +58,8 @@
         [pageIndex]="pageIndex">
         <ng-template #colTemplate let-row="row" let-col="col">
           <ng-container [ngSwitch]="col.key">
-            <a *ngSwitchCase="'id'" class="ov-link font-semibold" href="javascript:void(0)"
-               (click)="navigateToDetail(row.id)">{{ row.id }}</a>
+            <a *ngSwitchCase="'code'" class="ov-link font-semibold" href="javascript:void(0)"
+               (click)="navigateToDetail(row.code)">{{ row.code }}</a>
             <span *ngSwitchCase="'category'" class="ov-status ov-status--soft">{{ row.category }}</span>
             <span *ngSwitchCase="'cost'" class="font-semibold text-defaulttextcolor">{{ row.cost }}</span>
             <span *ngSwitchCase="'stockType'" class="ov-status ov-status--outline">{{ row.stockType }}</span>
@@ -69,9 +69,9 @@
             </div>
             <div *ngSwitchCase="'action'" class="inv-action" data-inv-action (click)="$event.stopPropagation()">
               <button type="button" class="ov-icon-btn ov-icon-btn--bare" aria-label="Row actions"
-                [attr.aria-expanded]="openRowActionId === row.id"
+                [attr.aria-expanded]="openRowActionId === row.code"
                 (mousedown)="$event.stopPropagation()"
-                (click)="toggleRowAction(row.id, $event)">
+                (click)="toggleRowAction(row.code, $event)">
                 <img src="assets/images/common/dots-vertical.svg" alt="" width="20" height="20" class="ov-action-ico" />
               </button>
             </div>

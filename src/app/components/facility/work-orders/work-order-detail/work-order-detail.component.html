@@ -195,11 +195,11 @@
             <img src="assets/images/work-order-detail/v3/arrow-info.svg" alt="" width="18" height="18" />
             Start Work
           </button>
-          <button type="button" class="wo-v3-btn wo-v3-btn--primary" *ngIf="workOrderDetails.statusid === 215" (click)="onPauseWork($event)">
+          <button type="button" class="wo-v3-btn wo-v3-btn--primary" *ngIf="workOrderDetails.statusid === 215" (click)="openStatusUpdateModal(4)">
             <img src="assets/images/work-order-detail/v3/clock.svg" alt="" width="16" height="16" />
             Pause
           </button>
-          <button type="button" class="wo-v3-btn wo-v3-btn--primary" *ngIf="workOrderDetails.statusid === 206" (click)="onPauseWork($event)">
+          <button type="button" class="wo-v3-btn wo-v3-btn--primary" *ngIf="workOrderDetails.statusid === 206" (click)="openStatusUpdateModal(5)">
             <img src="assets/images/work-order-detail/v3/arrow-info.svg" alt="" width="16" height="16" />
             Resume
           </button>
@@ -800,6 +800,7 @@ class="mt-4"
     <div class="wo-v3-modal__head wo-v3-modal__head--stack">
       <h2 id="wo-assign-modal-title" class="wo-v3-modal__title">{{startWorkForm.currentModel==2 ? 'Closed' :
       startWorkForm.currentModel==3 ? 'Re-Open' :
+      startWorkForm.currentModel== 4 ? 'Pause' :
       startWorkForm.currentModel==1 ? 'Approve' : 'Reject'}} Comments</h2>  
     </div>
     <div class="wo-v3-modal__divider"></div>
@@ -813,7 +814,7 @@ class="mt-4"
     </div>
     <div class="wo-v3-modal__foot">
       <button type="button" class="wo-v3-btn" (click)="closeAssignModal()">Cancel</button>
-      <button type="button" class="wo-v3-btn wo-v3-btn--primary wo-v3-btn--sm" (click)="SupervisorAction()">Save</button>
+      <button type="button" class="wo-v3-btn wo-v3-btn--primary wo-v3-btn--sm" (click)="StatusUpdateAction()">Save</button>
     </div>
   </div>
 </div>
@@ -1876,7 +1877,7 @@ class="mt-4"
             </div>
             <div class="wo-v3-action-card__btns">
               <button type="button" class="wo-v3-btn wo-v3-btn--primary wo-v3-btn--sm wo-v3-action-card__resolve" (click)="onResolveWork($event)">Resolve</button>
-              <button type="button" class="wo-v3-btn wo-v3-btn--sm" (click)="onPauseWork($event)">Pause</button>
+              <button type="button" class="wo-v3-btn wo-v3-btn--sm" (click)="openStatusUpdateModal(4)">Pause</button>
             </div>
           </section>
 
@@ -1908,7 +1909,7 @@ class="mt-4"
               <strong>“{{ pauseComment }}”</strong>
             </div>
             <div class="wo-v3-action-card__btns">
-              <button type="button" class="wo-v3-btn wo-v3-btn--primary wo-v3-btn--sm" (click)="onPauseWork($event)">Resume</button>
+              <button type="button" class="wo-v3-btn wo-v3-btn--primary wo-v3-btn--sm" (click)="openStatusUpdateModal(5)">Resume</button>
               <button type="button" class="wo-v3-btn wo-v3-btn--sm" (click)="onCreateInventoryRequest($event)">Create Inventory Request</button>
             </div>
           </section>

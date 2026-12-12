@@ -75,6 +75,7 @@ export class CreateTicketComponent {
 
   ngOnInit() {
     this.loadmasters(81, 1, '', ''); 
+    this.form.dateValue=this.commonService.formatDateForInput(new Date().toString());
     this.route.paramMap.subscribe((params) => {
       this.editId=params.get('code'); 
       if(this.editId)

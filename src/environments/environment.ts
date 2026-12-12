@@ -4,12 +4,13 @@
 export const environment = {
   production: false,
      
-     // apiurl: "https://localhost:44394/",
+       //apiurl: "https://localhost:44394/",
          //apiurl: "http://localhost:5296/",
          //apiurl: "https://localhost:7093/",
        apiurl: "http://development.orvillerealestate.com/",
+        //apiurl: "https://orville.pulseadmin.in/",
         //apiurl: "https://appapi.orvillerealestate.com/",
-       // apiurl:"http://stageapi.orvillerealestate.com/",
+        //apiurl:"http://stageapi.orvillerealestate.com/",
 
   firebase: {
     authDomain: "************************",

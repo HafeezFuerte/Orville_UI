@@ -612,7 +612,7 @@ private loadMetrics(
       page_no: 0,
       seqno: 0,
       search_keyword: '',
-      pagecount: 5000,
+      pagecount: 10,
       filter_by: '',
       filter_list: '[]',
       featureid: 'Units'
@@ -694,7 +694,7 @@ private loadMetrics(
                        (this.propertyUnitTypesMap[idKey]?.length || 0) > 0 ||
                        (this.propertyUnitTypesMap[nameKey]?.length || 0) > 0;
       if (!hasUnits && (Number(p.total_units) > 0 || p.code)) {
-        this.fetchUnitsForSingleProperty(p);
+        //this.fetchUnitsForSingleProperty(p);
       }
     });
   }

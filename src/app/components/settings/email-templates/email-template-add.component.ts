@@ -447,7 +447,7 @@ export class EmailTemplateAddComponent implements OnInit, OnDestroy {
       next: (res: any) => {
         this.loadingAutofill = false;
         if (res && (res.statusCode === 200 || res.statusCode === '200') && Array.isArray(res.objResult?.table)) { 
-          let jsonObject=JSON.parse(res.objResult.table[0]['jsoN_F52E2B61-18A1-11d1-B105-00805F49916B']); 
+          let jsonObject=JSON.parse(res.objResult.table[0]['jsonResult']); 
           this.autofillElements = jsonObject.map((item: any) => {
             const rawName = item.label ||  '';
             const rawTag = item.key || item.code || rawName;

@@ -1,8 +1,11 @@
 import { Component, OnInit } from '@angular/core';
 import { CommonModule } from '@angular/common';
-import { RouterModule } from '@angular/router';
+import { Router, RouterModule } from '@angular/router';
 import { NgApexchartsModule } from 'ng-apexcharts';
 import { SharedModule } from '../../../shared/shared.module';
+import { TranslateService } from '@ngx-translate/core';
+import { Common_TabsService } from '../../portfolio/services/common_tabs.service';
+import { CommonService } from '../../../services/common.service';
 
 @Component({
   selector: 'app-my-insights',
@@ -13,17 +16,18 @@ import { SharedModule } from '../../../shared/shared.module';
 })
 export class MyInsightsComponent implements OnInit {
   public todayDate = new Date().toLocaleDateString('en-US', { weekday: 'long', month: 'long', day: 'numeric', year: 'numeric' });
-  public userName = 'Zaid Rahman';
+  currentUser = this.commonservice.getCurrentUser();
+  public userName = this.currentUser?.userName;
 
   // Highlight Cards Data
   public highlightMetrics = {
-    properties: { count: 17 },
-    units: { count: '2,982' },
-    rooms: { count: '2,982' },
-    occupancy: { percentage: 77.9, units: 2324 },
-    vacant: { percentage: 21, units: 627 }
+    properties: { count: 0 },
+    units: { count: '0' },
+    rooms: { count: '0' }, 
+    occupancy: { percentage: 0, units: 0 },
+    vacant: { percentage: 0, units: 0 }
   };
-
+  highlightMetricsdata:any={};
   // Sparkline Chart Options
   public sparklineLineOptions: any = {};
   public sparklineRoomsOptions: any = {};
@@ -33,10 +37,12 @@ export class MyInsightsComponent implements OnInit {
   // Donut Chart Options
   public occupancyRadialOptions: any = {};
   public vacantRadialOptions: any = {};
-
+ 
   public propertiesDonutOptions: any = {};
+  public DonutData: any = { "properties": [],  "units":  [],  "rooms":[]};
   public unitsDonutOptions: any = {};
   public roomsDonutOptions: any = {};
+  public parkingData: any = {};
 
   public contactStatusDonutOptions: any = {};
   public expensePieOptions: any = {};
@@ -123,10 +129,77 @@ export class MyInsightsComponent implements OnInit {
     { name: 'Cameroon', count: 830, width: '41%' }
   ];
 
-  ngOnInit(): void {
-    this.initCharts();
+  
+  constructor( 
+    private router: Router,
+    private translate: TranslateService,
+    private commontabservice:Common_TabsService,
+    private commonservice:CommonService
+  ) {
+      
+  }
+  loadLookup(typeId:number,filterId: number, filterText?: string, filterText1?: string) {
+    this.commontabservice.getMasterByType({
+      typeId: typeId,
+      filterId: filterId,
+      filterText: filterText,
+      filterText1: filterText1
+    }).subscribe({
+      next: (res: any) => {
+        if (res.statusCode == 200 && res.objResult && res.objResult) {   
+          let table0=res.objResult.metrics[0] || {};
+          if(table0){
+            this.highlightMetrics.properties.count=table0.properties
+            this.highlightMetrics.units.count=table0.units
+            this.highlightMetrics.rooms.count=table0.rooms
+            this.highlightMetrics.occupancy={percentage:Math.round((table0.occupied/table0.units) *100),units:table0.units }
+            this.highlightMetricsdata=table0;
+            this.highlightMetrics.vacant={percentage:Math.round((table0.vacant/table0.units) * 100),units:table0.units }
+            
+          }   
+          this.DonutData.properties =res.objResult.property_by_type  || [];
+          this.DonutData.units =res.objResult.units_by_type  || [];
+          this.DonutData.rooms =res.objResult.rooms_by_type  || []; 
+          this.parkingData=res.objResult.parking_by_status;
+          this.initCharts();
+          let table1=res.objResult.month_charts[0]  || {};
+          if(table1){
+            const resJson=JSON.parse(table1.jsonResult);
+            let tbname=resJson.filter((item:any)=>item.TableName=='properties') || [];
+            tbname.forEach((element:any) => {
+              this.propertyYtdBars.push(element.cnt);
+            });
+            tbname=resJson.filter((item:any)=>item.TableName=='property_units') || [];
+            tbname.forEach((element:any) => {
+              this.sparklineLineOptions.series[0].data.push(element.cnt);
+            });
+            tbname=resJson.filter((item:any)=>item.TableName=='property_unit_rooms') || [];
+            tbname.forEach((element:any) => {
+              this.sparklineRoomsOptions.series[0].data.push(element.cnt);
+            });
+          }
+         
+        }
+        
+      },
+      error: (err) => {
+        //console.error(`Error fetching lookup ${filterId}:`, err);
+      }
+    });
   }
 
+
+  ngOnInit(): void {  
+    this.loadLookup(12,0,this.currentUser?.userCode,'');
+  }
+  generateAnyRandomColor(): string{
+    const letters = '0123456789ABCDEF';
+    let color = '#';
+    for (let i = 0; i < 6; i++) {
+      color += letters[Math.floor(Math.random() * 16)];
+    }
+    return  color;
+  }
   private initCharts() {
     const defaultFont = "'Hanken Grotesk', sans-serif";
     const c = {
@@ -145,7 +218,7 @@ export class MyInsightsComponent implements OnInit {
 
     // 1. Highlight sparklines — Figma 753:15714
     this.sparklineLineOptions = {
-      series: [{ name: 'Units', data: [10, 20, 15, 30, 25, 40, 35, 50, 12, 10, 8, 6] }],
+      series: [{ name: 'Units', data: [] }], //[10, 20, 15, 30, 25, 40, 35, 50, 12, 10, 8, 6]
       chart: { type: 'line', height: 128, sparkline: { enabled: true }, fontFamily: defaultFont, toolbar: { show: false } },
       stroke: { curve: 'smooth', width: 2 },
       colors: [c.accent],
@@ -154,7 +227,7 @@ export class MyInsightsComponent implements OnInit {
     };
 
     this.sparklineRoomsOptions = {
-      series: [{ name: 'Rooms', data: [10, 25, 15, 30, 25, 50, 35, 45, 14, 12, 9, 7] }],
+      series: [{ name: 'Rooms', data: [] }],//[10, 25, 15, 30, 25, 50, 35, 45, 14, 12, 9, 7]
       chart: { type: 'line', height: 128, sparkline: { enabled: true }, fontFamily: defaultFont, toolbar: { show: false } },
       stroke: { curve: 'smooth', width: 2 },
       colors: [c.info],
@@ -164,7 +237,7 @@ export class MyInsightsComponent implements OnInit {
 
     // 2. Radial Charts for Occupancy & Vacant
     this.occupancyRadialOptions = {
-      series: [77.9],
+      series: [this.highlightMetrics.occupancy.percentage],
       chart: { type: 'radialBar', height: 130, width: 130, sparkline: { enabled: true }, fontFamily: defaultFont },
       plotOptions: {
         radialBar: {
@@ -191,7 +264,7 @@ export class MyInsightsComponent implements OnInit {
     };
 
     this.vacantRadialOptions = {
-      series: [21],
+      series: [this.highlightMetrics.vacant.percentage],
       chart: { type: 'radialBar', height: 130, width: 130, sparkline: { enabled: true }, fontFamily: defaultFont },
       plotOptions: {
         radialBar: {
@@ -217,24 +290,26 @@ export class MyInsightsComponent implements OnInit {
       stroke: { lineCap: 'round' }
     };
 
-    // 3. Properties, Units, Rooms Donuts — Figma 753:15715
+    // 3. Properties, Units, Rooms Donuts — Figma 753:15715 
     this.propertiesDonutOptions = this.createDonut(
-      [17, 0, 2],
-      [c.primary, '#A5B4FC', '#3E6FA8'],
-      ['Residential', 'Commercial', 'Mixed-use'],
-      { label: 'All properties', value: '19' }
-    );
+      this.DonutData.properties.map((item:any) => item.cnt),
+      this.DonutData.properties.map((item:any) => this.generateAnyRandomColor()),
+      this.DonutData.properties.map((item:any) => item.type),
+      { label: 'All properties', value: this.DonutData.properties.reduce((sum:any, item:any) => sum + Number(item.cnt), 0).toString()}
+    );  
+ 
     this.unitsDonutOptions = this.createDonut(
-      [985, 756, 758, 456],
-      ['#5347CE', '#887CFD', '#3B82F6', '#14B8A6'],
-      ['1 BHK', '2 BHK', '3 BHK', 'Studio'],
-      { label: 'All units', value: '2955' }
+      this.DonutData.units.map((item:any) => item.cnt),
+      this.DonutData.units.map((item:any) => this.generateAnyRandomColor()),
+      this.DonutData.units.map((item:any) => item.type),
+      { label: 'All units', value: this.DonutData.units.reduce((sum:any, item:any) => sum + Number(item.cnt), 0).toString() }
     );
+     
     this.roomsDonutOptions = this.createDonut(
-      [985, 756, 758, 456],
-      ['#5347CE', '#887CFD', '#3B82F6', '#14B8A6'],
-      ['1 BHK', '2 BHK', '3 BHK', 'Studio'],
-      { label: 'All rooms', value: '2955' }
+      this.DonutData.rooms.map((item:any) => item.cnt),
+      this.DonutData.rooms.map((item:any) => this.generateAnyRandomColor()),
+      this.DonutData.rooms.map((item:any) => item.type),
+      { label: 'All rooms', value: this.DonutData.rooms.reduce((sum:any, item:any) => sum + Number(item.cnt), 0).toString() }
     );
 
     // 4. Contact Status Analytics
@@ -536,6 +611,7 @@ export class MyInsightsComponent implements OnInit {
       xaxis: { categories: ['Indonesia', 'Bangladesh', 'Philippines', 'United Arab Emirates', 'India', 'Cameroon'], labels: { show: false } },
       colors: [c.info]
     };
+    
   }
 
   private withDonutNumberOnTop(opts: any, size = 275) {

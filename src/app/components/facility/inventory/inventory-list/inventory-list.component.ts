@@ -46,19 +46,16 @@ export class InventoryListComponent implements OnInit {
   totalPagesCount = 0;
 
   tableColumns = [
-    { key: 'id', label: 'ID', visible: true, useTemplate: true, width: '80px' },
-    { key: 'itemName', label: 'Item Name', visible: true, width: '160px' },
-    { key: 'partNumber', label: 'Part Number', visible: true, width: '140px' },
-    { key: 'category', label: 'Category', visible: true, useTemplate: true, width: '120px' },
-    { key: 'subcategory', label: 'Subcategory', visible: true, width: '120px' },
-    { key: 'cost', label: 'Cost', visible: true, useTemplate: true, width: '120px' },
-    { key: 'threshold', label: 'Threshold', visible: true, width: '100px' },
-    { key: 'stockType', label: 'Stock Type', visible: true, useTemplate: true, width: '120px' },
-    { key: 'placedDate', label: 'Placed Date', visible: true, width: '120px' },
-    { key: 'expiration', label: 'Expiration', visible: true, useTemplate: true, width: '180px' },
-    { key: 'vendor', label: 'Vendor', visible: true, width: '140px' },
-    { key: 'locations', label: 'Locations', visible: true, width: '100px' },
-    { key: 'action', label: 'Action', visible: true, useTemplate: true, width: '70px' }
+    { key: 'code', label: 'ID', visible: true, useTemplate: true, width: '80px' },
+    { key: 'item_name', label: 'Item Name', visible: true, width: '160px' },
+    { key: 'part_no', label: 'Part Number', visible: true, width: '140px' },
+    { key: 'category', label: 'Category', visible: true,   width: '120px' },
+    { key: 'sub_category', label: 'Subcategory', visible: true, width: '120px' },
+    { key: 'cost', label: 'Cost', visible: true,  width: '120px' },  
+    { key: 'purchase_date', label: 'Placed Date', visible: true, width: '120px' },
+    { key: 'expiry_date', label: 'Expiration', visible: true,   width: '180px' },
+    { key: 'vendor', label: 'Vendor', visible: true, width: '140px' }, 
+    { key: 'action', label: 'Action', visible: true,   width: '70px' }
   ];
 
   ngOnInit(): void {
@@ -164,39 +161,8 @@ export class InventoryListComponent implements OnInit {
       next: (res: any) => {
         this.isLoading = false;
         if (res && (res.statusCode === "200" || res.statusCode == 200) && res.objResult) {
-          const rawItems = res.objResult.inventory_items || res.objResult.inventory || res.objResult.table || [];
-          this.allRows = rawItems.map((item: any) => {
-            const itemCode = String(item.code || item.id || '');
-            let localExtra: any = {};
-            if (itemCode) {
-              try {
-                const saved = localStorage.getItem(`inventory_extra_${itemCode}`);
-                if (saved) localExtra = JSON.parse(saved);
-              } catch (e) {}
-            }
-
-            const expVal = item.expiry_date || item.expiration || localExtra.expirationDate || 'N/A';
-            const placedVal = item.placed_date || item.placedDate || localExtra.placedDate || '-';
-
-            return {
-              id: itemCode,
-              itemName: item.item_name || item.name || item.itemName || localExtra.itemName || '-',
-              partNumber: item.part_no || item.part_number || item.partNumber || localExtra.partNumber || '-',
-              category: item.category_name || item.category || localExtra.category || '-',
-              subcategory: item.subcategory_name || item.subcategory || localExtra.subcategory || 'N/A',
-              cost: (item.item_cost !== undefined || item.cost !== undefined || localExtra.cost !== undefined)
-                ? `AED ${Number(item.item_cost ?? item.cost ?? localExtra.cost ?? 0).toFixed(2)}`
-                : 'AED 0.00',
-              threshold: item.qty_threshold || item.minimum_qty || item.threshold || localExtra.minimumQty || 'N/A',
-              stockType: item.stock_type || item.stockType || item.source || 'Non-Stock',
-              placedDate: this.formatDateString(placedVal),
-              expiration: this.formatDateString(expVal),
-              expiringSoon: !!item.expiring_soon || !!item.expiringSoon || false,
-              vendor: item.vendor_name || item.vendor || item.vendor_code || localExtra.vendor || 'N/A',
-              locations: this.resolveLocation(item)
-            };
-          });
-
+          this.allRows = res.objResult.inventory_items || res.objResult.inventory || res.objResult.table || [];
+         
           if (res.objResult.rows_info && res.objResult.rows_info[0]) {
             this.totalRecordsCount = res.objResult.rows_info[0].totalrecords;
             this.totalPagesCount = res.objResult.rows_info[0].noofpages;

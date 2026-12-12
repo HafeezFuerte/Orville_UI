@@ -19,13 +19,22 @@
       <h4 class="nt-types__title">Types</h4>
       <nav class="nt-types__list" aria-label="Notification types">
         <button
+        type="button"
+        class="nt-type"        
+        [class.is-active]="activeType === 'all'"
+        (click)="setType('all')">
+        <span class="nt-type__label">All</span>
+        <span class="nt-type__count" *ngIf="rows.length > 0">{{ rows.length }}</span>
+      </button>
+
+        <button
           type="button"
           class="nt-type"
           *ngFor="let type of types"
-          [class.is-active]="activeType === type.id"
-          (click)="setType(type.id)">
+          [class.is-active]="activeType === type.label"
+          (click)="setType(type.label)">
           <span class="nt-type__label">{{ type.label }}</span>
-          <span class="nt-type__count" *ngIf="typeCount(type.id) > 0">{{ typeCount(type.id) }}</span>
+          <span class="nt-type__count" *ngIf="type.count > 0">{{ type.count }}</span>
         </button>
       </nav>
     </aside>
@@ -37,10 +46,10 @@
         [class.is-unread]="item.unread"
         (click)="markOneRead(item)">
         <div class="nt-card__main">
-          <h5 class="nt-card__title">{{ item.title }}</h5>
-          <p class="nt-card__body">{{ item.body }}</p>
+          <h5 class="nt-card__title">{{ item.description }}</h5>
+          <p class="nt-card__body">{{ item.message }}</p>
         </div>
-        <span class="nt-card__time">{{ item.time }}</span>
+        <span class="nt-card__time">{{ item.format_time }}</span>
       </article>
 
       <div class="nt-empty" *ngIf="filteredRows.length === 0">

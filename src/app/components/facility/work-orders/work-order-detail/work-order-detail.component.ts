@@ -1316,7 +1316,7 @@ export class WorkOrderDetailComponent implements OnInit {
     this.updateworkorderstatus(this.startWorkForm.currentModel,this.startWorkForm.comments,false,'','');
     
   }
-  SupervisorAction():void{
+  StatusUpdateAction():void{
     if(this.startWorkForm.comments== null || this.startWorkForm.comments==""){
       this.toastr.error('Please enter comments');
       return;
@@ -1324,6 +1324,7 @@ export class WorkOrderDetailComponent implements OnInit {
     this.updateworkorderstatus(100,this.startWorkForm.comments,false,this.startWorkForm.currentModel.toString(),
     this.startWorkForm.currentModel==2 ? 'Closed' :
     this.startWorkForm.currentModel==3 ? 'Re-Open': 
+    this.startWorkForm.currentModel==4 ? 'On-Hold': 
     this.startWorkForm.currentModel==1 ? 'Supervisor Approved' : 
     'Supervisor Rejected'); 
   }
