@@ -37,7 +37,8 @@
         <div class="ov-card__body flex flex-col gap-5">
           <div>
             <label class="ov-label">{{ 'web.broadcasts.broadcastAudience' | translate }} <span class="text-danger">*</span></label>
-            <ng-select #audSelect [items]="audiences" [(ngModel)]="selectedAudience" [placeholder]="'web.broadcasts.phSelect' | translate"
+            <ng-select #audSelect [items]="audiences" [(ngModel)]="selectedAudience" (change)="onAudienceChange()"
+              [placeholder]="'web.broadcasts.phSelect' | translate"
               class="ov-select w-full">
               <ng-template ng-header-tmp>
                 <div class="p-1.5 border-b border-defaultborder">
@@ -56,23 +57,54 @@
 
           <div class="bc-audience-grid">
             <label class="bc-audience-card" [class.is-on]="allTenants">
-              <input type="checkbox" [(ngModel)]="allTenants" class="bc-audience-card__check">
+              <input type="checkbox" [ngModel]="allTenants" (ngModelChange)="onScopeToggle('all')" class="bc-audience-card__check">
               <span class="bc-audience-card__title">{{ 'web.broadcasts.allTenants' | translate }}</span>
               <span class="bc-audience-card__sub">{{ 'web.broadcasts.allTenantsDesc' | translate }}</span>
             </label>
             <label class="bc-audience-card" [class.is-on]="activeTenants">
-              <input type="checkbox" [(ngModel)]="activeTenants" class="bc-audience-card__check">
+              <input type="checkbox" [ngModel]="activeTenants" (ngModelChange)="onScopeToggle('active')" class="bc-audience-card__check">
               <span class="bc-audience-card__title">{{ 'web.broadcasts.activeTenants' | translate }}</span>
               <span class="bc-audience-card__sub">{{ 'web.broadcasts.activeTenantsDesc' | translate }}</span>
             </label>
             <label class="bc-audience-card" [class.is-on]="inactiveTenants">
-              <input type="checkbox" [(ngModel)]="inactiveTenants" class="bc-audience-card__check">
+              <input type="checkbox" [ngModel]="inactiveTenants" (ngModelChange)="onScopeToggle('inactive')" class="bc-audience-card__check">
               <span class="bc-audience-card__title">{{ 'web.broadcasts.inactiveTenants' | translate }}</span>
               <span class="bc-audience-card__sub">{{ 'web.broadcasts.inactiveTenantsDesc' | translate }}</span>
             </label>
           </div>
 
-          <div>
+          <div class="ov-fields ov-fields--2" *ngIf="selectedAudience !== 'Landlord'">
+            <div>
+              <label class="ov-label">{{ 'web.broadcasts.property' | translate }}</label>
+              <ng-select
+                [items]="propertiesList"
+                bindLabel="label"
+                bindValue="code"
+                [(ngModel)]="selectedProperty"
+                (change)="onPropertyChange($event?.code ?? $event ?? null)"
+                [clearable]="true"
+                [searchable]="true"
+                [placeholder]="'web.broadcasts.phSelect' | translate"
+                class="ov-select w-full">
+              </ng-select>
+            </div>
+            <div>
+              <label class="ov-label">{{ 'web.common.lblUnit' | translate }}</label>
+              <ng-select
+                [items]="unitsList"
+                bindLabel="label"
+                bindValue="code"
+                [(ngModel)]="selectedUnit"
+                [clearable]="true"
+                [searchable]="true"
+                [disabled]="!selectedProperty"
+                [placeholder]="'web.broadcasts.phSelect' | translate"
+                class="ov-select w-full">
+              </ng-select>
+            </div>
+          </div>
+
+          <div class="bc-recipient-wrap">
             <label class="ov-label">{{ 'web.broadcasts.specificRecipients' | translate }}</label>
             <div class="bc-chip-input">
               <span *ngFor="let rec of recipientList; let i = index" class="bc-chip">
@@ -81,9 +113,28 @@
                   <img src="assets/images/common/close-plus.svg" alt="" width="20" height="20" class="ov-ico-x" />
                 </button>
               </span>
-              <input type="text" [(ngModel)]="specificRecipients" (keydown.enter)="addRecipient($event)"
+              <input
+                type="text"
+                [(ngModel)]="specificRecipients"
+                (focus)="recipientDropdownOpen = true"
+                (input)="recipientDropdownOpen = true"
+                (blur)="closeRecipientDropdownDelayed()"
+                (keydown.enter)="addRecipient($event)"
                 [placeholder]="recipientList.length === 0 ? ('web.broadcasts.phRecipientInput' | translate) : ''"
                 class="bc-chip-input__field" />
+            </div>
+            <div class="bc-recipient-menu" *ngIf="recipientDropdownOpen && filteredRecipientOptions.length > 0">
+              <button
+                type="button"
+                class="bc-recipient-menu__item"
+                *ngFor="let opt of filteredRecipientOptions"
+                (mousedown)="$event.preventDefault(); selectRecipientOption(opt)">
+                <span class="bc-recipient-menu__main">
+                  <span class="bc-recipient-menu__name">{{ opt.label }}</span>
+                  <span class="bc-recipient-menu__sub" *ngIf="opt.sublabel">{{ opt.sublabel }}</span>
+                </span>
+                <span class="bc-recipient-menu__badge">{{ opt.kind }}</span>
+              </button>
             </div>
           </div>
         </div>

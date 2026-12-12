@@ -324,31 +324,32 @@
       <h4 class="ov-modal__title">{{ isAccept ? ('web.facility.tickets.approveRequest' | translate) : ('web.facility.tickets.declineRequest' | translate) }}</h4>
       <!-- <p class="ov-modal__sub">Send a direct message email to this Tenant.</p> -->
     </div>
-    <div class="ov-modal__body flex flex-col gap-4" *ngIf="isAccept">
+    <div class="ov-modal__body">
+    <div class="flex flex-col gap-4" *ngIf="isAccept">
       <label class="ov-label">Assign Supervisor</label>
       <ng-select [items]="managerslist" bindValue="code" bindLabel="name" [(ngModel)]="supervisor"
         [placeholder]="'web.common.lblSelect' | translate" class="ov-select w-full" appendTo="body">
       </ng-select>
     </div>
-    <div class="ov-modal__body flex flex-col gap-4" *ngIf="isAccept"> 
+    <div class="flex flex-col gap-4" *ngIf="isAccept"> 
         <label class="ov-label">{{ 'web.facility.workOrders.colDueDate' | translate }}<span class="text-danger">*</span></label> 
         <div class="ct-date">
           <img class="ov-date__icon" src="assets/images/work-orders/calendar-week.svg" alt="" width="16" height="16">
           <input appFlowbiteDatepicker class="ov-input ct-date__input" type="text" [(ngModel)]="due_date" /> 
         </div> 
     </div>
-    <div class="ov-modal__body flex flex-col gap-4">
+    <div class="flex flex-col gap-4">
       <div>
         <label class="ov-label">{{ 'web.common.lblNotes' | translate }}<span class="text-danger">*</span></label>
         <textarea rows="5" class="ov-input" [(ngModel)]="approveComments" [placeholder]="'web.common.lblEnter' | translate"></textarea>
       </div>
     </div>
-    <div class="ov-modal__body flex flex-col gap-4" *ngIf="isAccept">
+    <div class=" flex flex-col gap-4" *ngIf="isAccept">
       <label class="lease-check">
         <input type="checkbox" disabled [(ngModel)]="tranfer_documents" id="tranfer_documents" />
         <span>Transfer attachments</span>
       </label>
-    </div>
+    </div></div>
     <div class="ov-modal__footer">
       <button type="button" (click)="showApprovalModal = false" class="ov-btn ov-btn-ghost">{{ 'web.common.lblCancel' | translate }}</button>
       <button type="button" (click)="ApproveRejectTicket()" class="ov-btn ov-btn-primary">{{ 'web.common.lblSave' | translate }}</button>

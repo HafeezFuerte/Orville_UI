@@ -17,7 +17,7 @@
             {{ 'web.portfolio.attachments.lblDocumentTypeHint' | translate }}
         </span>
     </div>
-    <div>
+    <div *ngIf="showDocumentNumber">
         <label class="ov-label">
             {{ 'web.portfolio.attachments.lblDocumentNumber' | translate }}
         </label>
@@ -27,21 +27,26 @@
             formControlName="documentNumber"
             placeholder="Enter">
     </div>
-    <div class="ov-fields ov-fields--2">
-        <div>
+    <div class="ov-fields ov-fields--2" *ngIf="showIssueDate || showExpiryDate">
+        <div *ngIf="showIssueDate">
             <label class="ov-label">
                 {{ 'web.portfolio.attachments.lblIssueDate' | translate }}
             </label>
-            <input type="date" class="ov-input" id="issueDate" formControlName="issueDate">
+            <input
+                type="date"
+                class="ov-input"
+                id="issueDate"
+                formControlName="issueDate"
+                [attr.max]="allowFutureIssueDate ? null : todayIso">
         </div>
-        <div>
+        <div *ngIf="showExpiryDate">
             <label class="ov-label">
                 {{ 'web.portfolio.attachments.lblExpiryDate' | translate }}
             </label>
             <input type="date" class="ov-input" id="expiryDate" formControlName="expiryDate">
         </div>
     </div>
-    <div>
+    <div *ngIf="showIssuingAuthority">
         <label class="ov-label">
             {{ 'web.portfolio.attachments.lblIssuingAuthority' | translate }}
         </label>

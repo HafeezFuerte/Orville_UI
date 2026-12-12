@@ -15,10 +15,11 @@ import { NgSelectModule } from '@ng-select/ng-select';
 import { forkJoin, Observable } from 'rxjs'; 
 import { FlowbiteDatepickerDirective } from '../../../../shared/directives/flowbite-datepicker.directive';
 import { PortfolioService } from '../../../portfolio/services/portfolio.service';
+import { WorkOrderPrintComponent } from '../work-order-print/work-order-print.component';
 @Component({
   selector: 'app-work-order-detail',
   standalone: true,
-  imports: [CommonModule, FlowbiteDatepickerDirective,NgSelectModule,RouterModule, FormsModule, TranslateModule, HasPermissionDirective],
+  imports: [CommonModule,WorkOrderPrintComponent, FlowbiteDatepickerDirective,NgSelectModule,RouterModule, FormsModule, TranslateModule, HasPermissionDirective],
   templateUrl: './work-order-detail.component.html',
   providers: [DatePipe],
   styleUrl: './work-order-detail.component.scss'
@@ -41,11 +42,14 @@ export class WorkOrderDetailComponent implements OnInit {
   tabs = ['Summary', 'Tasks', 'Plans', 'Actuals', 'Financial', 'Metrics', 'Related', 'History'];
   showUpdatePanel = false;
   showUpdateModal = false;
+  showChildWorkorderModal = false;
   showAssignModal = false;
   showStartWorkModal = false;
+  showPrintModal = false;
   showUploadAttachmentModal = false;
   showCommentsModal = false;
   showFeedbackModal = false;
+  showStatusUpdateModal = false;
   showAssignTechnicianModal = false;
   showDetailsModal = false;
   showTaskModal = false;
@@ -74,15 +78,19 @@ export class WorkOrderDetailComponent implements OnInit {
   techniciansOptions :any=[];
   vendorOptions :any=[];
   maintenanceTypeOptions :any=[];
+  assetspacesOptions :any=[];
   priorityOptions =['Select', 'Normal', 'High', 'Medium', 'Low'];
+  internalexternaloptions =['Internal', 'External'];
   assignForm = {
     supervisor: "",
     updateSupervisor: ""
   };
   assignTechnicianForm = {
+    team: "",
     technician: "",
     vendor: "",
-    comments: ""
+    comments: "",
+    enableInput:false
   };
   FeedbackForm = { 
     comments: "", 
@@ -107,6 +115,21 @@ export class WorkOrderDetailComponent implements OnInit {
     category: '',
     subcategory: '',
     teamStaff: '',
+    priority: ''
+  };
+  childWorkOrderForm :any= {
+    workOrderType: 'Reactive/Corrective',
+    subject: '',
+    description: '',
+    site: '',
+    maintenanceType: '',
+    spaceAssetKind: 'Asset',
+    spaceAsset: '',
+    due_date:'',
+    category: '',
+    subcategory: '',
+    supervisor: '',
+    technician: '',
     priority: ''
   };
   summarySideTab: 'Comments' | 'Attachments' = 'Comments';
@@ -263,16 +286,17 @@ export class WorkOrderDetailComponent implements OnInit {
     costType: '',
     totalCost: '0.00'
   };
-  itemCatalog: Array<{ id: string; name: string; description: string; category: string; qty: string }> = [
-    { id: '#110891', name: '12 Way Circuit Breaker MCB Distribution Board', description: '—', category: 'Air Conditioning', qty: '0.00' },
-    { id: '#76869', name: '120 Channel Box Sudia', description: '120 Channel Box Sudia', category: 'Civil', qty: '0.00' },
-    { id: '#76313', name: '120 Channel Sudia', description: '120 Channel Sudia', category: 'Carpentry', qty: '0.00' },
-    { id: '#73935', name: '120 Tee Channel GTI', description: '120 Tee Channel GTI', category: 'Carpentry', qty: '0.00' },
-    { id: '#76003', name: '15A Top Plug Kenwel', description: '15A Top Plug Kenwel', category: 'Electrical', qty: '—' },
-    { id: '#75631', name: '16 Channel With POE NVR Hikvision', description: '16 Channel With POE NVR Hikvision', category: 'ELV', qty: '—' },
-    { id: '#109135', name: '24 Port Fast Ethernet Unmanaged Switch', description: '—', category: 'Electrical', qty: '0.00' },
-    { id: '#109094', name: '24W White GP', description: '—', category: 'Electrical', qty: '0.00' }
-  ];
+  itemCatalog: any=[];
+  //  Array<{ id: string; name: string; description: string; category: string; qty: string }> = [
+  //   { id: '#110891', name: '12 Way Circuit Breaker MCB Distribution Board', description: '—', category: 'Air Conditioning', qty: '0.00' },
+  //   { id: '#76869', name: '120 Channel Box Sudia', description: '120 Channel Box Sudia', category: 'Civil', qty: '0.00' },
+  //   { id: '#76313', name: '120 Channel Sudia', description: '120 Channel Sudia', category: 'Carpentry', qty: '0.00' },
+  //   { id: '#73935', name: '120 Tee Channel GTI', description: '120 Tee Channel GTI', category: 'Carpentry', qty: '0.00' },
+  //   { id: '#76003', name: '15A Top Plug Kenwel', description: '15A Top Plug Kenwel', category: 'Electrical', qty: '—' },
+  //   { id: '#75631', name: '16 Channel With POE NVR Hikvision', description: '16 Channel With POE NVR Hikvision', category: 'ELV', qty: '—' },
+  //   { id: '#109135', name: '24 Port Fast Ethernet Unmanaged Switch', description: '—', category: 'Electrical', qty: '0.00' },
+  //   { id: '#109094', name: '24W White GP', description: '—', category: 'Electrical', qty: '0.00' }
+  // ];
   toolCatalog: Array<{ id: string; name: string; description: string; category: string; qty: string }> = [
     { id: '#T1001', name: 'Adjustable Spaner 10"', description: 'Hand tool', category: 'Tools', qty: '12.00' },
     { id: '#T1002', name: 'Digital Multimeter', description: 'Fluke-style meter', category: 'Electrical', qty: '4.00' },
@@ -358,7 +382,7 @@ export class WorkOrderDetailComponent implements OnInit {
     return value ? labels[value - 1] : 'Select your rating';
   }
   get statusText(): string {
-    return String(this.workOrderDetails?.closingStatus || '').toLowerCase();
+    return String(this.workOrderDetails?.status_nm || '').toLowerCase();
   }
 
   /** Figma status-flow keys for Summary chrome (397:12341 → 397:14520). */
@@ -526,12 +550,12 @@ export class WorkOrderDetailComponent implements OnInit {
     }
   }
 
-  get filteredItemCatalog(): Array<{ id: string; name: string; description: string; category: string; qty: string }> {
+  get filteredItemCatalog():any {
     const q = this.itemSearch.trim().toLowerCase();
     const source = this.activePlanCatalog;
     if (!q) return source;
-    return source.filter(row =>
-      row.id.toLowerCase().includes(q) ||
+    return source.filter((row:any) =>
+      row.code.toLowerCase().includes(q) ||
       row.name.toLowerCase().includes(q) ||
       row.description.toLowerCase().includes(q) ||
       row.category.toLowerCase().includes(q)
@@ -539,16 +563,17 @@ export class WorkOrderDetailComponent implements OnInit {
   }
 
   get selectedItemName(): string {
-    return this.activePlanCatalog.find(r => r.id === this.selectedItemId)?.name || '—';
+    return this.activePlanCatalog.find((r:any) => r.code === this.selectedItemId)?.name || '—';
   }
 
   get itemRecordCountLabel(): string {
     const totals: Record<string, string> = {
-      Items: '6,168',
+      Items: this.itemCatalog.length,
       Tools: '248',
       Services: '186',
       Labors: '412'
     };
+    console.log(this.planCatalogKind);
     return `${this.filteredItemCatalog.length} of ${totals[this.planCatalogKind] || '0'} Records`;
   }
 
@@ -828,6 +853,16 @@ export class WorkOrderDetailComponent implements OnInit {
           else if(typeId==2){
             (this as any)[targetProperty] = res.objResult.table || []; 
           }
+          else if(typeId==18 || typeId==70){
+            if(filterId==10)
+              this.itemCatalog=res.objResult.table || [];
+            else
+             this.assetspacesOptions = res.objResult.table || []; 
+          }
+          else if(typeId==120){
+            this.showTaskModal = false;
+            this.toastr.success('Task added');
+          }
           else {
             this.techniciansOptions = res.objResult.users || [];
             this.vendorOptions = res.objResult.vendors || [];
@@ -840,11 +875,12 @@ export class WorkOrderDetailComponent implements OnInit {
       error: (err) => console.error(`Error fetching lookup ${filterId}:`, err)
     });
   }
-  onCategoryChange() {
-    this.updateForm.subcategory = null;
+  onCategoryChange(flg:number) {
+    this.updateForm.subcategory =this.childWorkOrderForm.subcategory = null;
     this.subcategories = [];
-    if ( this.updateForm.category) {
-      this.loadlookup(2, 53, 'subcategories',String( this.updateForm.category),''); 
+    let cateId= flg==1 ? this.updateForm.category :this.childWorkOrderForm.category;
+    if (cateId) {
+      this.loadlookup(2, 53, 'subcategories',String(cateId),''); 
     }
   }
   calcualteSLA(startDate: string, endDate: string): string {
@@ -896,19 +932,26 @@ export class WorkOrderDetailComponent implements OnInit {
           category_id: data.maintenance_category || '-',
           site: data.community_name || data.area_name || data.site_name || data.property_name || data.property || '-',
           building: data.building_name || data.building || data.property_name || data.property || '-',
-          asset: data.asset_name || data.assestname || data.unit_name || data.space_name || data.building_name || data.property_name || '-',
+          asset: data.asset_name || data.assestname || data.unit_name || data.space_name || '-',
           due_date: this.commonService.formatDateForInput(data.due_date),
           subcategory: data.maintenance_sub_name || '-',
           subcategory_id: data.maintenance_subcategory || '-',
           unit:data.unit || '-', 
           address_1:data.address_1,
-          available_date:data.available_date,
+          available_date:data.available_date, 
           createdDate: this.datePipe.transform(data.created_date, 'dd MMM yyyy h:mma') || '',
           lastUpdated: this.datePipe.transform(data.modified_date, 'dd MMM yyyy h:mma') || '-' ,
-          closingStatus: data.status_nm || '-',
+          status_nm: data.status_nm || '-',
+          closingStatus: data.internal_status || '-',
           updatestatusid: data.status,
           statusid: data.status,
           team:data.staff_code,
+          openChildOrders:data.openChildOrders || 0,
+          team_nm:data.team,
+          property_code:data.property_code,
+          unit_code:data.unit_code,
+          tenant_name:data.tenant,
+          floor_no:data.floor_no,
           visiting_slot: data.visitingslot || '',
           estimation: data.estimation_duration,
           description: data.desc || data.description || data.workOrder || data.title || '-',
@@ -922,13 +965,27 @@ export class WorkOrderDetailComponent implements OnInit {
           vendor_id:data.vendor_id,
           sla:this.calcualteSLA(data.available_date,data.due_date)
         };
+        let timedtls=JSON.parse(data.timedifference) || {};
+        if(timedtls){
+          this.workOrderDetails.timedifference=timedtls.timedifference;
+          this.actualEndDate=this.commonService.formatDateForInput(timedtls.actual_end_date) || '-';
+          this.actualEnd=timedtls.actual_end_time ||'-';
+          this.actualStart=timedtls.actual_start_time ||'-';
+          this.actualStartDate=this.commonService.formatDateForInput(timedtls.actual_start_date) ||'-';
+        }
+        let workorder_tasks=data.tasks ||'';
+        if(workorder_tasks){
+          this.tasks=JSON.parse(workorder_tasks);
+        }
         if(this.workOrderDetails.category_id){
           this.updateForm.category=this.workOrderDetails.category_id;
-          this.onCategoryChange();
+          this.onCategoryChange(1);
           setTimeout(() => {
             this.workOrderDetails.subcategory_id=data.maintenance_subcategory;
           }, 2000);
         }
+        // load inventory items
+        this.loadlookup(70, 10, '',this.workOrderDetails.property_code,this.workOrderDetails.unit_code);  
         this.personnel = {
           activeTenant: data.tenant || '-',
           raisedBy: data.createdby || '-',
@@ -978,7 +1035,17 @@ export class WorkOrderDetailComponent implements OnInit {
       }
     });
   }
-
+  get getCompletedTasks(): number {
+    return this.tasks?.filter((item:any)=>item.done).length ?? 0;
+  }
+   
+  getAssetSpaces() { 
+    this.assetspacesOptions = [];
+    this.taskForm.asset="";
+    if (this.workOrderDetails.property_code && this.workOrderDetails.unit_code) {
+       this.loadlookup(this.taskForm.assetKind=="Asset" ? 18: 70, 9, '',this.workOrderDetails.property_code,this.workOrderDetails.unit_code); 
+    }
+  }
   /** Fill blank dashes / empty panels with sample data for UI preview (frontend-only). */
   applyDemoFallbacks(forceFull = false): void {
     const blank = (v: any) => {
@@ -999,6 +1066,7 @@ export class WorkOrderDetailComponent implements OnInit {
         subcategory: 'Project Workflow',
         createdDate: '17 Nov 2026, 11:56 AM',
         lastUpdated: '17 Nov 2026, 11:56 AM',
+        status_nm: this.workOrderDetails?.status_nm || 'Open',
         closingStatus: this.workOrderDetails?.closingStatus || 'Open',
         updatestatusid: this.workOrderDetails?.updatestatusid ?? 1,
         visiting_slot: 'Morning · 09:00–12:00',
@@ -1190,7 +1258,7 @@ export class WorkOrderDetailComponent implements OnInit {
   }
 
   selectStatus(status: any): void {
-    this.workOrderDetails.closingStatus = status.name;
+    this.workOrderDetails.status_nm = status.name;
     this.workOrderDetails.updatestatusid = status.id;
     this.showStatusDropdown = false;
   }
@@ -1238,7 +1306,7 @@ export class WorkOrderDetailComponent implements OnInit {
   }
 
   closeAssignModal(): void {
-    this.showAssignModal =this.showFeedbackModal =this.showCommentsModal= this.showAssignTechnicianModal=this.showUploadAttachmentModal= this.showStartWorkModal = false; 
+    this.showAssignModal =this.showChildWorkorderModal=this.showPrintModal =this.showStatusUpdateModal=this.showFeedbackModal =this.showCommentsModal= this.showAssignTechnicianModal=this.showUploadAttachmentModal= this.showStartWorkModal = false; 
   }
   saveStartWork():void{
     if(this.beforeImages.length==0){
@@ -1247,6 +1315,18 @@ export class WorkOrderDetailComponent implements OnInit {
     }
     this.updateworkorderstatus(this.startWorkForm.currentModel,this.startWorkForm.comments,false,'','');
     
+  }
+  StatusUpdateAction():void{
+    if(this.startWorkForm.comments== null || this.startWorkForm.comments==""){
+      this.toastr.error('Please enter comments');
+      return;
+    }
+    this.updateworkorderstatus(100,this.startWorkForm.comments,false,this.startWorkForm.currentModel.toString(),
+    this.startWorkForm.currentModel==2 ? 'Closed' :
+    this.startWorkForm.currentModel==3 ? 'Re-Open': 
+    this.startWorkForm.currentModel==4 ? 'On-Hold': 
+    this.startWorkForm.currentModel==1 ? 'Supervisor Approved' : 
+    'Supervisor Rejected'); 
   }
   CloseTicket():void{
     if(this.FeedbackForm.comments==null || this.FeedbackForm.comments==""){
@@ -1302,8 +1382,8 @@ export class WorkOrderDetailComponent implements OnInit {
       status_id: statusid,  
       workorder_code: this.workOrderId,
       comments: comments,
-      update_supervisor_code:updateUser || '',
-      supervisor_code:assignuser || '',
+      buffer1:updateUser || '',
+      buffer2:assignuser || '',
       userid:this.currentUser?.userId,
       is_update:is_update,
       company_id:this.currentUser?.companyId,
@@ -1320,7 +1400,7 @@ export class WorkOrderDetailComponent implements OnInit {
           else{
           this.toastr.success(this.translate.instant('web.facility.tickets.msgStatusUpdatedSuccess'));
           }
-          this.showUpdateModal =this.showCommentsModal=this.showUploadAttachmentModal =this.showFeedbackModal = this.showStartWorkModal=this.showAssignModal=this.showAssignTechnicianModal = false;
+          this.showUpdateModal =this.showChildWorkorderModal=this.showStatusUpdateModal=this.showCommentsModal=this.showUploadAttachmentModal =this.showFeedbackModal = this.showStartWorkModal=this.showAssignModal=this.showAssignTechnicianModal = false;
           if (statusid == 215 || statusid==207) {
             const uploadTasks: Observable<any>[] = [];
 
@@ -1387,16 +1467,25 @@ export class WorkOrderDetailComponent implements OnInit {
     this.showDetailsModal = true;
     this.showUpdateModal = false;
     this.showAssignModal = false;
-    this.showFeedbackModal = this.showAssignTechnicianModal=this.showUploadAttachmentModal= this.showCommentsModal = false;
+    this.showFeedbackModal =this.showStatusUpdateModal= this.showAssignTechnicianModal=this.showUploadAttachmentModal= this.showCommentsModal = false;
     this.showActionMenu = false;
   }
 
   closeDetailsModal(): void {
     this.showDetailsModal = false;
   }
-  
+  openChildWorkorder(event?: Event): void {
+    this.childWorkOrderForm.site=this.locationLine;
+    this.childWorkOrderForm.supervisor=this.workOrderDetails.assigned_to;
+    this.childWorkOrderForm.technician=this.workOrderDetails.technician_id;
+    this.showChildWorkorderModal = true;
+  }
   openFeedbackModal(event?: Event): void {
     this.showFeedbackModal = true;
+  }
+  openStatusUpdateModal(flg:any): void {
+    this.showStatusUpdateModal = true;
+    this.startWorkForm.currentModel=flg;
   }
 
   setDetailsNav(key: 'primary' | 'other' | 'sla' | 'procurement'): void {
@@ -1426,7 +1515,74 @@ export class WorkOrderDetailComponent implements OnInit {
       priority: d.priority && d.priority !== '-' ? d.priority : ''
     };
   }
+  createWorkOrder() {
+    if(this.childWorkOrderForm.subject== null || this.childWorkOrderForm.subject==""){
+      this.toastr.error(this.translate.instant('web.facility.workOrders.invalidTitle'));
+      return;
+    }
+     
+    else if(this.childWorkOrderForm.category== null || this.childWorkOrderForm.category==""){
+      this.toastr.error(this.translate.instant('web.facility.workOrders.invalidCategory'));
+      return;
+    }   
+    else if(this.childWorkOrderForm.priority== null || this.childWorkOrderForm.priority==""){
+      this.toastr.error(this.translate.instant('web.facility.workOrders.invalidPriority'));
+      return;
+    } 
 
+    const payload = {
+      userid: this.currentUser?.userId || 1,
+      company_id: this.currentUser?.companyId || 1,
+      clientId: this.currentUser?.clientId || "74BB6922",
+      source: "web",
+      languageid: 1,
+      property_code: this.workOrderDetails.property_code || "",
+      unit_code: this.workOrderDetails.unit_code || "",
+      room_code: "",
+      is_from_unit: 1,
+      asset_code: "",
+      common_area:   "",
+      maintenance_category: Number(this.childWorkOrderForm.category) || 0,
+      maintenance_subcategory: Number(this.childWorkOrderForm.subcategory) || 0,
+      estimation_duration_type:   "",
+      estimation_duration:   0,
+      code:  "",
+      parent_code:this.workOrderId,
+      title: this.childWorkOrderForm.subject,
+      description: this.childWorkOrderForm.subject,
+      priority: this.childWorkOrderForm.priority || "Low",
+      due_date:this.commonService.parseInputDate(this.childWorkOrderForm.due_date),
+      available_date:this.commonService.parseInputDate(this.childWorkOrderForm.due_date),
+      visiting_slot:  0,
+      status: 1,
+      responsible_user: this.childWorkOrderForm.supervisor || '',
+      technician_id:  '',
+      vendor_id:'',
+      tags: '',
+      assigned_to: this.childWorkOrderForm.supervisor
+    };
+
+    this.facilityservice.saveWorkOrder(payload).subscribe({
+      next: (res: any) => {
+        if (res && (res.statusCode == 200 || res.statusCode == "200" || res.isSuccess)) {
+          const workOrderCode = res.objResult?.table?.[0]?.code || res.objResult?.code  || ""; 
+          const tree = this.router.createUrlTree(['/facility/work-orders/edit', workOrderCode], {
+            queryParams: { tab: 'overview' },
+          });
+          const url = this.router.serializeUrl(tree);
+          window.open(url, '_blank', 'noopener,noreferrer');
+
+
+        } else {
+          this.toastr.error(res.message || this.translate.instant('web.facility.workOrders.saveFailed'));
+        }
+      },
+      error: (err: any) => {
+         
+        this.toastr.error(this.translate.instant('web.facility.workOrders.saveError'));
+      }
+    });
+  }
   saveUpdateModal(): void {
     // Frontend-only: sync visible detail fields; no API contract change.
     if (this.updateForm.subject) {
@@ -1488,6 +1644,7 @@ export class WorkOrderDetailComponent implements OnInit {
     this.showUpdateModal = false;
     this.showAssignModal = false;
     this.showDetailsModal = false;
+    this.getAssetSpaces();
   }
 
   closeTaskModal(): void {
@@ -1513,8 +1670,8 @@ export class WorkOrderDetailComponent implements OnInit {
         done: false
       }
     ];
-    this.showTaskModal = false;
-    this.toastr.success('Task added');
+    this.loadlookup(120, 0, '', this.workOrderId, JSON.stringify(this.tasks));
+
   }
 
   private resetAddItemForm(partial?: Partial<typeof this.addItemForm>): void {
@@ -1551,7 +1708,7 @@ export class WorkOrderDetailComponent implements OnInit {
     this.itemSearch = '';
     this.itemPage = 1;
     const catalog = this.activePlanCatalog;
-    if (!catalog.some(r => r.id === this.selectedItemId)) {
+    if (!catalog.some((r:any) => r.code === this.selectedItemId)) {
       this.selectedItemId = catalog[0]?.id || '';
     }
     this.showSelectItemModal = true;
@@ -1568,8 +1725,8 @@ export class WorkOrderDetailComponent implements OnInit {
     this.showSelectItemModal = false;
   }
 
-  selectCatalogItem(id: string): void {
-    this.selectedItemId = id;
+  selectCatalogItem(row: any): void { 
+    this.selectedItemId = row.code;
   }
 
   confirmSelectItem(): void {
@@ -1898,6 +2055,9 @@ export class WorkOrderDetailComponent implements OnInit {
     } else if (action === 'invoice') {
       this.router.navigate(['/accounting/invoices/create']);
     }
+    else if(action=="report"){
+      this.showPrintModal=true;
+    }
   }
 
   statusChipClass(status?: string): string {
@@ -1914,7 +2074,16 @@ export class WorkOrderDetailComponent implements OnInit {
     }
     return 'wo-v3-chip wo-v3-chip--info';
   }
-
+  getClosingStatusNextStep(status: string) : string{
+    switch (status) {
+      case "Resolved":
+        return "Resolved - Waiting for Supervisor Approval"
+      case "Supervisor Approved":
+          return "Resolved - Waiting for Helpdesk Action" 
+        break; 
+    } 
+    return status;
+  }
   onStartWork(event?: Event): void {
     event?.stopPropagation();
     this.showStartWorkModal = true;

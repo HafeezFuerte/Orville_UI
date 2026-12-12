@@ -1,21 +1,13 @@
 import { Component } from '@angular/core';
 import { CommonModule } from '@angular/common';
 import { FormsModule } from '@angular/forms';
-
-export interface AttachmentTypeRow {
-  id: number;
-  name: string;
-  hasIssueDate: boolean;
-  hasExpiryDate: boolean;
-  hasNumber: boolean;
-  hasIssuingAuthority: boolean;
-  hasFutureIssueDate: boolean;
-  renewAttachment: boolean;
-  attachmentsCount: number;
-  expiryReminderDays: number;
-}
-
 import { TranslateModule } from '@ngx-translate/core';
+import {
+  AttachmentTypeRow,
+  AttachmentTypesConfigService,
+} from './attachment-types-config.service';
+
+export type { AttachmentTypeRow };
 
 @Component({
   selector: 'app-attachment-types',
@@ -37,118 +29,15 @@ export class AttachmentTypesComponent {
   draftHasFutureIssueDate = false;
   draftRenewAttachment = false;
 
-  rows: AttachmentTypeRow[] = [
-    {
-      id: 929,
-      name: 'Tenancy Contract',
-      hasIssueDate: true,
-      hasExpiryDate: true,
-      hasNumber: true,
-      hasIssuingAuthority: true,
-      hasFutureIssueDate: true,
-      renewAttachment: false,
-      attachmentsCount: 5479,
-      expiryReminderDays: 0,
-    },
-    {
-      id: 1018,
-      name: 'Visa',
-      hasIssueDate: true,
-      hasExpiryDate: true,
-      hasNumber: true,
-      hasIssuingAuthority: true,
-      hasFutureIssueDate: true,
-      renewAttachment: false,
-      attachmentsCount: 234,
-      expiryReminderDays: 0,
-    },
-    {
-      id: 1019,
-      name: 'Passport',
-      hasIssueDate: true,
-      hasExpiryDate: true,
-      hasNumber: true,
-      hasIssuingAuthority: true,
-      hasFutureIssueDate: true,
-      renewAttachment: false,
-      attachmentsCount: 412,
-      expiryReminderDays: 0,
-    },
-    {
-      id: 1020,
-      name: 'ID',
-      hasIssueDate: true,
-      hasExpiryDate: true,
-      hasNumber: true,
-      hasIssuingAuthority: true,
-      hasFutureIssueDate: true,
-      renewAttachment: false,
-      attachmentsCount: 891,
-      expiryReminderDays: 0,
-    },
-    {
-      id: 1021,
-      name: 'Photo',
-      hasIssueDate: false,
-      hasExpiryDate: false,
-      hasNumber: false,
-      hasIssuingAuthority: false,
-      hasFutureIssueDate: false,
-      renewAttachment: false,
-      attachmentsCount: 156,
-      expiryReminderDays: 0,
-    },
-    {
-      id: 1022,
-      name: 'Document',
-      hasIssueDate: false,
-      hasExpiryDate: false,
-      hasNumber: false,
-      hasIssuingAuthority: false,
-      hasFutureIssueDate: false,
-      renewAttachment: false,
-      attachmentsCount: 3201,
-      expiryReminderDays: 0,
-    },
-    {
-      id: 1023,
-      name: 'After Image',
-      hasIssueDate: false,
-      hasExpiryDate: false,
-      hasNumber: false,
-      hasIssuingAuthority: false,
-      hasFutureIssueDate: false,
-      renewAttachment: false,
-      attachmentsCount: 88,
-      expiryReminderDays: 0,
-    },
-    {
-      id: 1024,
-      name: 'Before Image',
-      hasIssueDate: false,
-      hasExpiryDate: false,
-      hasNumber: false,
-      hasIssuingAuthority: false,
-      hasFutureIssueDate: false,
-      renewAttachment: false,
-      attachmentsCount: 92,
-      expiryReminderDays: 0,
-    },
-    {
-      id: 1025,
-      name: 'Trade License',
-      hasIssueDate: true,
-      hasExpiryDate: true,
-      hasNumber: true,
-      hasIssuingAuthority: true,
-      hasFutureIssueDate: true,
-      renewAttachment: false,
-      attachmentsCount: 67,
-      expiryReminderDays: 0,
-    },
-  ];
+  rows: AttachmentTypeRow[] = [];
 
   private nextId = 1100;
+
+  constructor(private configService: AttachmentTypesConfigService) {
+    this.rows = this.configService.getRows();
+    const maxId = this.rows.reduce((max, r) => Math.max(max, r.id), 1099);
+    this.nextId = maxId + 1;
+  }
 
   get filteredRows(): AttachmentTypeRow[] {
     const q = this.searchQuery.trim().toLowerCase();
@@ -243,10 +132,12 @@ export class AttachmentTypesComponent {
           : r
       );
     }
+    this.configService.saveRows(this.rows);
     this.closeModal();
   }
 
   deleteType(row: AttachmentTypeRow): void {
     this.rows = this.rows.filter((r) => r.id !== row.id);
+    this.configService.saveRows(this.rows);
   }
 }

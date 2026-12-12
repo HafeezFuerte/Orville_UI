@@ -1,0 +1,322 @@
+<div class="ov-modal-stack" style="max-width: 920px; width: 95%;">
+    <button type="button" class="ov-modal__float-close" (click)="closePrintModal()" [attr.aria-label]="'web.common.lblClose' | translate">
+      <img src="assets/images/common/close-plus.svg" alt="" width="20" height="20" class="ov-ico-x" />
+    </button>
+    <div class="ov-modal">
+      <div class="ov-modal__header">
+        <h4 class="ov-modal__title text-lg font-semibold">#{{workorderInfo.title}}</h4>
+        <div class="flex gap-2">
+          <button type="button" (click)="triggerPrint()" class="ov-btn ov-btn-primary flex items-center gap-1">
+            <img src="assets/images/action-menu/printer.svg" alt="" width="16" height="16" /> Print
+          </button>
+          <button type="button" (click)="closePrintModal()" class="ov-btn ov-btn-ghost">{{ 'web.common.lblClose' | translate }}</button>
+        </div>
+      </div>
+      <div class="ov-modal__body overflow-y-auto max-h-[78vh]">
+
+        <!-- PRINTABLE workorder DOCUMENT LAYOUT (4 PAGES) -->
+        <div class="printable-workorder-contract-container">
+          
+          <!-- PAGE 1: MAIN CONTRACT FORM & ADDITIONAL TERMS -->
+          <div class="workorder-page workorder-page-break">
+            
+            <!-- Header Logos -->
+            <div class="workorder-header-logos"> 
+              <div class="workorder-logo-center">
+                <img src="assets/images/nav/logo-emblem.svg" alt="Orville" />
+                <span class="workorder-brand-text">ORVILLE</span>
+              </div> 
+            </div>
+
+            <!-- Title Box Header -->
+            <div class="workorder-title-box">
+              <div class="workorder-title-meta">
+                <p><strong>Subject:</strong> {{ (workorderInfo?.title)   }}</p>
+                <p><strong>Description:</strong> {{ workorderInfo?.description || '' }}</p>
+              </div> 
+            </div>
+            <div class="workorder-title-box">
+              <div class="workorder-title-meta">
+                <p><strong>Workorder Details</strong></p> 
+              </div> 
+            </div>
+
+               <!-- Workorder Details -->
+               <div class="workorder-body-box">
+              <div class="workorder-title-box">
+                <div class="workorder-meta-container">
+                  <div class="workorder-title-meta">
+                    <p>Work Duration:
+                      <strong>{{ workorderInfo?.timedifference?.split(':')[0] }} hrs</strong>
+                    </p>
+                  </div>
+              
+                  <div class="workorder-title-meta">
+                    <p>Category:
+                      <strong>{{ workorderInfo?.category || '' }}</strong>
+                    </p>
+                  </div>
+                </div>
+                <div class="workorder-meta-container">
+                  <div class="workorder-title-meta">
+                    <p>Resolve Time:<strong>{{ (workorderInfo?.actualEndDate) }}</strong> </p>
+                  </div>
+                  <div class="workorder-title-meta">
+                    <p>Classification:<strong></strong> ---</p>
+                  </div>
+              
+                </div>
+                <div class="workorder-meta-container">
+                  <div class="workorder-title-meta">
+                    <p>Start Time:<strong> {{ (workorderInfo?.actualStart) }}</strong></p>
+                  </div>
+                  <div class="workorder-title-meta">
+                    <p>Space / Asset:<strong> {{ (workorderInfo?.asset) }}</strong></p>
+                  </div>
+              
+                </div>
+                <div class="workorder-meta-container">
+                  <div class="workorder-title-meta">
+                    <p>Approval State:<strong>-</strong></p>
+                  </div>
+                  <div class="workorder-title-meta">
+                    <p>ID:<strong> {{ (workorderInfo?.id) }}</strong></p>
+                  </div>
+              
+                </div>
+                <div class="workorder-meta-container">
+                  <div class="workorder-title-meta">
+                    <p>Staff:<strong> {{workorderInfo?.team_nm}}</strong></p>
+                  </div>
+                  <div class="workorder-title-meta">
+                    <p>Building:<strong> {{ (workorderInfo?.building) }}</strong></p>
+                  </div>
+              
+                </div>  
+              </div>
+              <div class="workorder-title-box">
+                <div class="workorder-title-meta">
+                <hr/>
+                </div> 
+              </div>
+               <!-- Site Details -->
+              <div class="workorder-title-box">
+                <div class="workorder-title-meta">
+                  <p><strong>Asset / Location Details</strong></p> 
+                </div> 
+              </div>
+               <div class="workorder-title-box">
+                <div class="workorder-meta-container">
+                  <div class="workorder-title-meta">
+                    <p>Site:
+                      <strong>{{ workorderInfo?.unit }} </strong>
+                    </p>
+                  </div>
+              
+                  <div class="workorder-title-meta">
+                    <p>Building:
+                      <strong>{{ workorderInfo?.building || '' }}</strong>
+                    </p>
+                  </div>
+                </div>
+                <div class="workorder-meta-container">
+                  <div class="workorder-title-meta">
+                    <p>Floor:
+                      <strong>{{ workorderInfo?.floor_no }} </strong>
+                    </p>
+                  </div>
+              
+                  <div class="workorder-title-meta">
+                    <p>Asset:
+                      <strong>{{ workorderInfo?.asset || '' }}</strong>
+                    </p>
+                  </div>
+                </div>
+                <div class="workorder-meta-container">
+                  <div class="workorder-title-meta">
+                    <p>Space:
+                      <strong>{{ workorderInfo?.space }} </strong>
+                    </p>
+                  </div> 
+                  <div class="workorder-title-meta">
+                    
+                  </div>
+                </div>
+              </div>
+                  <!-- Tenant Details -->
+              <div class="workorder-title-box">
+                <div class="workorder-title-meta">
+                <hr/>
+                </div> 
+                     <!-- Tenant Details -->
+                     <div class="workorder-title-box">
+                      <div class="workorder-title-meta">
+                        <p><strong>Tenant Details</strong></p> 
+                      </div> 
+                    </div>
+                    <div class="workorder-title-box">
+                      <div class="workorder-meta-container">
+                        <div class="workorder-title-meta">
+                          <p>Tenant Name:
+                            <strong>{{ workorderInfo?.tenant_name }}</strong>
+                          </p>
+                        </div> 
+                      </div>
+                     
+                    </div>
+              </div>
+    <!-- Cost Details -->
+              <div class="workorder-title-box">
+                <div class="workorder-title-meta">
+                <hr/>
+                </div> 
+                 
+                     <div class="workorder-title-box">
+                      <div class="workorder-title-meta">
+                        <p><strong>Cost</strong></p> 
+                      </div> 
+                    </div>
+                    <div class="workorder-title-box">
+                      <div class="workorder-meta-container">
+                        <div class="workorder-title-meta">
+                          <p>Items:
+                            <strong class="float-right-strong">{{ workorderInfo?.floor_no }} </strong>
+                          </p>
+                        </div>
+                    
+                        <div class="workorder-title-meta">
+                          <p>Items:
+                            <strong class="float-right-strong">{{ workorderInfo?.asset || '' }}</strong>
+                          </p>
+                        </div>
+                      </div>
+
+                      <div class="workorder-meta-container">
+                        <div class="workorder-title-meta">
+                          <p>Tools:
+                            <strong class="float-right-strong">{{ workorderInfo?.floor_no }} </strong>
+                          </p>
+                        </div>
+                    
+                        <div class="workorder-title-meta">
+                          <p>Tools:
+                            <strong class="float-right-strong">{{ workorderInfo?.asset || '' }}</strong>
+                          </p>
+                        </div>
+                      </div>
+                      <div class="workorder-meta-container">
+                        <div class="workorder-title-meta">
+                          <p>Service:
+                            <strong class="float-right-strong">{{ workorderInfo?.floor_no }} </strong>
+                          </p>
+                        </div>
+                    
+                        <div class="workorder-title-meta">
+                          <p>Service:
+                            <strong class="float-right-strong">{{ workorderInfo?.asset || '' }}</strong>
+                          </p>
+                        </div>
+                      </div>
+                      <div class="workorder-meta-container">
+                        <div class="workorder-title-meta">
+                          <p>Labour:
+                            <strong class="float-right-strong">{{ workorderInfo?.floor_no }} </strong>
+                          </p>
+                        </div>
+                    
+                        <div class="workorder-title-meta">
+                          <p>Labour:
+                            <strong class="float-right-strong">{{ workorderInfo?.asset || '' }}</strong>
+                          </p>
+                        </div>
+                      </div>
+
+                      <div class="workorder-meta-container">
+                        <div class="workorder-title-meta">
+                          <hr/>
+                        </div>
+                    
+                        <div class="workorder-title-meta">
+                          <hr/>
+                        </div>
+                      </div>
+                      <div class="workorder-meta-container">
+                        <div class="workorder-title-meta">
+                          <p><strong>Maintenance Cost</strong>
+                            <strong class="float-right-strong">00 AED </strong>
+                          </p>
+                        </div>
+                    
+                        <div class="workorder-title-meta">
+                          <p><strong>Estimated Cost</strong>
+                            <strong class="float-right-strong">00 AED </strong>
+                          </p>
+                        </div>
+                      </div>
+                      <div class="workorder-meta-container">
+                        <div class="workorder-title-meta">
+                          <hr/>
+                        </div> 
+                      </div>
+                    </div>
+              </div>
+
+               <!-- Comments -->
+               <div class="workorder-title-box"> 
+                 
+                     <div class="workorder-title-box">
+                      <div class="workorder-title-meta">
+                        <p><strong>Comments</strong></p> 
+                      </div> 
+                    </div>
+                    <div class="workorder-title-box">
+                      <div class="workorder-meta-container">
+                        <div class="workorder-title-meta">
+                        <article class="wo-v3-comment" *ngFor="let row of comments">
+                          <span class="wo-avatar">{{ initials(row.author) }}</span>
+                          <div class="wo-v3-comment__body">
+                            <div class="wo-v3-comment__meta">
+                              <strong>{{ row.author }}</strong>
+                              <span>{{ row.role }}</span>
+                              <span>{{ row.when }}</span>
+                              <span class="wo-v3-chip wo-v3-chip--warn" *ngIf="row.tag"><span class="wo-v3-chip__dot"></span>{{ row.tag }}</span>
+                            </div>
+                            <p class="wo-v3-comment__text">{{ row.text }}</p>
+                          </div>
+                        </article>
+                      </div>
+                      </div> 
+                    </div>
+              </div>
+                  <!-- Attachments -->
+                  <div class="workorder-title-box"> 
+                    <div class="workorder-title-meta">
+                      <hr/>
+                      </div> 
+                    <div class="workorder-title-box">
+                     <div class="workorder-title-meta">
+                       <p><strong>Attachments</strong></p> 
+                     </div> 
+                   </div>
+                   <div class="workorder-title-box">
+                     <div class="workorder-meta-container">
+                       <div class="workorder-title-meta" *ngFor="let row of attachments">
+                       <article class="wo-v3-comment" >
+                          <a href="{{row.file_path}}" target="_blank"><img src="{{row.file_path}}" width="50px" height="50px!important" /></a>
+                       </article>
+                     </div>
+                     </div> 
+                   </div>
+             </div>
+            </div>
+         
+          
+          </div> 
+ 
+
+        </div>
+        <!-- END PRINTABLE workorder DOCUMENT LAYOUT -->
+
+      </div>
+    </div>
+  </div>

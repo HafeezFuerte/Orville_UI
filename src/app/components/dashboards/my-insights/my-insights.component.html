@@ -113,18 +113,10 @@
             [stroke]="propertiesDonutOptions.stroke" [legend]="propertiesDonutOptions.legend"></apx-chart>
         </div>
         <div class="orville-legend orville-legend--plain">
-          <div class="orville-legend__row">
-            <span>Residential</span>
-            <span class="orville-legend__val">17</span>
-          </div>
-          <div class="orville-legend__row">
-            <span>Commercial</span>
-            <span class="orville-legend__val">0</span>
-          </div>
-          <div class="orville-legend__row">
-            <span>Mixed-use</span>
-            <span class="orville-legend__val">2</span>
-          </div>
+          <div class="orville-legend__row" *ngFor="let row of DonutData?.properties.slice(0,5)">
+            <span>{{row.type}}</span>
+            <span class="orville-legend__val">{{row.cnt}}</span>
+          </div> 
         </div>
       </div>
     </article>
@@ -139,28 +131,16 @@
             [stroke]="unitsDonutOptions.stroke" [legend]="unitsDonutOptions.legend"></apx-chart>
         </div>
         <div class="orville-legend">
-          <div class="orville-legend__row">
-            <div><span class="orville-legend__dot" style="background:#5347CE"></span> 1 BHK</div>
-            <span class="orville-legend__val">985</span>
-          </div>
-          <div class="orville-legend__row">
-            <div><span class="orville-legend__dot" style="background:#887CFD"></span> 2 BHK</div>
-            <span class="orville-legend__val">756</span>
-          </div>
-          <div class="orville-legend__row">
-            <div><span class="orville-legend__dot" style="background:#3B82F6"></span> 3 BHK</div>
-            <span class="orville-legend__val">758</span>
-          </div>
-          <div class="orville-legend__row">
-            <div><span class="orville-legend__dot" style="background:#14B8A6"></span> Studio</div>
-            <span class="orville-legend__val">456</span>
-          </div>
+          <div class="orville-legend__row" *ngFor="let row of DonutData?.units.slice(0,5)">
+            <span>{{row.type}}</span>
+            <span class="orville-legend__val">{{row.cnt}}</span>
+          </div> 
         </div>
       </div>
       <div class="orville-stats-bar">
-        <div><span>Occupied</span><strong>2319</strong></div>
-        <div><span>Vacant</span><strong>605</strong></div>
-        <div><span>Maintenance</span><strong>31</strong></div>
+        <div><span>Occupied</span><strong>{{highlightMetricsdata.occupied}}</strong></div>
+        <div><span>Vacant</span><strong>{{highlightMetricsdata.vacant}}</strong></div>
+        <div><span>Maintenance</span><strong>{{highlightMetricsdata.maintenance}}</strong></div>
       </div>
     </article>
 
@@ -174,28 +154,16 @@
             [stroke]="roomsDonutOptions.stroke" [legend]="roomsDonutOptions.legend"></apx-chart>
         </div>
         <div class="orville-legend">
-          <div class="orville-legend__row">
-            <div><span class="orville-legend__dot" style="background:#5347CE"></span> 1 BHK</div>
-            <span class="orville-legend__val">985</span>
-          </div>
-          <div class="orville-legend__row">
-            <div><span class="orville-legend__dot" style="background:#887CFD"></span> 2 BHK</div>
-            <span class="orville-legend__val">756</span>
-          </div>
-          <div class="orville-legend__row">
-            <div><span class="orville-legend__dot" style="background:#3B82F6"></span> 3 BHK</div>
-            <span class="orville-legend__val">758</span>
-          </div>
-          <div class="orville-legend__row">
-            <div><span class="orville-legend__dot" style="background:#14B8A6"></span> Studio</div>
-            <span class="orville-legend__val">456</span>
-          </div>
+          <div class="orville-legend__row" *ngFor="let row of DonutData?.rooms">
+            <span>{{row.type}}</span>
+            <span class="orville-legend__val">{{row.cnt}}</span>
+          </div> 
         </div>
       </div>
       <div class="orville-stats-bar">
-        <div><span>Occupied</span><strong>2319</strong></div>
-        <div><span>Vacant</span><strong>605</strong></div>
-        <div><span>Maintenance</span><strong>31</strong></div>
+        <div><span>Occupied</span><strong>{{highlightMetricsdata.room_occupied}}</strong></div>
+        <div><span>Vacant</span><strong>{{highlightMetricsdata.room_vacant}}</strong></div>
+        <div><span>Maintenance</span><strong>{{highlightMetricsdata.room_maintenance}}</strong></div>
       </div>
     </article>
 
@@ -204,15 +172,15 @@
       <div class="orville-park">
         <div class="orville-park__tile">
           <span>Occupied</span>
-          <strong>2319</strong>
+          <strong>{{parkingData[1]?.cnt}}</strong>
         </div>
         <div class="orville-park__tile">
           <span>Vacant</span>
-          <strong>605</strong>
+          <strong>{{parkingData[0]?.cnt}}</strong>
         </div>
         <div class="orville-park__tile">
           <span>Maintenance</span>
-          <strong>31</strong>
+          <strong>{{parkingData[2]?.cnt}}</strong>
         </div>
       </div>
     </article>

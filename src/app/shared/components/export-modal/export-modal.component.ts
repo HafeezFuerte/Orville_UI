@@ -31,6 +31,7 @@ export class ExportModalComponent implements OnInit, OnDestroy {
   endDate = '';
   selectedStatus: ExportStatusFilter = 'both';
   filterCondition = '';
+  rowCount: number | null = 5000;
   isExporting = false;
 
   readonly formats: { id: ExportFormat; label: string; ext: string; icon: string }[] = [
@@ -54,6 +55,7 @@ export class ExportModalComponent implements OnInit, OnDestroy {
         this.endDate = '';
         this.selectedStatus = 'both';
         this.filterCondition = cfg.filter_condition ?? '';
+        this.rowCount = 5000;
         this.isExporting = false;
         document.body.classList.add('ov-modal-open');
       } else {
@@ -90,6 +92,7 @@ export class ExportModalComponent implements OnInit, OnDestroy {
       return;
     }
 
+    const requestedRows = Number(this.rowCount);
     this.isExporting = true;
     this.exportService
       .executeExport(this.config, {
@@ -97,7 +100,8 @@ export class ExportModalComponent implements OnInit, OnDestroy {
         startDate: this.startDate,
         endDate: this.endDate,
         status: this.selectedStatus,
-        filter_condition: this.filterCondition || ''
+        filter_condition: this.filterCondition || '',
+        rowCount: requestedRows > 0 ? requestedRows : 5000
       })
       .subscribe({
         next: (res) => {

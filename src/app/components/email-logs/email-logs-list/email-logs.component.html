@@ -3,7 +3,7 @@
   <div class="flex flex-col gap-5 md:flex-row md:items-start md:justify-between page-header !py-4">
     <div>
       <h3 class="ov-page-title">Email Logs</h3>
-      <p class="ov-page-sub">View and manage all email logs ({{ totalLabel }} total).</p>
+      <p class="ov-page-sub">View and manage all email logs ({{ allRows.length }} total).</p>
     </div>
   </div>
 
@@ -33,74 +33,74 @@
           placeholder="Filter items by Subject"
           [(ngModel)]="searchQuery"
           (ngModelChange)="onSearch()" />
-      </div>
-      <div class="ov-toolbar__btns">
-        <button type="button" class="ov-btn ov-btn-toolbar" (click)="toggleDrawer(true)" data-tooltip="Filters">
-          <img src="assets/images/work-orders/filter.svg" alt="" width="18" height="18" />
-          Filters
-        </button>
-        <div class="relative" (click)="$event.stopPropagation()">
-          <button
-            type="button"
-            class="ov-btn ov-btn-toolbar"
-            (click)="toggleColumnDropdown($event)"
-            data-tooltip="Columns">
-            <img src="assets/images/work-orders/columns.svg" alt="" width="18" height="18" />
-            Columns
-          </button>
-          <div
-            *ngIf="showColumnDropdown"
-            class="absolute end-0 z-30 mt-1.5 flex min-w-[180px] flex-col gap-2 rounded-lg border border-defaultborder bg-white p-3 shadow-lg dark:bg-bodybg">
-            <label
-              class="mb-1 flex cursor-pointer items-center gap-2 border-b border-defaultborder pb-1.5 text-[10px] font-bold uppercase text-defaulttextcolor">
-              <input
-                type="checkbox"
-                [checked]="allColumnsSelected"
-                (change)="toggleAllColumns($event)"
-                class="h-3.5 w-3.5 rounded text-primary" />
-              Select All
-            </label>
-            <label
-              *ngFor="let col of tableColumns"
-              class="flex cursor-pointer items-center gap-2 text-xs text-textmuted hover:text-defaulttextcolor">
-              <input
-                type="checkbox"
-                [checked]="col.visible !== false"
-                (change)="toggleColumn(col.key)"
-                class="h-3.5 w-3.5 rounded text-primary" />
-              {{ col.label }}
-            </label>
-          </div>
-        </div>
-      </div>
+      </div> 
     </div>
 
     <div class="px-5 pb-5 pt-5">
-      <app-shared-table
-        [columns]="visibleColumns"
-        [data]="pagedRows"
-        [hasActions]="false"
-        [emptyMessage]="'No email logs found'"
-        [totalRecords]="totalRecords"
-        [pageSize]="pageSize"
-        [pageIndex]="pageNo"
-        [pageSizeOptions]="pageSizeOptions"
-        (pageChange)="onSharedTablePageChange($event)">
+      <app-shared-table [columns]="visibleColumns" [data]="allRows" [loading]="false"
+      [totalRecords]="totalRecords" [pageSizeOptions]="pageSizeOptions" [pageSize]="pageSize" [pageIndex]="pageNo"
+      (pageChange)="onSharedTablePageChange($event)"   [hasActions]="false" [showPaginator]="false">
         <ng-template #colTemplate let-row="row" let-col="col">
           <ng-container [ngSwitch]="col.key">
-            <ng-container *ngSwitchCase="'subject'">
-              <a href="javascript:void(0)" class="ov-link font-semibold" (click)="$event.preventDefault()">
-                {{ row.subject }}
-              </a>
-            </ng-container>
-            <ng-container *ngSwitchCase="'status'">
-              <span [class]="statusClass(row.status)">{{ row.status }}</span>
-            </ng-container>
+            <a   *ngSwitchCase="'code'" class="ov-link" href="javascript:void(0)"
+              (click)="navigateToDetail(row)">{{ row.code }}</a>
+            <a *ngSwitchCase="'subject'"  (click)="navigateToDetail(row)" class="ov-link" href="javascript:void(0)">{{ row.subject }}</a>
+            <span *ngSwitchCase="'priority'" class="tk-chip" [ngClass]="statusClass(row.priority)">
+              {{ row.priority }}
+            </span>
+            <span *ngSwitchCase="'status'" class="tk-chip" [ngClass]="statusClass(row.status)">
+              {{ row.status }}
+            </span> 
+            <span *ngSwitchDefault>{{ row[col.key] }}</span>
           </ng-container>
         </ng-template>
       </app-shared-table>
     </div>
+    <app-ov-paginator
+    [totalRecords]="totalRecords"
+    [pageSize]="pageSize"
+    [pageIndex]="pageNo"
+    [pageSizeOptions]="pageSizeOptions"
+    (pageChange)="onPaginatorChange($event)">
+  </app-ov-paginator>
   </div>
 </div>
-
+<div class="wo-v3-modal" *ngIf="showDetailModal" role="dialog" aria-modal="true" aria-labelledby="wo-assign-modal-title"
+    (click)="closeDetailModal()">
+    <div class="wo-v3-modal__stack" (click)="$event.stopPropagation()">
+      <button type="button" class="wo-v3-modal__close" (click)="closeDetailModal()" aria-label="Close">
+        <img src="assets/images/work-order-detail/v3/plus-close.svg" alt="" width="20" height="20" />
+      </button>
+      <div class="wo-v3-modal__card">
+        <div class="wo-v3-modal__head wo-v3-modal__head--stack">
+          <h2 id="wo-assign-modal-title" class="wo-v3-modal__title">{{selectedRow?.subject}}</h2> 
+        </div>
+        <div class="wo-v3-modal__divider"></div>
+        <div class="wo-v3-modal__body wo-v3-modal__body--compact">
+          <label class="wo-v3-modal__field">
+            <span class="wo-v3-modal__label">To Address</span>
+            <div class="wo-v3-modal__select">
+              <span class="wo-v3-modal__label">{{selectedRow?.to_address}}</span>
+            </div>
+          </label>
+          <label class="wo-v3-modal__field">
+            <span class="wo-v3-modal__label">Bcc Address</span>
+            <div class="wo-v3-modal__select">
+              <span class="wo-v3-modal__label">{{selectedRow?.bcc_address}}</span>
+            </div>
+          </label>
+          <label class="wo-v3-modal__field">
+            <span class="wo-v3-modal__label">Body</span>
+            <div class="wo-v3-modal__select">
+              <span class="wo-v3-modal__label" [innerHTML]="selectedRow?.str_body"></span>
+            </div>
+          </label>
+          <div class="wo-v3-modal__divider"></div> 
+        </div>
+        <div class="wo-v3-modal__foot">
+          <button type="button" class="wo-v3-btn" (click)="closeDetailModal()">Cancel</button>  
+        </div>
+      </div>
+    </div>
+  </div>
 <app-filter-drawer [(isOpen)]="showFilterDrawer" (apply)="onSearch()"></app-filter-drawer>

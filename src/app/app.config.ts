@@ -10,7 +10,7 @@ import { AngularFireDatabaseModule } from '@angular/fire/compat/database';
 import { AngularFirestoreModule } from '@angular/fire/compat/firestore';
 import { SweetAlert2Module } from '@sweetalert2/ngx-sweetalert2';
 import { ToastrModule } from 'ngx-toastr';
-import { provideHttpClient, withInterceptors } from '@angular/common/http';
+import { provideHttpClient, withInterceptors,withInterceptorsFromDi } from '@angular/common/http';
 import { loaderInterceptor } from './services/loader.interceptor';
 import { TranslateModule } from "@ngx-translate/core";
 import { MatPaginatorIntl } from '@angular/material/paginator';
@@ -21,12 +21,19 @@ import { provideStore } from '@ngrx/store';
 import { commonReducer } from './components/common/store/common-payload/common.reducer';
 import { authReducer } from './components/common/store/login-auth-params/auth.reducer';
 import { metaReducers } from './components/common/store/login-auth-params/meta-reducers';
+import { AuthInterceptor } from './auth.interceptor';
+import { HTTP_INTERCEPTORS } from '@angular/common/http'; 
 export const appConfig: ApplicationConfig = {
-  providers: [provideRouter(App_Route, withInMemoryScrolling({ scrollPositionRestoration: 'enabled' })), RouterOutlet, provideHttpClient(withInterceptors([loaderInterceptor])), ColorPickerModule, ColorPickerService, provideAnimations(), AngularFireModule,
+  providers: [provideRouter(App_Route, withInMemoryScrolling({ scrollPositionRestoration: 'enabled' })), RouterOutlet, provideHttpClient(withInterceptors([loaderInterceptor]),withInterceptorsFromDi()), ColorPickerModule, ColorPickerService, provideAnimations(), AngularFireModule,
     AngularFireDatabaseModule,
     AngularFirestoreModule,
     AngularFireAuthModule,
   { provide: MatPaginatorIntl, useClass: CustomPaginatorIntl },
+  {
+    provide: HTTP_INTERCEPTORS,
+    useClass: AuthInterceptor,
+    multi: true
+  },
   provideStore(
    {common: commonReducer,
     auth: authReducer

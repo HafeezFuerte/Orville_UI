@@ -347,7 +347,7 @@ export class CreateWorkOrderComponent implements OnInit {
 
             this.selectedCommonArea = data.common_area || null;
             this.selectedCategory = data.maintenance_category || null;
-            this.loadmasters(2, 31, 'subcategories',String(this.selectedCategory)); 
+            this.loadmasters(2, 53, 'subcategories',String(this.selectedCategory)); 
              
 
             this.selectedDurationType = data.estimation_duration_type || null;

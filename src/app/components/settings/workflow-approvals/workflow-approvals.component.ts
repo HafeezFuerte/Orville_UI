@@ -35,6 +35,7 @@ export class WorkflowApprovalsComponent implements OnInit {
   currentUser = this.commonService.getCurrentUser();
   screens = ['Leases', 'Workorder', 'Invoices', 'Quotations', 'Expenses', 'Property'];
   users: any[] = [];
+  allusers: any[] = [];
   saved = false;
   private savedTimer: ReturnType<typeof setTimeout> | null = null;
 
@@ -113,7 +114,17 @@ export class WorkflowApprovalsComponent implements OnInit {
   get approvalPathLabels(): string[] {
     return this.workflowLevels.map((level) => this.getUserLabel(level.userId));
   }
-
+  onSearch(event:string ) { 
+    this.users = this.allusers;
+    const searchTerm = event.toLowerCase();  
+    if (!searchTerm) {
+      this.users = this.allusers
+    } else {
+     this.users = this.allusers.filter((item:any) => 
+        item.name.toLowerCase().includes(searchTerm)
+      );
+    }
+  }
   fetchUsers() {
     this.common_TabsService.getMasterByType({
       typeId: 19,
@@ -128,6 +139,7 @@ export class WorkflowApprovalsComponent implements OnInit {
             code: String(u.code || u.id || u.user_code || ''),
             name: u.name + ' - ' + u.role_name
           }));
+          this.allusers=this.users;
         }
       },
       error: (err) => {

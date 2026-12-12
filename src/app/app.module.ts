@@ -1,22 +1,12 @@
-import { NgModule } from '@angular/core';
-import { SidebarComponent } from './shared/components/sidebar/sidebar.component';
+import { NgModule } from '@angular/core'; 
 import { CommonModule } from '@angular/common';
 import { RouterModule } from '@angular/router';
-import { SimplebarAngularModule } from 'simplebar-angular';
-import { HeaderComponent } from './shared/components/header/header.component';
-import { FooterComponent } from './shared/components/footer/footer.component';
-import { FormsModule, ReactiveFormsModule } from '@angular/forms';
-import { SwitcherComponent } from './shared/components/switcher/switcher.component';
-import { ColorPickerModule, ColorPickerService } from 'ngx-color-picker';
-import { PageHeaderComponent } from './shared/components/page-header/page-header.component';
-import { AuthenticationLayoutComponent } from './shared/layouts/authentication-layout/authentication-layout.component';
-import { TabToTopComponent } from './shared/components/tab-to-top/tab-to-top.component';
-import { HoverEffectSidebarDirective } from './shared/directives/hover-effect-sidebar.directive';
-import { FullscreenDirective } from './shared/directives/fullscreen.directive';
-import { LandingSwitcherComponent } from './shared/components/landing-switcher/landing-switcher.component';
-import { LandingLayoutComponent } from './shared/layouts/landing-layout/landing-layout.component';
-import { NgxColorsModule } from 'ngx-colors';
+import { SimplebarAngularModule } from 'simplebar-angular'; 
+import { FormsModule, ReactiveFormsModule } from '@angular/forms'; 
+import { ColorPickerModule, ColorPickerService } from 'ngx-color-picker'; 
 import { TranslateModule, TranslateLoader } from "@ngx-translate/core";
+import { AuthInterceptor } from './auth.interceptor';
+import { HTTP_INTERCEPTORS } from '@angular/common/http';
 @NgModule({
     declarations: [
     ],
@@ -33,7 +23,11 @@ import { TranslateModule, TranslateLoader } from "@ngx-translate/core";
     ],
     exports: [
     ],
-    providers: [ColorPickerService, TranslateModule],
+    providers: [ColorPickerService, TranslateModule,{
+        provide: HTTP_INTERCEPTORS,
+        useClass: AuthInterceptor,
+        multi: true
+      }],
 })
 
 export class AppModule { }

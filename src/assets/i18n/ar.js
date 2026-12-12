@@ -1238,8 +1238,10 @@ export const locale = {
         "errFailedToSaveParking": "فشل في حفظ موقف السيارات."
       },
       "common": {
-        "lblApprove": "Approve",
-        "lblReject": "Reject",
+       
+        "lblUnit": "الوحدة",
+        "lblApprove": "موافقة",
+        "lblReject": "رفض",
         "lblDone": "تم",
         "btnDone": "تم",
         "lblValidationError": "خطأ في التحقق",

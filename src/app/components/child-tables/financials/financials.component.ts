@@ -157,7 +157,7 @@ export class FinancialsComponent implements OnInit, OnChanges {
       this.expandedInvoiceId = this.invoices[0].invoicecode || this.invoices[0].id || 0;
     }
   }
-  onRadioChange(){
+  onRadioChange(){ 
     if(this.receivepayment.receivefull==1)
     {
       this.receivepayment.Amount=this.selectedReceipt.amt;
