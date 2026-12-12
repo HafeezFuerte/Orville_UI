@@ -871,3 +871,87 @@ Seamless bulk import for Property, Unit, Room, Tenant, Landlord, Support Technic
 
 ### Supersedes
 â€”
+
+---
+
+## DEC-20261207-001 — Create Inventory Request is a dedicated page (not item create)
+
+Date: 2026-12-07
+Agent: Cursor
+Status: Active
+
+### Context
+Portals Figma canvas `397:12340` includes WO Create Inventory Request page `154:7453`. The app already has `facility/inventory/create` for creating inventory *items*.
+
+### Decision
+Implement Create Inventory Request as `/facility/inventory/requests/create` (standalone component). Keep item create at `inventory/create`. Wire WO Detail Create Inventory Request to the new route with WO query params. Submit stays UI-only until an API exists.
+
+### Reason
+Figma models a WO-linked request form (line items, storeroom, settings), not the item master form.
+
+### Consequences
+Two inventory create entry points. Optional follow-up: Inventory Requests list `183:7621`.
+
+### Related files
+- `src/app/components/facility/inventory/create-inventory-request/`
+- `src/app/components/facility/facility.routes.ts`
+- `src/app/components/facility/work-orders/work-order-detail/work-order-detail.component.ts`
+
+### Supersedes
+—
+
+---
+
+## DEC-20261207-002 — Inventory is a top-level sidebar menu (not under Facility)
+
+Date: 2026-12-07
+Agent: Cursor
+Status: Active
+
+### Context
+Portals Figma shows Inventory as its own expandable nav (after Facility) with Storeroom / Item Types / Items / Tool Types / Tools / Inventory Requests / Services / Item Transactions / Tool Transactions / Stock Transfer. The app previously had a single Parts/Inventory link under Facility.
+
+### Decision
+Promote Inventory to a top-level `sub` menu via `ensureInventoryMenu`, strip Parts/Inventory from Facility children, and route Inventory Requests to a dedicated list page. Remaining children use titled placeholder routes until their frames are implemented.
+
+### Reason
+Match Figma IA and support Create/List Inventory Request flows without conflating item master data.
+
+### Consequences
+`/facility/inventory` redirects to `items`. Active Inventory Requests child uses accent-light/gold styling.
+
+### Related files
+- `src/app/shared/components/sidebar/sidebar.component.{ts,scss}`
+- `src/app/components/facility/facility.routes.ts`
+- `src/app/components/facility/inventory/inventory-requests-list/`
+
+### Supersedes
+—
+
+---
+
+## DEC-20261212-001 — Tools Create page derived (no Figma create frame)
+
+Date: 2026-12-12
+Agent: Cursor
+Status: Active
+
+### Context
+Portals Label · 12 provides Tools list (357:10831) and Tool Details Summary/Transactions (357:11315 / 357:11901) but no dedicated Create Tool frame. User asked for add/create/detail.
+
+### Decision
+Ship Create Tool at `/facility/inventory/tools/create` using the same field set as Tool Information on the detail left panel (Name, Description, Tool Type, Storeroom, Rate Per Hour, Minimum Quantity, Cost Type, Individually Tracked) plus Photo upload, matching Create Tool Type / Create Item Type chrome.
+
+### Reason
+Keep Inventory CRUD parity without inventing fields Figma does not show on Tool Details.
+
+### Consequences
+Create is demo UI only; Edit Tool on detail navigates to create for now. No Images card on Tool Details (unlike Item/Tool Types).
+
+### Related files
+- `src/app/components/facility/inventory/create-tool/`
+- `src/app/components/facility/inventory/tool-list/`
+- `src/app/components/facility/inventory/tool-detail/`
+
+### Supersedes
+—

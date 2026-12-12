@@ -1,0 +1,253 @@
+<!-- Service Details — Figma Portals 359:12159 / 359:12629 -->
+<div class="flex flex-col gap-4 page-header !py-4 md:flex-row md:items-start md:justify-between">
+  <div class="flex items-start gap-4">
+    <button type="button" class="ov-back" (click)="goBack()" title="Back to Services" aria-label="Back">
+      <img src="assets/images/inventory-request/arrow-left.svg" alt="" width="24" height="24" />
+    </button>
+    <div>
+      <h3 class="ov-page-title">Service Details</h3>
+      <p class="ov-page-sub mt-1">
+        Inventory / Services /
+        <span class="ov-page-sub__current">Service Details</span>
+      </p>
+    </div>
+  </div>
+  <div class="sv-header-actions">
+    <button type="button" class="ov-btn ov-btn-primary !h-10" (click)="openAddVendors()">Add Vendors</button>
+  </div>
+</div>
+
+<div class="ov-detail-layout sv-detail-layout">
+  <aside class="ov-detail-layout__left sv-detail-layout__left">
+    <div class="ov-detail-side">
+      <div class="sv-hero">
+        <span class="sv-hero__icon" aria-hidden="true">
+          <img src="assets/images/work-order-detail/v3/clipboard.svg" alt="" width="20" height="20" />
+        </span>
+        <div class="min-w-0">
+          <h4 class="ov-detail-side__title !text-[15px]">{{ name }}</h4>
+          <p class="sv-hero__sub">{{ serviceLabel }}</p>
+        </div>
+      </div>
+
+      <div class="sv-hero-actions">
+        <button type="button" class="sv-hero-actions__btn sv-hero-actions__btn--arrow" (click)="goEdit()">
+          Edit Service
+          <img src="assets/images/inventory-detail/arrow-right.svg" alt="" width="14" height="14" />
+        </button>
+      </div>
+
+      <div class="ov-detail-side__rule"></div>
+      <h6 class="ov-detail-side__section-title">Service Information</h6>
+
+      <div class="sv-sub-card">
+        <div class="sv-sub-card__head">
+          <h6 class="sv-sub-card__title">Basic Information</h6>
+        </div>
+        <div class="sv-sub-card__body">
+          <div class="ov-kv"><span class="ov-kv__label">ID:</span><span class="ov-kv__value">{{ serviceId }}</span></div>
+          <div class="ov-kv"><span class="ov-kv__label">Name:</span><span class="ov-kv__value">{{ name }}</span></div>
+          <div class="ov-kv"><span class="ov-kv__label">Description:</span><span class="ov-kv__value">{{ description }}</span></div>
+          <div class="ov-kv"><span class="ov-kv__label">Duration (Hr):</span><span class="ov-kv__value">{{ durationHr }}</span></div>
+          <div class="ov-kv"><span class="ov-kv__label">Status:</span><span class="ov-kv__value">{{ status }}</span></div>
+        </div>
+      </div>
+
+      <div class="sv-sub-card">
+        <div class="sv-sub-card__head">
+          <h6 class="sv-sub-card__title">Pricing</h6>
+        </div>
+        <div class="sv-sub-card__body">
+          <div class="ov-kv"><span class="ov-kv__label">Payment Type:</span><span class="ov-kv__value">{{ paymentType }}</span></div>
+          <div class="ov-kv"><span class="ov-kv__label">Buying Price:</span><span class="ov-kv__value">{{ buyingPrice }}</span></div>
+          <div class="ov-kv"><span class="ov-kv__label">Selling Price:</span><span class="ov-kv__value">{{ sellingPrice }}</span></div>
+        </div>
+      </div>
+
+      <div class="sv-sub-card">
+        <div class="sv-sub-card__head">
+          <h6 class="sv-sub-card__title">Dates</h6>
+        </div>
+        <div class="sv-sub-card__body">
+          <div class="ov-kv"><span class="ov-kv__label">Created:</span><span class="ov-kv__value">{{ created }}</span></div>
+          <div class="ov-kv"><span class="ov-kv__label">Created By:</span><span class="ov-kv__value">{{ createdBy }}</span></div>
+          <div class="ov-kv"><span class="ov-kv__label">Modified:</span><span class="ov-kv__value">{{ modified }}</span></div>
+          <div class="ov-kv"><span class="ov-kv__label">Modified By:</span><span class="ov-kv__value">{{ modifiedBy }}</span></div>
+        </div>
+      </div>
+
+      <div class="sv-sub-card">
+        <div class="sv-sub-card__head">
+          <h6 class="sv-sub-card__title">Custom Fields</h6>
+        </div>
+        <div class="sv-sub-card__body">
+          <p class="sv-sub-card__empty m-0">No value set</p>
+        </div>
+      </div>
+    </div>
+  </aside>
+
+  <div class="ov-detail-layout__right sv-detail-layout__right flex flex-col gap-5 min-w-0">
+    <div class="sv-tabs">
+      <button type="button" class="sv-tabs__btn" [class.is-active]="activeTab === 'summary'"
+        (click)="setTab('summary')">Summary</button>
+      <button type="button" class="sv-tabs__btn" [class.is-active]="activeTab === 'vendors'"
+        (click)="setTab('vendors')">Vendors</button>
+    </div>
+
+    <div *ngIf="activeTab === 'summary'" class="sv-tab-panel flex flex-col gap-5">
+      <div class="sv-kpi-row sv-kpi-row--4">
+        <article class="sv-kpi">
+          <div class="sv-kpi__cell">
+            <strong class="sv-kpi__value">{{ durationHr }}</strong>
+            <span class="sv-kpi__meta">Duration (Hr)</span>
+          </div>
+        </article>
+        <article class="sv-kpi">
+          <div class="sv-kpi__cell">
+            <strong class="sv-kpi__value">{{ paymentType }}</strong>
+            <span class="sv-kpi__meta">Payment Type</span>
+          </div>
+        </article>
+        <article class="sv-kpi">
+          <div class="sv-kpi__cell">
+            <strong class="sv-kpi__value">{{ buyingPrice }}</strong>
+            <span class="sv-kpi__meta">Buying Price</span>
+          </div>
+          <div class="sv-kpi__cell">
+            <strong class="sv-kpi__value">{{ sellingPrice }}</strong>
+            <span class="sv-kpi__meta">Selling Price</span>
+          </div>
+        </article>
+        <article class="sv-kpi">
+          <div class="sv-kpi__cell">
+            <strong class="sv-kpi__value">{{ vendorsLabel }}</strong>
+            <span class="sv-kpi__meta">Vendors</span>
+          </div>
+          <div class="sv-kpi__cell">
+            <strong class="sv-kpi__value">{{ status }}</strong>
+            <span class="sv-kpi__meta">Status</span>
+          </div>
+        </article>
+      </div>
+
+      <div class="sv-section-head">
+        <h5 class="sv-section-head__title">Notes &amp; Documents</h5>
+      </div>
+
+      <section class="sv-notes-card bg-white dark:bg-bodybg">
+        <div class="sv-notes-card__tabs">
+          <button type="button" class="sv-notes-card__tab" [class.is-active]="notesTab === 'notes'"
+            (click)="setNotesTab('notes')">Notes</button>
+          <button type="button" class="sv-notes-card__tab" [class.is-active]="notesTab === 'documents'"
+            (click)="setNotesTab('documents')">Documents</button>
+        </div>
+        <div class="sv-notes-card__empty" *ngIf="notesTab === 'notes'">
+          <span class="sv-notes-card__icon" aria-hidden="true">
+            <img src="assets/images/work-order-detail/v3/chat.svg" alt="" width="26" height="26" />
+          </span>
+          <div class="sv-notes-card__copy">
+            <strong>No notes added yet</strong>
+            <p>Start jotting down your notes here.</p>
+            <button type="button" class="sv-notes-card__add">
+              <img src="assets/images/work-order-detail/v3/chat.svg" alt="" width="14" height="14" />
+              Add Note
+            </button>
+          </div>
+        </div>
+        <div class="sv-notes-card__empty" *ngIf="notesTab === 'documents'">
+          <span class="sv-notes-card__icon" aria-hidden="true">
+            <img src="assets/images/inventory-request/folder.svg" alt="" width="26" height="26" />
+          </span>
+          <div class="sv-notes-card__copy">
+            <strong>No documents uploaded</strong>
+            <p>Attach contracts, scopes, or photos here.</p>
+            <button type="button" class="sv-notes-card__add">
+              <img src="assets/images/inventory-request/plus.svg" alt="" width="14" height="14" />
+              Add Document
+            </button>
+          </div>
+        </div>
+      </section>
+    </div>
+
+    <div *ngIf="activeTab === 'vendors'" class="sv-tab-panel flex flex-col gap-5">
+      <section class="sv-empty-card bg-white dark:bg-bodybg">
+        <span class="sv-empty-card__icon" aria-hidden="true">
+          <img src="assets/images/work-order-detail/v3/clipboard.svg" alt="" width="28" height="28" />
+        </span>
+        <strong class="sv-empty-card__title">No vendors added yet</strong>
+        <p class="sv-empty-card__copy">No vendor has been associated with this service yet.</p>
+        <button type="button" class="sv-btn sv-btn--primary" (click)="openAddVendors()">
+          <img src="assets/images/inventory-request/plus.svg" alt="" width="14" height="14" />
+          Add Vendors
+        </button>
+      </section>
+    </div>
+  </div>
+</div>
+
+<!-- Popup — Service Add Vendors · Figma 360:11785 -->
+<div
+  *ngIf="showAddVendors"
+  class="ov-modal-backdrop sv-popup-backdrop"
+  role="dialog"
+  aria-modal="true"
+  aria-labelledby="svAddVendorsTitle"
+  (click)="closeAddVendors()">
+  <div class="ov-modal-stack sv-popup-stack" (click)="$event.stopPropagation()">
+    <button type="button" class="ov-modal__float-close" (click)="closeAddVendors()" aria-label="Close">
+      <img src="assets/images/common/close-plus.svg" alt="" width="20" height="20" class="ov-ico-x" />
+    </button>
+    <div class="ov-modal sv-popup-modal">
+      <div class="ov-modal__header sv-popup-header">
+        <h4 class="ov-modal__title" id="svAddVendorsTitle">Add Vendors</h4>
+        <p class="ov-modal__sub sv-popup-sub">{{ addVendorsSubtitle }}</p>
+      </div>
+      <div class="ov-modal__body sv-popup-body">
+        <div class="sv-vendor-grid__head">
+          <span class="sv-vendor-grid__label sv-vendor-grid__label--vendor">
+            Vendor <em>*</em>
+          </span>
+          <span class="sv-vendor-grid__label sv-vendor-grid__label--price">Price</span>
+          <span class="sv-vendor-grid__spacer" aria-hidden="true"></span>
+        </div>
+
+        <div class="sv-vendor-grid__row" *ngFor="let line of vendorLines; let i = index">
+          <ng-select
+            class="sv-vendor-select"
+            [items]="vendorOptions"
+            [(ngModel)]="line.vendor"
+            [name]="'vendor_' + i"
+            placeholder="Select Vendor"
+            appendTo="body">
+          </ng-select>
+          <div class="sv-price-input">
+            <input
+              type="text"
+              [(ngModel)]="line.price"
+              [name]="'price_' + i"
+              placeholder="Enter Price" />
+            <span class="sv-price-input__tag">AED</span>
+          </div>
+          <button
+            type="button"
+            class="sv-remove-btn"
+            (click)="removeVendorLine(i)"
+            aria-label="Remove vendor row">
+            <img src="assets/images/common/close-plus.svg" alt="" width="16" height="16" class="ov-ico-x" />
+          </button>
+        </div>
+
+        <button type="button" class="sv-add-line" (click)="addVendorLine()">
+          <img src="assets/images/inventory-request/plus.svg" alt="" width="14" height="14" />
+          Add
+        </button>
+      </div>
+      <div class="ov-modal__footer sv-popup-footer">
+        <button type="button" class="ov-btn ov-btn-ghost" (click)="closeAddVendors()">Cancel</button>
+        <button type="button" class="ov-btn ov-btn-primary" (click)="saveVendors()">Save</button>
+      </div>
+    </div>
+  </div>
+</div>

@@ -1,0 +1,84 @@
+<!-- Tool Types list — Figma Portals 354:10283 -->
+<div class="tt-list">
+  <div class="tt-list__header">
+    <div class="tt-list__titles">
+      <h1>Tool Types</h1>
+      <p class="tt-list__subtitle">
+        Categorize and specify tool types to maintain a tool master across the organization
+      </p>
+    </div>
+    <button type="button" class="tt-btn tt-btn--primary" (click)="createToolType()">
+      <img src="assets/images/inventory-request/plus.svg" alt="" width="16" height="16" />
+      Add Tool Type
+    </button>
+  </div>
+
+  <section class="tt-panel">
+    <div class="tt-toolbar">
+      <label class="tt-search">
+        <img src="assets/images/inventory-request/search.svg" alt="" width="16" height="16" />
+        <input type="text" [(ngModel)]="searchQuery" placeholder="Search tool types" />
+      </label>
+      <button type="button" class="tt-column-btn">
+        <img src="assets/images/inventory-detail/filter.svg" alt="" width="16" height="16" />
+        Column
+      </button>
+    </div>
+
+    <div class="tt-table">
+      <div class="tt-table__head">
+        <div class="tt-col tt-col--id">ID</div>
+        <div class="tt-col tt-col--name">Tool Name</div>
+        <div class="tt-col tt-col--code">Tool Code</div>
+        <div class="tt-col tt-col--price">Selling Price</div>
+        <div class="tt-col tt-col--cat">Category</div>
+        <div class="tt-col tt-col--qty">Current Qty</div>
+        <div class="tt-col tt-col--issued">Last Issued</div>
+      </div>
+
+      <div
+        class="tt-table__row"
+        *ngFor="let row of filteredRows"
+        role="button"
+        tabindex="0"
+        (click)="openDetail(row.id)"
+        (keydown.enter)="openDetail(row.id)">
+        <div class="tt-col tt-col--id" (click)="$event.stopPropagation()">
+          <a class="tt-link" href="javascript:void(0)" (click)="openDetail(row.id)">#{{ row.id }}</a>
+        </div>
+        <div class="tt-col tt-col--name" (click)="$event.stopPropagation()">
+          <a class="tt-link" href="javascript:void(0)" (click)="openDetail(row.id)">{{ row.toolName }}</a>
+        </div>
+        <div class="tt-col tt-col--code" [class.text-textmuted]="row.toolCode === 'N/A'">{{ row.toolCode }}</div>
+        <div class="tt-col tt-col--price" [class.text-textmuted]="row.sellingPrice === 'N/A'">{{ row.sellingPrice }}</div>
+        <div class="tt-col tt-col--cat">
+          <span *ngIf="row.category !== 'N/A'" class="tt-cat-pill">{{ row.category }}</span>
+          <span *ngIf="row.category === 'N/A'" class="text-textmuted">N/A</span>
+        </div>
+        <div class="tt-col tt-col--qty">{{ row.currentQty }}</div>
+        <div class="tt-col tt-col--issued" [class.text-textmuted]="row.lastIssued === 'N/A'">{{ row.lastIssued }}</div>
+      </div>
+    </div>
+
+    <div class="tt-foot">
+      <div class="tt-foot__meta">
+        <span class="tt-foot__label">Show</span>
+        <div class="tt-foot__size">
+          <select [(ngModel)]="pageSize">
+            <option [ngValue]="10">10</option>
+            <option [ngValue]="25">25</option>
+            <option [ngValue]="50">50</option>
+          </select>
+          <img src="assets/images/inventory-request/chevron.svg" alt="" width="14" height="14" />
+        </div>
+        <span>Showing {{ startRecord }} to {{ endRecord }} of {{ demoTotalRecords | number }} records</span>
+      </div>
+      <div class="tt-foot__nav">
+        <span>Page 1 of {{ demoTotalPages }}</span>
+        <button type="button" class="tt-page-btn" disabled aria-label="Previous page">‹</button>
+        <button type="button" class="tt-page-btn tt-page-btn--active" aria-current="page">1</button>
+        <button type="button" class="tt-page-btn" aria-label="Next page">›</button>
+      </div>
+    </div>
+  </section>
+</div>

@@ -1,325 +1,600 @@
-<!-- Inventory Detail — Figma 3137:116521 / 3144:124681 / 3147:127162 / 3147:129642
-     Add Inventory Lines modal — Figma 3138:122572 -->
-<div class="flex flex-col gap-4 page-header !py-4 md:flex-row md:items-start md:justify-between">
-  <div class="flex items-start gap-4">
-    <button type="button" class="ov-back" (click)="goBack()" title="Back to Inventory" aria-label="Back">
-      <img src="assets/images/common/arrow-narrow-left.svg" alt="" width="24" height="24" />
-    </button>
-    <div>
-      <h3 class="ov-page-title">Inventory Details</h3>
-      <p class="ov-page-sub mt-1">
-        Facility / Inventory /
-        <span class="ov-page-sub__current">Inventory Details</span>
-      </p>
+<!-- Item Details — Figma Portals 351:9963 Summary · 351:10593 Transactions -->
+<div class="idetail">
+  <header class="idetail__header page-header !py-4">
+    <div class="idetail__header-left">
+      <button type="button" class="ov-back" (click)="goBack()" aria-label="Back to Items">
+        <img src="assets/images/inventory-request/arrow-left.svg" alt="" width="24" height="24" />
+      </button>
+      <div>
+        <h3 class="ov-page-title">Item Details</h3>
+        <p class="ov-page-sub mt-1">
+          Inventory / Items /
+          <span class="ov-page-sub__current">Item Details</span>
+        </p>
+      </div>
     </div>
-  </div>
-  <button *appHasPermission="['EditInventory', 'EditItem', 'EditParts', 'edit']" type="button" class="ov-btn ov-btn-primary" (click)="goEdit()">{{ 'web.facility.inventory.editItem' | translate }}</button>
-</div>
-
-<div class="ov-detail-layout">
-  <div class="ov-detail-layout__left">
-    <div class="ov-detail-side">
-
-      <div class="ov-detail-side__hero">
-        <div>
-          <h4 class="ov-detail-side__title">{{ item.itemName }}</h4>
-          <p class="ov-detail-side__email">Order #{{ item.id }}</p>
-        </div>
-        <div class="ov-detail-side__actions">
-          <button type="button" class="ov-detail-side__action">{{ 'web.facility.inventory.viewActivity' | translate }}</button>
-          <button *appHasPermission="['EditInventory', 'EditItem', 'EditParts', 'edit']" type="button" class="ov-detail-side__action ov-detail-side__action--emphasis" (click)="goEdit()">{{ 'web.facility.inventory.editItem' | translate }}</button>
-        </div>
-      </div>
-
-      <div class="ov-detail-side__rule"></div>
-      <h6 class="ov-detail-side__section-title">Item Information</h6>
-
-      <div class="ov-detail-panel">
-        <div class="ov-detail-panel__head">
-          <h6 class="ov-detail-panel__title">Basic Information</h6>
-        </div>
-        <div class="ov-detail-panel__body">
-          <div class="ov-kv"><span class="ov-kv__label">ID:</span><span class="ov-kv__value">{{ item.id }}</span></div>
-          <div class="ov-kv"><span class="ov-kv__label">Item Name:</span><span class="ov-kv__value">{{ item.itemName }}</span></div>
-          <div class="ov-kv"><span class="ov-kv__label">Part Number:</span><span class="ov-kv__value">{{ item.partNumber }}</span></div>
-          <div class="ov-kv"><span class="ov-kv__label">Category:</span><span class="ov-kv__value">{{ item.category }}</span></div>
-          <div class="ov-kv"><span class="ov-kv__label">Subcategory:</span><span class="ov-kv__value">{{ item.subcategory }}</span></div>
-          <div class="ov-kv"><span class="ov-kv__label">Stock Type:</span><span [ngClass]="stockClass(item.stockType)">{{ item.stockType }}</span></div>
-          <div class="ov-kv ov-kv--stack"><span class="ov-kv__label">Description:</span><span class="ov-kv__value">{{ item.description }}</span></div>
-        </div>
-      </div>
-
-      <div class="ov-detail-panel">
-        <div class="ov-detail-panel__head">
-          <h6 class="ov-detail-panel__title">Quantity &amp; Cost</h6>
-        </div>
-        <div class="ov-detail-panel__body">
-          <div class="ov-kv"><span class="ov-kv__label">Item Cost:</span><span class="ov-kv__value">{{ item.itemCost }}</span></div>
-          <div class="ov-kv"><span class="ov-kv__label">Item Quantity:</span><span class="ov-kv__value">{{ item.itemQuantity }}</span></div>
-          <div class="ov-kv"><span class="ov-kv__label">Quantity Threshold:</span><span class="ov-kv__value">{{ item.quantityThreshold }}</span></div>
-          <div class="ov-kv"><span class="ov-kv__label">Same Cost:</span><span class="ov-kv__value">{{ item.sameCost ? 'Yes' : 'No' }}</span></div>
-        </div>
-      </div>
-
-      <div class="ov-detail-panel">
-        <div class="ov-detail-panel__head">
-          <h6 class="ov-detail-panel__title">Dates</h6>
-        </div>
-        <div class="ov-detail-panel__body">
-          <div class="ov-kv"><span class="ov-kv__label">Placed Date:</span><span class="ov-kv__value">{{ item.placedDate }}</span></div>
-          <div class="ov-kv"><span class="ov-kv__label">Expiration Date:</span><span class="ov-kv__value">{{ item.expirationDate }}</span></div>
-        </div>
-      </div>
-
-      <div class="ov-detail-panel">
-        <div class="ov-detail-panel__head">
-          <h6 class="ov-detail-panel__title">Additional Details</h6>
-        </div>
-        <div class="ov-detail-panel__body">
-          <div class="ov-kv"><span class="ov-kv__label">Category:</span><span class="ov-kv__value">{{ item.category }}</span></div>
-          <div class="ov-kv"><span class="ov-kv__label">Created:</span><span class="ov-kv__value">{{ item.created }}</span></div>
-          <div class="ov-kv"><span class="ov-kv__label">Last Updated:</span><span class="ov-kv__value">{{ item.lastUpdated }}</span></div>
-        </div>
-      </div>
-
-      <div class="ov-detail-panel">
-        <div class="ov-detail-panel__head">
-          <h6 class="ov-detail-panel__title">Custom Fields</h6>
-        </div>
-        <div class="ov-detail-panel__body">
-          <p class="ov-detail-panel__empty">No value set</p>
-        </div>
-      </div>
-
+    <div class="idetail__header-actions" data-idetail-header-menu>
+      <button type="button" class="idetail__stock-btn">Stock</button>
+      <button
+        type="button"
+        class="idetail__dots-btn"
+        aria-label="More actions"
+        aria-haspopup="menu"
+        [attr.aria-expanded]="showHeaderMenu"
+        (click)="toggleHeaderMenu($event)">
+        <img src="assets/images/inventory-detail/dots.svg" alt="" width="20" height="20" />
+      </button>
     </div>
-  </div>
+  </header>
 
-  <div class="ov-detail-layout__right flex flex-col gap-4 min-w-0">
-    <div class="box ov-card overflow-visible shadow-none !mb-0">
-      <div class="ov-detail-tabs">
-        <button type="button" class="ov-detail-tabs__btn" [class.is-active]="activeTab === 'details'"
-          (click)="setTab('details')">Details</button>
-        <button type="button" class="ov-detail-tabs__btn" [class.is-active]="activeTab === 'lines'"
-          (click)="setTab('lines')">Inventory Lines</button>
-        <button type="button" class="ov-detail-tabs__btn" [class.is-active]="activeTab === 'attachments'"
-          (click)="setTab('attachments')">Attachments</button>
-        <button type="button" class="ov-detail-tabs__btn" [class.is-active]="activeTab === 'notes'"
-          (click)="setTab('notes')">Notes</button>
-      </div>
-
-      <!-- Details tab — Figma 3137:116521 -->
-      <div *ngIf="activeTab === 'details'" class="p-5 flex flex-col gap-5">
-        <section>
-          <div class="flex items-center justify-between gap-3 mb-3">
-            <h5 class="ov-card-title m-0 !text-[18px]">Images</h5>
-            <span class="text-[13px] text-textmuted">Photos ({{ item.images.length }})</span>
+  <div class="ov-detail-layout idetail__layout">
+    <aside class="ov-detail-layout__left">
+      <div class="ov-detail-side idetail__side">
+        <div class="idetail__profile">
+          <div class="idetail__profile-top">
+            <span class="idetail__icon-chip" aria-hidden="true">
+              <img src="assets/images/inventory-detail/wrench.svg" alt="" width="20" height="20" />
+            </span>
+            <div class="min-w-0">
+              <h4 class="idetail__item-name">{{ item.itemName }}</h4>
+              <p class="idetail__item-id">Item #{{ item.id }}</p>
+            </div>
           </div>
-          <div class="inv-images" *ngIf="item.images.length; else noImages">
-            <div class="inv-images__card bg-white dark:bg-bodybg" *ngFor="let img of item.images; let i = index">
-              <div class="inv-images__thumb">
-                <img [src]="img.url" [alt]="img.name" />
+          <button type="button" class="idetail__edit-btn" (click)="goEdit()">
+            <span>Edit Item</span>
+            <img src="assets/images/inventory-detail/arrow-right.svg" alt="" width="16" height="16" />
+          </button>
+        </div>
+
+        <div class="ov-detail-side__rule"></div>
+        <h6 class="ov-detail-side__section-title">Item Information</h6>
+
+        <div class="ov-detail-panel">
+          <div class="ov-detail-panel__head">
+            <h6 class="ov-detail-panel__title">Basic Information</h6>
+          </div>
+          <div class="ov-detail-panel__body">
+            <div class="ov-kv"><span class="ov-kv__label">ID:</span><span class="ov-kv__value">{{ item.id }}</span></div>
+            <div class="ov-kv"><span class="ov-kv__label">Item Name:</span><span class="ov-kv__value">{{ item.itemName }}</span></div>
+            <div class="ov-kv">
+              <span class="ov-kv__label">Item Type:</span>
+              <a href="javascript:void(0)" class="idetail__link">{{ item.itemType }}</a>
+            </div>
+            <div class="ov-kv">
+              <span class="ov-kv__label">Storeroom:</span>
+              <a class="idetail__link" [routerLink]="['/facility/inventory/storerooms', '563']">{{ item.storeroom }}</a>
+            </div>
+            <div class="ov-kv"><span class="ov-kv__label">Status:</span><span class="ov-kv__value">{{ item.status }}</span></div>
+            <div class="ov-kv">
+              <span class="ov-kv__label">Description:</span>
+              <span class="ov-kv__value">{{ item.description }}</span>
+            </div>
+          </div>
+        </div>
+
+        <div class="ov-detail-panel">
+          <div class="ov-detail-panel__head">
+            <h6 class="ov-detail-panel__title">Quantity &amp; Cost</h6>
+          </div>
+          <div class="ov-detail-panel__body">
+            <div class="ov-kv">
+              <span class="ov-kv__label">Available Quantity:</span>
+              <span class="ov-kv__value">{{ item.availableQty }}</span>
+            </div>
+            <div class="ov-kv">
+              <span class="ov-kv__label">Current Quantity:</span>
+              <span class="ov-kv__value">{{ item.currentQty }}</span>
+            </div>
+            <div class="ov-kv"><span class="ov-kv__label">Reserved Quantity:</span><span class="ov-kv__value">{{ item.reserved }}</span></div>
+            <div class="ov-kv"><span class="ov-kv__label">Minimum Quantity:</span><span class="ov-kv__value">{{ item.minimum }}</span></div>
+            <div class="ov-kv">
+              <span class="ov-kv__label">Issuance Cost:</span>
+              <span class="ov-kv__value">{{ item.issuanceCost }}</span>
+            </div>
+            <div class="ov-kv">
+              <span class="ov-kv__label">Last Purchased Price:</span>
+              <span class="ov-kv__value">{{ item.lastPurchasedPrice }}</span>
+            </div>
+            <div class="ov-kv"><span class="ov-kv__label">Cost Type:</span><span class="ov-kv__value">{{ item.costType }}</span></div>
+          </div>
+        </div>
+
+        <div class="ov-detail-panel">
+          <div class="ov-detail-panel__head">
+            <h6 class="ov-detail-panel__title">Settings</h6>
+          </div>
+          <div class="ov-detail-panel__body">
+            <div class="ov-kv ov-kv--wrap">
+              <span class="ov-kv__label">Understocked:</span>
+              <span class="idetail__pill">{{ yesNoPill(item.understocked) }}</span>
+            </div>
+            <div class="ov-kv ov-kv--wrap">
+              <span class="ov-kv__label">Individually Tracked:</span>
+              <span class="idetail__pill">{{ yesNoPill(item.individuallyTracked) }}</span>
+            </div>
+          </div>
+        </div>
+
+        <div class="ov-detail-panel">
+          <div class="ov-detail-panel__head">
+            <h6 class="ov-detail-panel__title">Dates</h6>
+          </div>
+          <div class="ov-detail-panel__body">
+            <div class="ov-kv">
+              <span class="ov-kv__label">Last Purchased Date:</span>
+              <span class="ov-kv__value">{{ item.lastPurchasedDate }}</span>
+            </div>
+            <div class="ov-kv"><span class="ov-kv__label">Created:</span><span class="ov-kv__value">{{ item.created }}</span></div>
+            <div class="ov-kv"><span class="ov-kv__label">Modified:</span><span class="ov-kv__value">{{ item.modified }}</span></div>
+          </div>
+        </div>
+
+        <div class="ov-detail-panel">
+          <div class="ov-detail-panel__head">
+            <h6 class="ov-detail-panel__title">Custom Fields</h6>
+          </div>
+          <div class="ov-detail-panel__body">
+            <p class="ov-detail-panel__empty idetail__custom-empty">No value set</p>
+          </div>
+        </div>
+      </div>
+    </aside>
+
+    <div class="ov-detail-layout__right flex flex-col gap-4 min-w-0">
+      <div class="box ov-card overflow-visible shadow-none !mb-0 idetail__main-card">
+        <div class="ov-detail-tabs">
+          <button
+            type="button"
+            class="ov-detail-tabs__btn"
+            [class.is-active]="activeTab === 'summary'"
+            (click)="setTab('summary')">
+            Summary
+          </button>
+          <button
+            type="button"
+            class="ov-detail-tabs__btn"
+            [class.is-active]="activeTab === 'transactions'"
+            (click)="setTab('transactions')">
+            Transactions
+          </button>
+        </div>
+
+        <!-- Summary tab -->
+        <div *ngIf="activeTab === 'summary'" class="idetail__tab-body">
+          <div class="idetail__kpi-row">
+            <article class="idetail__kpi idetail__kpi--dual">
+              <div class="idetail__kpi-cell">
+                <a class="idetail__kpi-value idetail__link" [routerLink]="['/facility/inventory/storerooms', '563']">{{ item.storeroom }}</a>
+                <span class="idetail__kpi-meta">Storeroom</span>
               </div>
-              <div class="inv-images__meta">
-                <span class="inv-images__name">{{ img.name }}</span>
-                <button type="button" class="ov-icon-btn ov-icon-btn--bare" aria-label="Remove image"
-                  (click)="removeImage(i)">
-                  <img src="assets/images/action-menu/trash.svg" alt="" width="14" height="14" />
+              <div class="idetail__kpi-cell">
+                <strong class="idetail__kpi-value">{{ item.lastPurchasedDate }}</strong>
+                <span class="idetail__kpi-meta">Last Purchased</span>
+              </div>
+            </article>
+            <article class="idetail__kpi idetail__kpi--dual">
+              <div class="idetail__kpi-cell">
+                <strong class="idetail__kpi-value">{{ item.availableQty }}</strong>
+                <span class="idetail__kpi-meta">Available Quantity</span>
+              </div>
+              <div class="idetail__kpi-cell">
+                <strong class="idetail__kpi-value">{{ item.currentQty }}</strong>
+                <span class="idetail__kpi-meta">Current Quantity</span>
+              </div>
+            </article>
+            <article class="idetail__kpi idetail__kpi--dual">
+              <div class="idetail__kpi-cell">
+                <strong class="idetail__kpi-value">{{ item.reserved }}</strong>
+                <span class="idetail__kpi-meta">Reserved Quantity</span>
+              </div>
+              <div class="idetail__kpi-cell">
+                <strong class="idetail__kpi-value">{{ item.minimum }}</strong>
+                <span class="idetail__kpi-meta">Minimum Quantity</span>
+              </div>
+            </article>
+          </div>
+
+          <!-- Bin -->
+          <section class="idetail__section">
+            <div class="idetail__section-head">
+              <h5 class="idetail__section-title">Bin</h5>
+            </div>
+            <div class="idetail__section-card bg-white dark:bg-bodybg">
+              <div class="idetail__toolbar">
+                <label class="idetail__search">
+                  <img src="assets/images/inventory-request/search.svg" alt="" width="16" height="16" />
+                  <input
+                    type="search"
+                    placeholder="Search bins"
+                    [(ngModel)]="binSearch"
+                    (ngModelChange)="onBinSearch()" />
+                </label>
+                <div class="idetail__toolbar-actions">
+                  <button type="button" class="idetail__ghost-btn">
+                    <img src="assets/images/inventory-detail/filter.svg" alt="" width="16" height="16" />
+                    Filter
+                  </button>
+                  <button type="button" class="idetail__ghost-btn">Column</button>
+                </div>
+              </div>
+              <div class="idetail__table-wrap" *ngIf="filteredBins() as binRows">
+                <table class="idetail__table">
+                  <thead>
+                    <tr>
+                      <th>Name</th>
+                      <th>Quantity</th>
+                      <th>Status</th>
+                      <th class="idetail__th-menu"></th>
+                    </tr>
+                  </thead>
+                  <tbody>
+                    <tr *ngFor="let row of pageSlice(binRows, binPager)">
+                      <td>{{ row.name }}</td>
+                      <td>{{ row.quantity }}</td>
+                      <td><span class="idetail__chip idetail__chip--muted">{{ row.status }}</span></td>
+                      <td class="idetail__td-menu">
+                        <button type="button" class="idetail__row-dots" aria-label="Row actions">
+                          <img src="assets/images/inventory-detail/dots.svg" alt="" width="18" height="18" />
+                        </button>
+                      </td>
+                    </tr>
+                  </tbody>
+                </table>
+                <div class="idetail__pager">
+                  <div class="idetail__pager-left">
+                    <span>Show</span>
+                    <select
+                      class="idetail__pager-select bg-white dark:bg-bodybg"
+                      [(ngModel)]="binPager.pageSize"
+                      (ngModelChange)="onPageSizeChange(binPager)">
+                      <option [ngValue]="5">5</option>
+                      <option [ngValue]="10">10</option>
+                    </select>
+                    <span>
+                      Showing {{ startRecord(binRows.length, binPager) }} to
+                      {{ endRecord(binRows.length, binPager) }} of {{ binRows.length }} records
+                    </span>
+                  </div>
+                  <div class="idetail__pager-nav">
+                    <button
+                      type="button"
+                      class="idetail__page-btn bg-white dark:bg-bodybg"
+                      (click)="previousPage(binPager, binRows.length)"
+                      [disabled]="binPager.pageIndex === 0">
+                      ‹
+                    </button>
+                    <button type="button" class="idetail__page-btn idetail__page-btn--active">1</button>
+                    <button
+                      type="button"
+                      class="idetail__page-btn bg-white dark:bg-bodybg"
+                      (click)="nextPage(binPager, binRows.length)"
+                      [disabled]="displayPage(binPager) >= totalPages(binRows.length, binPager.pageSize)">
+                      ›
+                    </button>
+                  </div>
+                </div>
+              </div>
+            </div>
+          </section>
+
+          <!-- Purchased Items -->
+          <section class="idetail__section">
+            <div class="idetail__section-head">
+              <h5 class="idetail__section-title">Purchased Items</h5>
+            </div>
+            <div class="idetail__section-card bg-white dark:bg-bodybg">
+              <div class="idetail__toolbar">
+                <label class="idetail__search">
+                  <img src="assets/images/inventory-request/search.svg" alt="" width="16" height="16" />
+                  <input
+                    type="search"
+                    placeholder="Search purchased items"
+                    [(ngModel)]="purchasedSearch"
+                    (ngModelChange)="onPurchasedSearch()" />
+                </label>
+                <div class="idetail__toolbar-actions">
+                  <button type="button" class="idetail__ghost-btn">
+                    <img src="assets/images/inventory-detail/filter.svg" alt="" width="16" height="16" />
+                    Filter
+                  </button>
+                  <button type="button" class="idetail__ghost-btn">Column</button>
+                </div>
+              </div>
+              <div class="idetail__table-wrap" *ngIf="filteredPurchased() as purchasedRows">
+                <table class="idetail__table">
+                  <thead>
+                    <tr>
+                      <th>Purchased Quantity</th>
+                      <th>Current Balance</th>
+                      <th>Unit Price</th>
+                      <th>Purchased Date</th>
+                    </tr>
+                  </thead>
+                  <tbody>
+                    <tr *ngFor="let row of pageSlice(purchasedRows, purchasedPager)">
+                      <td>{{ row.qty }}</td>
+                      <td>{{ row.balance }}</td>
+                      <td>{{ row.unitPrice }}</td>
+                      <td>{{ row.date }}</td>
+                    </tr>
+                  </tbody>
+                </table>
+                <div class="idetail__pager">
+                  <div class="idetail__pager-left">
+                    <span>Show</span>
+                    <select
+                      class="idetail__pager-select bg-white dark:bg-bodybg"
+                      [(ngModel)]="purchasedPager.pageSize"
+                      (ngModelChange)="onPageSizeChange(purchasedPager)">
+                      <option [ngValue]="5">5</option>
+                      <option [ngValue]="10">10</option>
+                    </select>
+                    <span>
+                      Showing {{ startRecord(purchasedRows.length, purchasedPager) }} to
+                      {{ endRecord(purchasedRows.length, purchasedPager) }} of {{ purchasedRows.length }} records
+                    </span>
+                  </div>
+                  <div class="idetail__pager-nav">
+                    <button
+                      type="button"
+                      class="idetail__page-btn bg-white dark:bg-bodybg"
+                      (click)="previousPage(purchasedPager, purchasedRows.length)"
+                      [disabled]="purchasedPager.pageIndex === 0">
+                      ‹
+                    </button>
+                    <button type="button" class="idetail__page-btn idetail__page-btn--active">1</button>
+                    <button
+                      type="button"
+                      class="idetail__page-btn bg-white dark:bg-bodybg"
+                      (click)="nextPage(purchasedPager, purchasedRows.length)"
+                      [disabled]="displayPage(purchasedPager) >= totalPages(purchasedRows.length, purchasedPager.pageSize)">
+                      ›
+                    </button>
+                  </div>
+                </div>
+              </div>
+            </div>
+          </section>
+
+          <!-- Purchase Orders -->
+          <section class="idetail__section">
+            <div class="idetail__section-head">
+              <h5 class="idetail__section-title">Purchase Orders</h5>
+            </div>
+            <div class="idetail__section-card bg-white dark:bg-bodybg">
+              <div class="idetail__toolbar">
+                <label class="idetail__search">
+                  <img src="assets/images/inventory-request/search.svg" alt="" width="16" height="16" />
+                  <input
+                    type="search"
+                    placeholder="Search purchase orders"
+                    [(ngModel)]="poSearch"
+                    (ngModelChange)="onPoSearch()" />
+                </label>
+                <div class="idetail__toolbar-actions">
+                  <button type="button" class="idetail__ghost-btn">
+                    <img src="assets/images/inventory-detail/filter.svg" alt="" width="16" height="16" />
+                    Filter
+                  </button>
+                  <button type="button" class="idetail__ghost-btn">Column</button>
+                </div>
+              </div>
+              <div class="idetail__table-wrap" *ngIf="filteredPurchaseOrders() as poRows">
+                <table class="idetail__table">
+                  <thead>
+                    <tr>
+                      <th>Name</th>
+                      <th>Description</th>
+                      <th>Status</th>
+                      <th>Total Cost</th>
+                      <th>Purchased Date</th>
+                      <th class="idetail__th-menu"></th>
+                    </tr>
+                  </thead>
+                  <tbody>
+                    <tr *ngFor="let row of pageSlice(poRows, poPager)">
+                      <td>
+                        <a href="javascript:void(0)" class="idetail__link">{{ row.id }}</a>
+                        <div class="idetail__row-sub">{{ row.name }}</div>
+                      </td>
+                      <td>{{ row.description }}</td>
+                      <td><span class="idetail__chip idetail__chip--po">{{ row.status }}</span></td>
+                      <td>{{ row.totalCost }}</td>
+                      <td>{{ row.date }}</td>
+                      <td class="idetail__td-menu">
+                        <button type="button" class="idetail__row-dots" aria-label="Row actions">
+                          <img src="assets/images/inventory-detail/dots.svg" alt="" width="18" height="18" />
+                        </button>
+                      </td>
+                    </tr>
+                  </tbody>
+                </table>
+                <div class="idetail__pager">
+                  <div class="idetail__pager-left">
+                    <span>Show</span>
+                    <select
+                      class="idetail__pager-select bg-white dark:bg-bodybg"
+                      [(ngModel)]="poPager.pageSize"
+                      (ngModelChange)="onPageSizeChange(poPager)">
+                      <option [ngValue]="5">5</option>
+                      <option [ngValue]="10">10</option>
+                    </select>
+                    <span>
+                      Showing {{ startRecord(poRows.length, poPager) }} to
+                      {{ endRecord(poRows.length, poPager) }} of {{ poRows.length }} records
+                    </span>
+                  </div>
+                  <div class="idetail__pager-nav">
+                    <button
+                      type="button"
+                      class="idetail__page-btn bg-white dark:bg-bodybg"
+                      (click)="previousPage(poPager, poRows.length)"
+                      [disabled]="poPager.pageIndex === 0">
+                      ‹
+                    </button>
+                    <button type="button" class="idetail__page-btn idetail__page-btn--active">1</button>
+                    <button
+                      type="button"
+                      class="idetail__page-btn bg-white dark:bg-bodybg"
+                      (click)="nextPage(poPager, poRows.length)"
+                      [disabled]="displayPage(poPager) >= totalPages(poRows.length, poPager.pageSize)">
+                      ›
+                    </button>
+                  </div>
+                </div>
+              </div>
+            </div>
+          </section>
+
+          <!-- Notes & Documents -->
+          <section class="idetail__section">
+            <div class="idetail__section-head idetail__section-head--tabs">
+              <h5 class="idetail__section-title">Notes &amp; Documents</h5>
+              <div class="idetail__subtabs">
+                <button
+                  type="button"
+                  class="idetail__subtab"
+                  [class.is-active]="notesTab === 'notes'"
+                  (click)="setNotesTab('notes')">
+                  Notes
+                </button>
+                <button
+                  type="button"
+                  class="idetail__subtab"
+                  [class.is-active]="notesTab === 'documents'"
+                  (click)="setNotesTab('documents')">
+                  Documents
                 </button>
               </div>
             </div>
-          </div>
-          <ng-template #noImages>
-            <div class="inv-empty bg-white dark:bg-bodybg">
-              <p class="m-0 text-[14px] text-textmuted italic">No images uploaded.</p>
+            <div class="idetail__section-card bg-white dark:bg-bodybg idetail__notes-card">
+              <div *ngIf="notesTab === 'notes'" class="idetail__notes-empty">
+                <div class="idetail__notes-illus" aria-hidden="true"></div>
+                <p class="idetail__notes-title">No notes added yet</p>
+                <p class="idetail__notes-hint">Start jotting down your notes here.</p>
+                <button type="button" class="idetail__add-note">
+                  <img src="assets/images/inventory-request/plus.svg" alt="" width="16" height="16" />
+                  Add Note
+                </button>
+              </div>
+              <div *ngIf="notesTab === 'documents'" class="idetail__notes-empty">
+                <p class="idetail__notes-title">No documents uploaded</p>
+                <p class="idetail__notes-hint">Attachments linked to this item will appear here.</p>
+              </div>
             </div>
-          </ng-template>
-        </section>
-
-        <ng-container *ngTemplateOutlet="linesSection"></ng-container>
-      </div>
-
-      <!-- Inventory Lines tab — Figma 3144:124681 -->
-      <div *ngIf="activeTab === 'lines'" class="p-5">
-        <ng-container *ngTemplateOutlet="linesSection"></ng-container>
-      </div>
-
-      <!-- Attachments tab — Figma 3147:127162 -->
-      <div *ngIf="activeTab === 'attachments'" class="p-5">
-        <div class="flex flex-wrap items-center justify-between gap-3 mb-4">
-          <h5 class="ov-card-title m-0 !text-[18px]">Attachments</h5>
-          <button type="button" class="ov-btn ov-btn-primary !h-10">
-            <img src="assets/images/work-orders/plus.svg" alt="" width="18" height="18" />
-            {{ 'web.facility.inventory.addAttachments' | translate }}
-          </button>
+          </section>
         </div>
-        <div class="inv-attach-list" *ngIf="item.attachments.length; else noAttach">
-          <div class="inv-attach-row bg-white dark:bg-bodybg" *ngFor="let file of item.attachments">
-            <div class="min-w-0">
-              <p class="m-0 text-[14px] font-semibold text-defaulttextcolor">{{ file.name }}</p>
-              <p class="m-0 text-[12px] text-textmuted">{{ file.type }} · {{ file.size }}</p>
+
+        <!-- Transactions tab -->
+        <div *ngIf="activeTab === 'transactions'" class="idetail__tab-body">
+          <section class="idetail__section idetail__section--flush">
+            <div class="idetail__section-card bg-white dark:bg-bodybg idetail__section-card--flat">
+              <div class="idetail__toolbar">
+                <label class="idetail__search idetail__search--wide">
+                  <img src="assets/images/inventory-request/search.svg" alt="" width="16" height="16" />
+                  <input
+                    type="search"
+                    placeholder="Search by store room"
+                    [(ngModel)]="txnSearch"
+                    (ngModelChange)="onTxnSearch()" />
+                </label>
+                <div class="idetail__toolbar-actions">
+                  <button type="button" class="idetail__ghost-btn">
+                    <img src="assets/images/inventory-detail/filter.svg" alt="" width="16" height="16" />
+                    Filter
+                  </button>
+                  <button type="button" class="idetail__ghost-btn">Column</button>
+                </div>
+              </div>
+              <div class="idetail__table-wrap" *ngIf="filteredTransactions() as txnRows">
+                <table class="idetail__table">
+                  <thead>
+                    <tr>
+                      <th>Transaction Time</th>
+                      <th>Store Room</th>
+                      <th>Type</th>
+                      <th>Bin</th>
+                      <th>Quantity</th>
+                      <th>Remarks</th>
+                      <th class="idetail__th-menu"></th>
+                    </tr>
+                  </thead>
+                  <tbody>
+                    <tr *ngFor="let row of pageSlice(txnRows, txnPager)">
+                      <td>{{ row.time }}</td>
+                      <td><a href="javascript:void(0)" class="idetail__link">{{ row.storeroom }}</a></td>
+                      <td><span class="idetail__chip idetail__chip--muted">{{ row.type }}</span></td>
+                      <td>{{ row.bin }}</td>
+                      <td>{{ row.quantity }}</td>
+                      <td>{{ row.remarks }}</td>
+                      <td class="idetail__td-menu">
+                        <button type="button" class="idetail__row-dots" aria-label="Row actions">
+                          <img src="assets/images/inventory-detail/dots.svg" alt="" width="18" height="18" />
+                        </button>
+                      </td>
+                    </tr>
+                  </tbody>
+                </table>
+                <div class="idetail__pager">
+                  <div class="idetail__pager-left">
+                    <span>Show</span>
+                    <select
+                      class="idetail__pager-select bg-white dark:bg-bodybg"
+                      [(ngModel)]="txnPager.pageSize"
+                      (ngModelChange)="onPageSizeChange(txnPager)">
+                      <option [ngValue]="10">10</option>
+                      <option [ngValue]="25">25</option>
+                    </select>
+                    <span>records</span>
+                    <span>
+                      Showing {{ startRecord(txnRows.length, txnPager) }} to
+                      {{ endRecord(txnRows.length, txnPager) }} of {{ txnRows.length }} records
+                    </span>
+                  </div>
+                  <div class="idetail__pager-nav idetail__pager-nav--wide">
+                    <button
+                      type="button"
+                      class="idetail__page-btn bg-white dark:bg-bodybg"
+                      (click)="previousPage(txnPager, txnRows.length)"
+                      [disabled]="txnPager.pageIndex === 0">
+                      ‹
+                    </button>
+                    <button type="button" class="idetail__page-btn idetail__page-btn--active">
+                      {{ displayPage(txnPager) }}
+                    </button>
+                    <button
+                      type="button"
+                      class="idetail__page-btn bg-white dark:bg-bodybg"
+                      (click)="nextPage(txnPager, txnRows.length)"
+                      [disabled]="displayPage(txnPager) >= totalPages(txnRows.length, txnPager.pageSize)">
+                      ›
+                    </button>
+                    <span class="idetail__page-of">
+                      Page {{ displayPage(txnPager) }} of {{ totalPages(txnRows.length, txnPager.pageSize) }}
+                    </span>
+                  </div>
+                </div>
+              </div>
             </div>
-            <button type="button" class="ov-icon-btn ov-icon-btn--bare" aria-label="Attachment actions">
-              <img src="assets/images/common/dots-vertical.svg" alt="" width="20" height="20" />
-            </button>
-          </div>
-        </div>
-        <ng-template #noAttach>
-          <div class="inv-empty bg-white dark:bg-bodybg">
-            <p class="m-0 text-[14px] text-textmuted italic">No attachments uploaded.</p>
-          </div>
-        </ng-template>
-      </div>
-
-      <!-- Notes tab — Figma 3147:129642 -->
-      <div *ngIf="activeTab === 'notes'" class="p-5">
-        <h5 class="ov-card-title mb-3 !text-[18px]">Notes</h5>
-        <div class="inv-empty bg-white dark:bg-bodybg">
-          <p class="m-0 text-[14px] leading-[20px] text-textmuted">{{ item.notes }}</p>
+          </section>
         </div>
       </div>
     </div>
   </div>
 </div>
 
-<ng-template #linesSection>
-  <div class="flex flex-wrap items-center justify-between gap-3 mb-4">
-    <h5 class="ov-card-title m-0 !text-[18px]">Inventory Lines</h5>
-    <button *appHasPermission="['EditInventory', 'AddInventory', 'EditItem', 'edit', 'add']" type="button" class="ov-btn ov-btn-primary !h-10" (click)="openAddLineModal()">
-      <img src="assets/images/work-orders/plus.svg" alt="" width="18" height="18" />
-      Add Inventory Lines
-    </button>
-  </div>
-
-  <div class="inv-lines-card bg-white dark:bg-bodybg">
-    <div class="inv-lines-toolbar">
-      <div class="ov-search max-w-none flex-1 sm:max-w-[320px]">
-        <img src="assets/images/work-orders/search.svg" alt="" width="15" height="15" class="ov-search__icon" />
-        <input type="search" class="ov-input ov-search__input" placeholder="Search by name"
-          [(ngModel)]="lineSearch" (ngModelChange)="onLineSearch()" />
-      </div>
-    </div>
-
-    <div class="overflow-x-auto px-5">
-      <app-shared-table
-        [columns]="lineColumns"
-        [data]="paginatedLines"
-        [loading]="false"
-        [hasActions]="false"
-        [showPaginator]="false"
-        [totalRecords]="totalRecords"
-        [pageSize]="pageSize"
-        [pageIndex]="pageIndex">
-        <ng-template #colTemplate let-row="row" let-col="col">
-          <ng-container [ngSwitch]="col.key">
-            <a *ngSwitchCase="'id'" href="javascript:void(0)" class="ov-link font-semibold">{{ row.id }}</a>
-            <span *ngSwitchCase="'status'" [ngClass]="statusClass(row.status)">{{ row.status }}</span>
-            <span *ngSwitchCase="'availableQty'" class="inv-chip inv-chip--soft">{{ row.availableQty }}</span>
-            <div *ngSwitchCase="'action'" class="relative" data-inv-line-action>
-              <button type="button" class="ov-icon-btn ov-icon-btn--bare" aria-label="Row actions"
-                (click)="toggleRowAction(row.id, $event)">
-                <img src="assets/images/common/dots-vertical.svg" alt="" width="20" height="20" />
-              </button>
-            </div>
-          </ng-container>
-        </ng-template>
-      </app-shared-table>
-    </div>
-
-    <div class="inv-lines-pager">
-      <div class="flex flex-wrap items-center gap-2 text-[13px] text-textmuted">
-        <span>Show</span>
-        <select class="inv-lines-pager__select bg-white dark:bg-bodybg" [(ngModel)]="pageSize"
-          (ngModelChange)="onPageSizeChange()">
-          <option [ngValue]="5">5</option>
-          <option [ngValue]="10">10</option>
-          <option [ngValue]="25">25</option>
-        </select>
-        <span>Showing {{ startRecord }} to {{ endRecord }} of {{ totalRecords }} records</span>
-      </div>
-      <div class="flex items-center gap-1">
-        <button type="button" class="inv-page-btn bg-white dark:bg-bodybg" (click)="previousPage()"
-          [disabled]="pageIndex === 0">‹</button>
-        <button type="button" class="inv-page-btn inv-page-btn--active" (click)="goPage(1)">1</button>
-        <button type="button" class="inv-page-btn bg-white dark:bg-bodybg" (click)="nextPage()"
-          [disabled]="displayPage >= totalPages">›</button>
-      </div>
-    </div>
-  </div>
-</ng-template>
-
-<!-- Floating row action menu -->
-<div *ngIf="openRowActionId && rowMenuStyle" class="inv-row-menu bg-white dark:bg-bodybg"
-  [ngStyle]="rowMenuStyle" data-inv-line-action role="menu">
-  <button *appHasPermission="['EditInventory', 'EditItem', 'EditParts', 'edit']" type="button" role="menuitem" class="inv-row-menu__item" (click)="openAddLineModal(); closeRowAction()">
-    Edit
+<div
+  *ngIf="showHeaderMenu && headerMenuStyle"
+  class="idetail__menu bg-white dark:bg-bodybg"
+  [ngStyle]="headerMenuStyle"
+  data-idetail-header-menu
+  role="menu">
+  <button
+    *ngFor="let label of headerMenuItems"
+    type="button"
+    role="menuitem"
+    class="idetail__menu-item"
+    (click)="onHeaderMenuAction(label)">
+    {{ label }}
   </button>
-  <button *appHasPermission="['DeleteInventory', 'DeleteItem', 'DeleteParts', 'delete']" type="button" role="menuitem" class="inv-row-menu__item inv-row-menu__item--danger"
-    (click)="removeLine(openRowActionId!)">
-    Delete
-  </button>
-</div>
-
-<!-- Add Inventory Lines Modal — Figma 3138:122572 -->
-<div *ngIf="showLineModal" class="ov-modal-backdrop" role="dialog" aria-modal="true"
-  aria-labelledby="inv-line-modal-title" (click)="closeLineModal()">
-  <div class="ov-modal-stack" style="max-width: 600px" (click)="$event.stopPropagation()">
-    <button type="button" class="ov-modal__float-close" (click)="closeLineModal()" aria-label="Close">
-      <img src="assets/images/common/close-plus.svg" alt="" width="20" height="20" class="ov-ico-x" />
-    </button>
-
-    <div class="qt-item-modal bg-white dark:bg-bodybg">
-      <div class="qt-item-modal__head">
-        <h5 id="inv-line-modal-title" class="qt-item-modal__title !text-[22px]">Add Inventory Lines</h5>
-      </div>
-
-      <hr class="qt-item-modal__divider" />
-
-      <div class="qt-item-modal__fields">
-        <div class="qt-item-modal__row">
-          <div class="qt-item-modal__field">
-            <label class="qt-item-modal__label">Location</label>
-            <input type="text" class="qt-item-modal__input" [(ngModel)]="modal.location" [placeholder]="'web.common.lblEnter' | translate" />
-          </div>
-          <div class="qt-item-modal__field">
-            <label class="qt-item-modal__label">Area</label>
-            <input type="text" class="qt-item-modal__input" [(ngModel)]="modal.area" [placeholder]="'web.common.lblEnter' | translate" />
-          </div>
-        </div>
-
-        <div class="qt-item-modal__row">
-          <div class="qt-item-modal__field">
-            <label class="qt-item-modal__label">Barcode</label>
-            <input type="text" class="qt-item-modal__input" [(ngModel)]="modal.barcode" [placeholder]="'web.common.lblEnter' | translate" />
-          </div>
-          <div class="qt-item-modal__field">
-            <label class="qt-item-modal__label">Cost</label>
-            <div class="qt-item-modal__money">
-              <span class="qt-item-modal__money-prefix bg-white dark:bg-bodybg">AED</span>
-              <input type="number" class="qt-item-modal__money-input" [(ngModel)]="modal.cost"
-                min="0" step="0.01" placeholder="0.00" />
-            </div>
-          </div>
-        </div>
-
-        <div class="qt-item-modal__row">
-          <div class="qt-item-modal__field">
-            <label class="qt-item-modal__label">Available Quantity</label>
-            <input type="text" class="qt-item-modal__input" [(ngModel)]="modal.availableQty" [placeholder]="'web.common.lblEnter' | translate" />
-          </div>
-          <div class="qt-item-modal__field">
-            <label class="qt-item-modal__label">Minimum Quantity</label>
-            <input type="text" class="qt-item-modal__input" [(ngModel)]="modal.minimumQty" [placeholder]="'web.common.lblEnter' | translate" />
-          </div>
-        </div>
-      </div>
-
-      <hr class="qt-item-modal__divider" />
-
-      <div class="qt-item-modal__footer">
-        <button type="button" class="qt-item-modal__cancel bg-white dark:bg-bodybg"
-          (click)="closeLineModal()">Cancel</button>
-        <button type="button" class="qt-item-modal__save" (click)="saveLine()">Save</button>
-      </div>
-    </div>
-  </div>
 </div>

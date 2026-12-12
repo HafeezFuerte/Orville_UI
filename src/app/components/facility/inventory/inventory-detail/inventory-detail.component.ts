@@ -1,339 +1,322 @@
-import { TranslateModule } from '@ngx-translate/core';
 import { Component, HostListener, OnInit, inject } from '@angular/core';
 import { CommonModule } from '@angular/common';
 import { FormsModule } from '@angular/forms';
 import { ActivatedRoute, Router, RouterModule } from '@angular/router';
-import { SharedTableComponent } from '../../../../shared/components/shared-table/shared-table.component';
-import {
-  InventoryDetail,
-  InventoryLineDraft,
-  InventoryLineRow,
-  InventoryStockType
-} from '../inventory.data';
-import { PortfolioService } from '../../../portfolio/services/portfolio.service';
-import { CommonService } from '../../../../services/common.service';
-import { ScreenId } from '../../../../shared/config/screen-ids.config';
-import { PagePermissionService } from '../../../../shared/services/page-permission.service';
-import { HasPermissionDirective } from '../../../../shared/directives/has-permission.directive';
 
-type DetailTab = 'details' | 'lines' | 'attachments' | 'notes';
+type DetailTab = 'summary' | 'transactions';
+type NotesTab = 'notes' | 'documents';
+
+interface ItemDetailDemo {
+  id: string;
+  itemName: string;
+  itemType: string;
+  storeroom: string;
+  status: string;
+  description: string;
+  availableQty: number;
+  currentQty: number;
+  reserved: string;
+  minimum: string;
+  issuanceCost: string;
+  lastPurchasedPrice: string;
+  costType: string;
+  understocked: boolean;
+  individuallyTracked: boolean;
+  lastPurchasedDate: string;
+  created: string;
+  modified: string;
+}
+
+interface BinRow {
+  name: string;
+  quantity: number;
+  status: string;
+}
+
+interface PurchasedRow {
+  qty: number;
+  balance: number;
+  unitPrice: string;
+  date: string;
+}
+
+interface PurchaseOrderRow {
+  id: string;
+  name: string;
+  description: string;
+  status: string;
+  totalCost: string;
+  date: string;
+}
+
+interface TransactionRow {
+  time: string;
+  storeroom: string;
+  type: string;
+  bin: string;
+  quantity: number;
+  remarks: string;
+}
+
+interface TablePagerState {
+  pageSize: number;
+  pageIndex: number;
+}
 
 @Component({
   selector: 'app-inventory-detail',
   standalone: true,
-  imports: [CommonModule, FormsModule, RouterModule, SharedTableComponent, TranslateModule, HasPermissionDirective],
+  imports: [CommonModule, FormsModule, RouterModule],
   templateUrl: './inventory-detail.component.html',
   styleUrl: './inventory-detail.component.scss'
 })
 export class InventoryDetailComponent implements OnInit {
   private router = inject(Router);
   private route = inject(ActivatedRoute);
-  private portfolioService = inject(PortfolioService);
-  private commonService = inject(CommonService);
-  public pagePermissionService = inject(PagePermissionService);
 
-  activeTab: DetailTab = 'details';
-  showLineModal = false;
-  lineSearch = '';
-  pageIndex = 0;
-  pageSize = 5;
-  openRowActionId: string | null = null;
-  rowMenuStyle: Record<string, string> | null = null;
+  activeTab: DetailTab = 'summary';
+  notesTab: NotesTab = 'notes';
+  showHeaderMenu = false;
+  headerMenuStyle: Record<string, string> | null = null;
 
-  item: InventoryDetail = {
-    id: '',
-    itemName: '',
-    partNumber: '',
-    category: '',
-    subcategory: '',
-    stockType: 'Non-Stock',
-    description: '',
-    itemCost: '',
-    itemQuantity: '',
-    quantityThreshold: '',
-    sameCost: false,
-    placedDate: '',
-    expirationDate: '',
-    created: '',
-    lastUpdated: '',
-    images: [],
-    notes: '',
-    attachments: [],
-    lines: []
-  };
-  lines: InventoryLineRow[] = [];
+  item: ItemDetailDemo = this.buildDemoItem('101698');
 
-  lineColumns = [
-    { key: 'id', label: 'ID', visible: true, useTemplate: true, width: '90px' },
-    { key: 'location', label: 'Location', visible: true, width: '140px' },
-    { key: 'area', label: 'Area', visible: true, width: '100px' },
-    { key: 'status', label: 'Status', visible: true, useTemplate: true, width: '110px' },
-    { key: 'availableQty', label: 'Available Qty', visible: true, useTemplate: true, width: '120px' },
-    { key: 'minimumQty', label: 'Minimum Qty', visible: true, width: '120px' },
-    { key: 'barcode', label: 'Barcode', visible: true, width: '120px' },
-    { key: 'cost', label: 'Cost', visible: true, width: '120px' },
-    { key: 'action', label: 'Action', visible: true, useTemplate: true, width: '70px' }
+  binSearch = '';
+  purchasedSearch = '';
+  poSearch = '';
+  txnSearch = '';
+
+  binPager: TablePagerState = { pageSize: 5, pageIndex: 0 };
+  purchasedPager: TablePagerState = { pageSize: 5, pageIndex: 0 };
+  poPager: TablePagerState = { pageSize: 5, pageIndex: 0 };
+  txnPager: TablePagerState = { pageSize: 10, pageIndex: 0 };
+
+  bins: BinRow[] = [{ name: 'Virtual', quantity: 0, status: 'Default' }];
+
+  purchasedItems: PurchasedRow[] = [
+    { qty: 20, balance: 0, unitPrice: 'AED 3.50', date: '23-11-2026 21:54' }
   ];
 
-  modal: InventoryLineDraft = {
-    location: '',
-    area: '',
-    barcode: '',
-    cost: '500.00',
-    availableQty: '',
-    minimumQty: ''
-  };
+  purchaseOrders: PurchaseOrderRow[] = [
+    {
+      id: '91006',
+      name: 'Inventory Request from IR',
+      description: 'Buhaleeba Warehouse 8 - PO',
+      status: 'PO Issued',
+      totalCost: 'AED 297.69',
+      date: '21-11-2026'
+    }
+  ];
+
+  transactions: TransactionRow[] = [
+    {
+      time: '23-11-2026 21:54',
+      storeroom: 'GH Warehouse',
+      type: 'Use',
+      bin: 'Virtual',
+      quantity: 20,
+      remarks: '-'
+    },
+    {
+      time: '23-11-2026 21:54',
+      storeroom: 'GH Warehouse',
+      type: 'Addition',
+      bin: 'Virtual',
+      quantity: 20,
+      remarks: '-'
+    }
+  ];
+
+  readonly headerMenuItems = [
+    'Edit',
+    'Go To Item Type',
+    'Issue Items',
+    'Return Items',
+    'Adjust Balance'
+  ];
 
   ngOnInit(): void {
-    this.pagePermissionService.loadPagePermissions(ScreenId.Inventory).subscribe();
     this.route.paramMap.subscribe((params) => {
-      const code = params.get('id') || '';
-      if (code) {
-        this.loadDetail(code);
+      const id = params.get('id');
+      if (id) {
+        this.item = this.buildDemoItem(id);
       }
     });
   }
 
-  loadDetail(code: string): void {
-    const currentUser = this.commonService.getCurrentUser();
-    this.portfolioService.getMasterByType({
-      typeId: 40,
-      filterId: 0,
-      filterText: code,
-      filterText1: '',
-      userId: currentUser?.userId || 1,
-      clientId: currentUser?.clientId || "74BB6922",
-      companyId: currentUser?.companyId || 1
-    }).subscribe({
-      next: (res: any) => {
-        if (res && (res.statusCode == 200 || res.statusCode === "200") && res.objResult) {
-          const detail = res.objResult.inventory?.[0] || res.objResult.table?.[0] || res.objResult.inventory_item?.[0] || {};
-          const rawLines = res.objResult.lines || res.objResult.table1 || [];
-          const rawDocs = res.objResult.documents || res.objResult.table2 || [];
-
-          this.item = {
-            id: String(detail.code || detail.id || code),
-            itemName: detail.item_name || detail.itemName || detail.name || '',
-            partNumber: detail.part_no || detail.part_number || detail.partNumber || '',
-            category: detail.category_name || detail.category || '',
-            subcategory: detail.subcategory_name || detail.subcategory || 'N/A',
-            stockType: detail.stock_type || detail.stockType || 'Non-Stock',
-            description: detail.description || detail.notes || '',
-            itemCost: detail.item_cost || detail.cost || '0.00',
-            itemQuantity: detail.item_qty || detail.quantity || '0',
-            quantityThreshold: detail.qty_threshold || detail.threshold || 'N/A',
-            sameCost: !!detail.same_cost,
-            placedDate: detail.placed_date || detail.placedDate || '',
-            expirationDate: detail.expiry_date || detail.expiration || '',
-            created: detail.created_date || detail.created_at || '',
-            lastUpdated: detail.modified_date || detail.updated_at || '',
-            images: detail.images || [],
-            notes: detail.notes || '',
-            attachments: rawDocs.map((doc: any) => ({
-              name: doc.name || doc.document_name || '',
-              size: doc.size || doc.document_size || '',
-              type: doc.type || doc.document_type || ''
-            })),
-            lines: []
-          };
-
-          this.lines = rawLines.map((line: any) => ({
-            id: String(line.code || line.id || ''),
-            location: line.location || line.property_name || line.property || '',
-            area: line.area || line.unit_name || line.unit || '',
-            status: line.status || 'In Stock',
-            availableQty: line.available_qty || line.availableQty || line.qty || '0 Qty',
-            minimumQty: line.minimum_qty || line.minimumQty || '-',
-            barcode: line.barcode || '',
-            cost: line.cost ? `AED ${Number(line.cost).toFixed(2)}` : 'AED 0.00'
-          }));
-        }
-      },
-      error: (err: any) => {
-        console.error("Error loading inventory detail:", err);
-      }
-    });
-  }
-
-  get filteredLines(): InventoryLineRow[] {
-    const q = this.lineSearch.trim().toLowerCase();
-    if (!q) {
-      return this.lines;
-    }
-    return this.lines.filter(
-      (l) =>
-        l.id.toLowerCase().includes(q) ||
-        l.location.toLowerCase().includes(q) ||
-        l.area.toLowerCase().includes(q) ||
-        l.barcode.toLowerCase().includes(q)
-    );
-  }
-
-  get totalRecords(): number {
-    return this.filteredLines.length;
-  }
-
-  get totalPages(): number {
-    return Math.max(1, Math.ceil(this.totalRecords / this.pageSize));
-  }
-
-  get displayPage(): number {
-    return this.pageIndex + 1;
-  }
-
-  get startRecord(): number {
-    return this.totalRecords ? this.pageIndex * this.pageSize + 1 : 0;
-  }
-
-  get endRecord(): number {
-    return Math.min((this.pageIndex + 1) * this.pageSize, this.totalRecords);
-  }
-
-  get paginatedLines(): InventoryLineRow[] {
-    const start = this.pageIndex * this.pageSize;
-    return this.filteredLines.slice(start, start + this.pageSize);
+  private buildDemoItem(id: string): ItemDetailDemo {
+    return {
+      id,
+      itemName: 'Junction Box 4 Way 20MM',
+      itemType: 'Junction Box 4 Way 20MM',
+      storeroom: 'GH Warehouse',
+      status: '-',
+      description: 'Junction Box 4 Way 20MM',
+      availableQty: 0,
+      currentQty: 0,
+      reserved: '-',
+      minimum: '-',
+      issuanceCost: '-',
+      lastPurchasedPrice: 'AED 3.50',
+      costType: 'FIFO',
+      understocked: false,
+      individuallyTracked: false,
+      lastPurchasedDate: '23-11-2026',
+      created: '23-11-2026 21:54',
+      modified: '23-11-2026 21:54'
+    };
   }
 
   setTab(tab: DetailTab): void {
     this.activeTab = tab;
+    this.closeHeaderMenu();
+  }
+
+  setNotesTab(tab: NotesTab): void {
+    this.notesTab = tab;
   }
 
   goBack(): void {
-    this.router.navigate(['/facility/inventory']);
+    void this.router.navigate(['/facility/inventory/items']);
   }
 
   goEdit(): void {
     void this.router.navigate(['/facility/inventory/create'], { queryParams: { code: this.item.id } });
   }
 
-  stockClass(type: InventoryStockType): string {
-    return type === 'Non-Stock' ? 'inv-chip inv-chip--soft' : 'inv-chip inv-chip--info';
-  }
-
-  statusClass(status: string): string {
-    if (status === 'Low Stock') {
-      return 'inv-chip inv-chip--danger';
-    }
-    return 'inv-chip inv-chip--success';
-  }
-
-  onLineSearch(): void {
-    this.pageIndex = 0;
-  }
-
-  onPageSizeChange(): void {
-    this.pageIndex = 0;
-  }
-
-  previousPage(): void {
-    if (this.pageIndex > 0) {
-      this.pageIndex -= 1;
-    }
-  }
-
-  nextPage(): void {
-    if (this.displayPage < this.totalPages) {
-      this.pageIndex += 1;
-    }
-  }
-
-  goPage(page: number): void {
-    this.pageIndex = Math.max(0, Math.min(page - 1, this.totalPages - 1));
-  }
-
-  openAddLineModal(): void {
-    this.modal = {
-      location: '',
-      area: '',
-      barcode: '',
-      cost: '500.00',
-      availableQty: '',
-      minimumQty: ''
-    };
-    this.showLineModal = true;
-  }
-
-  closeLineModal(): void {
-    this.showLineModal = false;
-  }
-
-  saveLine(): void {
-    this.lines = [
-      {
-        id: String(31000 + this.lines.length + 1),
-        location: this.modal.location.trim() || '—',
-        area: this.modal.area.trim() || '—',
-        status: 'In Stock',
-        availableQty: this.modal.availableQty.trim()
-          ? `${this.modal.availableQty.trim()} Qty`
-          : '0 Qty',
-        minimumQty: this.modal.minimumQty.trim() || '-',
-        barcode: this.modal.barcode.trim() || '—',
-        cost: this.modal.cost.trim()
-          ? `AED ${Number(this.modal.cost).toFixed(2)}`
-          : 'AED 0.00'
-      },
-      ...this.lines
-    ];
-    this.closeLineModal();
-    this.activeTab = 'lines';
-  }
-
-  removeLine(id: string): void {
-    this.lines = this.lines.filter((l) => l.id !== id);
-    this.closeRowAction();
-  }
-
-  removeImage(index: number): void {
-    this.item = {
-      ...this.item,
-      images: this.item.images.filter((_, i) => i !== index)
-    };
-  }
-
-  toggleRowAction(id: string, event: MouseEvent): void {
+  toggleHeaderMenu(event: MouseEvent): void {
     event.stopPropagation();
-    if (this.openRowActionId === id) {
-      this.closeRowAction();
+    if (this.showHeaderMenu) {
+      this.closeHeaderMenu();
       return;
     }
     const btn = event.currentTarget as HTMLElement;
     const rect = btn.getBoundingClientRect();
-    this.rowMenuStyle = {
+    this.headerMenuStyle = {
       position: 'fixed',
-      top: `${rect.bottom + 4}px`,
-      left: `${Math.max(8, rect.right - 160)}px`,
+      top: `${rect.bottom + 6}px`,
+      left: `${Math.max(8, rect.right - 220)}px`,
       zIndex: '1200'
     };
-    this.openRowActionId = id;
+    this.showHeaderMenu = true;
   }
 
-  closeRowAction(): void {
-    this.openRowActionId = null;
-    this.rowMenuStyle = null;
+  closeHeaderMenu(): void {
+    this.showHeaderMenu = false;
+    this.headerMenuStyle = null;
+  }
+
+  onHeaderMenuAction(label: string): void {
+    if (label === 'Edit') {
+      this.goEdit();
+    }
+    this.closeHeaderMenu();
+  }
+
+  filteredBins(): BinRow[] {
+    return this.filterRows(this.bins, this.binSearch, (r) => r.name);
+  }
+
+  filteredPurchased(): PurchasedRow[] {
+    return this.filterRows(this.purchasedItems, this.purchasedSearch, (r) => `${r.qty} ${r.unitPrice}`);
+  }
+
+  filteredPurchaseOrders(): PurchaseOrderRow[] {
+    return this.filterRows(this.purchaseOrders, this.poSearch, (r) => `${r.id} ${r.name}`);
+  }
+
+  filteredTransactions(): TransactionRow[] {
+    return this.filterRows(
+      this.transactions,
+      this.txnSearch,
+      (r) => `${r.storeroom} ${r.type} ${r.bin}`
+    );
+  }
+
+  private filterRows<T>(rows: T[], query: string, text: (row: T) => string): T[] {
+    const q = query.trim().toLowerCase();
+    if (!q) {
+      return rows;
+    }
+    return rows.filter((row) => text(row).toLowerCase().includes(q));
+  }
+
+  pageSlice<T>(rows: T[], pager: TablePagerState): T[] {
+    const start = pager.pageIndex * pager.pageSize;
+    return rows.slice(start, start + pager.pageSize);
+  }
+
+  totalPages(total: number, pageSize: number): number {
+    return Math.max(1, Math.ceil(total / pageSize));
+  }
+
+  startRecord(total: number, pager: TablePagerState): number {
+    return total ? pager.pageIndex * pager.pageSize + 1 : 0;
+  }
+
+  endRecord(total: number, pager: TablePagerState): number {
+    return Math.min((pager.pageIndex + 1) * pager.pageSize, total);
+  }
+
+  displayPage(pager: TablePagerState): number {
+    return pager.pageIndex + 1;
+  }
+
+  resetPager(pager: TablePagerState): void {
+    pager.pageIndex = 0;
+  }
+
+  previousPage(pager: TablePagerState, total: number): void {
+    if (pager.pageIndex > 0) {
+      pager.pageIndex -= 1;
+    }
+  }
+
+  nextPage(pager: TablePagerState, total: number): void {
+    const pages = this.totalPages(total, pager.pageSize);
+    if (pager.pageIndex + 1 < pages) {
+      pager.pageIndex += 1;
+    }
+  }
+
+  onBinSearch(): void {
+    this.resetPager(this.binPager);
+  }
+
+  onPurchasedSearch(): void {
+    this.resetPager(this.purchasedPager);
+  }
+
+  onPoSearch(): void {
+    this.resetPager(this.poPager);
+  }
+
+  onTxnSearch(): void {
+    this.resetPager(this.txnPager);
+  }
+
+  onPageSizeChange(pager: TablePagerState): void {
+    pager.pageIndex = 0;
+  }
+
+  yesNoPill(value: boolean): string {
+    return value ? 'Yes' : 'No';
   }
 
   @HostListener('document:click', ['$event'])
   onDocumentClick(event: MouseEvent): void {
     const target = event.target as HTMLElement | null;
-    if (target?.closest('[data-inv-line-action]')) {
+    if (target?.closest('[data-idetail-header-menu]')) {
       return;
     }
-    this.closeRowAction();
+    this.closeHeaderMenu();
   }
 
   @HostListener('window:scroll')
   @HostListener('window:resize')
   onViewportChange(): void {
-    if (this.openRowActionId) {
-      this.closeRowAction();
-    }
-  }
-
-  @HostListener('document:keydown.escape')
-  onEscape(): void {
-    if (this.showLineModal) {
-      this.closeLineModal();
+    if (this.showHeaderMenu) {
+      this.closeHeaderMenu();
     }
   }
 }

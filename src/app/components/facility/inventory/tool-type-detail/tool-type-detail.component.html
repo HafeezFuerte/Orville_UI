@@ -1,0 +1,346 @@
+<!-- Tool Type Details — Figma Portals 354:11136 / 354:11613 -->
+<div class="flex flex-col gap-4 page-header !py-4 md:flex-row md:items-start md:justify-between">
+  <div class="flex items-start gap-4">
+    <button type="button" class="ov-back" (click)="goBack()" title="Back to Tool Types" aria-label="Back">
+      <img src="assets/images/inventory-request/arrow-left.svg" alt="" width="24" height="24" />
+    </button>
+    <div>
+      <h3 class="ov-page-title">Tool Type Details</h3>
+      <p class="ov-page-sub mt-1">
+        Inventory / Tool Types /
+        <span class="ov-page-sub__current">Tool Type Details</span>
+      </p>
+    </div>
+  </div>
+  <button type="button" class="ov-btn ov-btn-primary !h-10">Stock</button>
+</div>
+
+<div class="ov-detail-layout tt-detail-layout">
+  <aside class="ov-detail-layout__left tt-detail-layout__left">
+    <div class="ov-detail-side">
+      <div class="tt-hero">
+        <span class="tt-hero__icon" aria-hidden="true">
+          <img src="assets/images/inventory-detail/wrench.svg" alt="" width="20" height="20" />
+        </span>
+        <div class="min-w-0">
+          <h4 class="ov-detail-side__title !text-[15px]">{{ name }}</h4>
+          <p class="tt-hero__sub">{{ toolTypeLabel }}</p>
+        </div>
+      </div>
+
+      <div class="tt-hero-actions">
+        <button type="button" class="tt-hero-actions__btn tt-hero-actions__btn--arrow" (click)="goEdit()">
+          Edit Tool Type
+          <img src="assets/images/inventory-detail/arrow-right.svg" alt="" width="14" height="14" />
+        </button>
+      </div>
+
+      <div class="ov-detail-side__rule"></div>
+      <h6 class="ov-detail-side__section-title">Tool Information</h6>
+
+      <div class="tt-sub-card">
+        <div class="tt-sub-card__head">
+          <h6 class="tt-sub-card__title">Basic Information</h6>
+        </div>
+        <div class="tt-sub-card__body">
+          <div class="ov-kv"><span class="ov-kv__label">ID:</span><span class="ov-kv__value">{{ toolTypeId }}</span></div>
+          <div class="ov-kv"><span class="ov-kv__label">Tool Name:</span><span class="ov-kv__value">{{ name }}</span></div>
+          <div class="ov-kv"><span class="ov-kv__label">Tool Code:</span><span class="ov-kv__value">{{ toolCode }}</span></div>
+          <div class="ov-kv"><span class="ov-kv__label">Category:</span><span class="ov-kv__value">{{ category }}</span></div>
+          <div class="ov-kv"><span class="ov-kv__label">Description:</span><span class="ov-kv__value">{{ description }}</span></div>
+        </div>
+      </div>
+
+      <div class="tt-sub-card">
+        <div class="tt-sub-card__head">
+          <h6 class="tt-sub-card__title">Quantity &amp; Cost</h6>
+        </div>
+        <div class="tt-sub-card__body">
+          <div class="ov-kv"><span class="ov-kv__label">Current Balance:</span><span class="ov-kv__value">{{ currentBalance }}</span></div>
+          <div class="ov-kv"><span class="ov-kv__label">Available Quantity:</span><span class="ov-kv__value">{{ availableQty }}</span></div>
+          <div class="ov-kv"><span class="ov-kv__label">Minimum Quantity:</span><span class="ov-kv__value">{{ minimumQty }}</span></div>
+          <div class="ov-kv"><span class="ov-kv__label">Selling Price / Hour:</span><span class="ov-kv__value">{{ sellingPricePerHour }}</span></div>
+          <div class="ov-kv"><span class="ov-kv__label">Cost Type:</span><span class="ov-kv__value">{{ costType }}</span></div>
+        </div>
+      </div>
+
+      <div class="tt-sub-card">
+        <div class="tt-sub-card__head">
+          <h6 class="tt-sub-card__title">Settings</h6>
+        </div>
+        <div class="tt-sub-card__body">
+          <div class="ov-kv ov-kv--wrap">
+            <span class="ov-kv__label">Approval Needed:</span>
+            <span class="tt-setting-pill">{{ approvalNeeded ? 'Yes' : 'No' }}</span>
+          </div>
+          <div class="ov-kv ov-kv--wrap">
+            <span class="ov-kv__label">Rotating:</span>
+            <span class="tt-setting-pill">{{ isRotating ? 'Yes' : 'No' }}</span>
+          </div>
+          <div class="ov-kv ov-kv--wrap">
+            <span class="ov-kv__label">Individually Tracked:</span>
+            <span class="tt-setting-pill">{{ trackedIndividually }}</span>
+          </div>
+        </div>
+      </div>
+
+      <div class="tt-sub-card">
+        <div class="tt-sub-card__head">
+          <h6 class="tt-sub-card__title">Dates</h6>
+        </div>
+        <div class="tt-sub-card__body">
+          <div class="ov-kv"><span class="ov-kv__label">Last Issued Date:</span><span class="ov-kv__value">{{ lastIssued }}</span></div>
+          <div class="ov-kv"><span class="ov-kv__label">Last Purchased Date:</span><span class="ov-kv__value">{{ lastPurchased }}</span></div>
+          <div class="ov-kv"><span class="ov-kv__label">Created:</span><span class="ov-kv__value">{{ created }}</span></div>
+          <div class="ov-kv"><span class="ov-kv__label">Modified:</span><span class="ov-kv__value">{{ modified }}</span></div>
+        </div>
+      </div>
+
+      <div class="tt-sub-card">
+        <div class="tt-sub-card__head">
+          <h6 class="tt-sub-card__title">Custom Fields</h6>
+        </div>
+        <div class="tt-sub-card__body">
+          <p class="tt-sub-card__empty m-0">No value set</p>
+        </div>
+      </div>
+    </div>
+  </aside>
+
+  <div class="ov-detail-layout__right tt-detail-layout__right flex flex-col gap-5 min-w-0">
+    <div class="tt-tabs">
+      <button type="button" class="tt-tabs__btn" [class.is-active]="activeTab === 'summary'"
+        (click)="setTab('summary')">Summary</button>
+      <button type="button" class="tt-tabs__btn" [class.is-active]="activeTab === 'transactions'"
+        (click)="setTab('transactions')">Transaction</button>
+    </div>
+
+    <div *ngIf="activeTab === 'summary'" class="tt-tab-panel flex flex-col gap-5">
+      <section class="tt-images-card bg-white dark:bg-bodybg">
+        <div class="tt-images-card__head">
+          <h5 class="tt-images-card__title">Images</h5>
+        </div>
+        <div class="tt-images-card__body">
+          <p class="tt-images-card__count">Photos ({{ hasPhoto ? 1 : 0 }})</p>
+          <div class="tt-photos" *ngIf="hasPhoto">
+            <figure class="tt-photo-tile">
+              <div class="tt-photo-tile__media" role="img" [attr.aria-label]="photoLabel">
+                <img src="assets/images/inventory-request/kpi-package.svg" alt="" width="40" height="40" />
+              </div>
+              <figcaption class="tt-photo-tile__cap">
+                <span class="tt-photo-tile__name">
+                  <img src="assets/images/work-order-detail/camera.svg" alt="" width="13" height="13" />
+                  {{ photoLabel }}
+                </span>
+                <button type="button" class="tt-photo-tile__remove" (click)="removePhoto()" aria-label="Remove photo">
+                  <img src="assets/images/inventory-request/plus-close.svg" alt="" width="14" height="14" />
+                </button>
+              </figcaption>
+            </figure>
+          </div>
+          <p *ngIf="!hasPhoto" class="tt-sub-card__empty m-0">No photos uploaded</p>
+        </div>
+      </section>
+
+      <div class="tt-kpi-row">
+        <article class="tt-kpi">
+          <div class="tt-kpi__cell">
+            <strong class="tt-kpi__value">{{ currentBalance }}</strong>
+            <span class="tt-kpi__meta">Current Balance</span>
+          </div>
+          <div class="tt-kpi__cell">
+            <strong class="tt-kpi__value">{{ availableQty }}</strong>
+            <span class="tt-kpi__meta">Available Quantity</span>
+          </div>
+        </article>
+        <article class="tt-kpi">
+          <div class="tt-kpi__cell">
+            <strong class="tt-kpi__value">{{ lastIssued }}</strong>
+            <span class="tt-kpi__meta">Last Issued</span>
+          </div>
+          <div class="tt-kpi__cell">
+            <strong class="tt-kpi__value">{{ lastPurchased }}</strong>
+            <span class="tt-kpi__meta">Last Purchased</span>
+          </div>
+        </article>
+        <article class="tt-kpi">
+          <div class="tt-kpi__cell">
+            <strong class="tt-kpi__value">{{ sellingPricePerHour }}</strong>
+            <span class="tt-kpi__meta">Selling Price / Hour</span>
+          </div>
+          <div class="tt-kpi__cell">
+            <strong class="tt-kpi__value">{{ trackedIndividually }}</strong>
+            <span class="tt-kpi__meta">Individually Tracked</span>
+          </div>
+        </article>
+      </div>
+
+      <div class="tt-section-head">
+        <h5 class="tt-section-head__title">Store Room</h5>
+        <button type="button" class="tt-outline-btn">
+          <img src="assets/images/inventory-request/plus.svg" alt="" width="15" height="15" />
+          Add Stock
+        </button>
+      </div>
+      <div class="tt-divider" aria-hidden="true"></div>
+
+      <div class="tt-table-card bg-white dark:bg-bodybg">
+        <div class="tt-table-card__toolbar">
+          <label class="tt-search">
+            <img src="assets/images/inventory-request/search.svg" alt="" width="15" height="15" />
+            <input type="search" placeholder="Search by name" [(ngModel)]="storeroomPager.search"
+              (ngModelChange)="onPagerSearch(storeroomPager)" />
+          </label>
+          <div class="tt-table-card__actions">
+            <button type="button" class="tt-tool-btn">
+              <img src="assets/images/inventory-detail/filter.svg" alt="" width="15" height="15" />
+              Filter
+            </button>
+            <button type="button" class="tt-tool-btn">
+              <img src="assets/images/work-orders/columns.svg" alt="" width="15" height="15" />
+              Column
+            </button>
+          </div>
+        </div>
+
+        <div class="tt-data-table tt-data-table--stock">
+          <div class="tt-data-table__head">
+            <span>Store Room</span>
+            <span class="tt-col-desc">Description</span>
+            <span class="tt-col-bal">Current Balance</span>
+            <span class="tt-col-cost">Cost Type</span>
+          </div>
+          <div class="tt-data-table__row" *ngFor="let row of paginatedStorerooms()">
+            <a href="javascript:void(0)" class="ov-link font-semibold">{{ row.storeRoom }}</a>
+            <span class="tt-col-desc text-textmuted">{{ row.description }}</span>
+            <span class="tt-col-bal">
+              <span class="tt-qty-badge">{{ row.currentBalance }} Qty</span>
+            </span>
+            <span class="tt-col-cost text-textmuted">{{ row.costType }}</span>
+          </div>
+        </div>
+
+        <ng-container *ngTemplateOutlet="pagerTpl; context: {
+          pager: storeroomPager,
+          total: filteredStoreroomRows().length,
+          totalAll: storeroomTotalAll
+        }"></ng-container>
+      </div>
+
+      <div class="tt-section-head">
+        <h5 class="tt-section-head__title">Notes &amp; Documents</h5>
+      </div>
+
+      <section class="tt-notes-card bg-white dark:bg-bodybg">
+        <div class="tt-notes-card__tabs">
+          <button type="button" class="tt-notes-card__tab" [class.is-active]="notesTab === 'notes'"
+            (click)="setNotesTab('notes')">Notes</button>
+          <button type="button" class="tt-notes-card__tab" [class.is-active]="notesTab === 'documents'"
+            (click)="setNotesTab('documents')">Documents</button>
+        </div>
+        <div class="tt-notes-card__empty" *ngIf="notesTab === 'notes'">
+          <span class="tt-notes-card__icon" aria-hidden="true">
+            <img src="assets/images/work-order-detail/v3/chat.svg" alt="" width="26" height="26" />
+          </span>
+          <div class="tt-notes-card__copy">
+            <strong>No notes added yet</strong>
+            <p>Start jotting down your notes here.</p>
+            <button type="button" class="tt-notes-card__add">
+              <img src="assets/images/work-order-detail/v3/chat.svg" alt="" width="14" height="14" />
+              Add Note
+            </button>
+          </div>
+        </div>
+        <div class="tt-notes-card__empty" *ngIf="notesTab === 'documents'">
+          <span class="tt-notes-card__icon" aria-hidden="true">
+            <img src="assets/images/inventory-request/folder.svg" alt="" width="26" height="26" />
+          </span>
+          <div class="tt-notes-card__copy">
+            <strong>No documents uploaded</strong>
+            <p>Attach manuals, warranties, or photos here.</p>
+            <button type="button" class="tt-notes-card__add">
+              <img src="assets/images/inventory-request/plus.svg" alt="" width="14" height="14" />
+              Add Document
+            </button>
+          </div>
+        </div>
+      </section>
+    </div>
+
+    <div *ngIf="activeTab === 'transactions'" class="tt-tab-panel flex flex-col gap-5">
+      <div class="tt-section-head">
+        <h5 class="tt-section-head__title">Tool Transactions</h5>
+      </div>
+      <div class="tt-divider" aria-hidden="true"></div>
+
+      <div class="tt-table-card bg-white dark:bg-bodybg">
+        <div class="tt-table-card__toolbar">
+          <label class="tt-search">
+            <img src="assets/images/inventory-request/search.svg" alt="" width="15" height="15" />
+            <input type="search" placeholder="Search transactions" [(ngModel)]="txPager.search"
+              (ngModelChange)="onPagerSearch(txPager)" />
+          </label>
+          <div class="tt-table-card__actions">
+            <button type="button" class="tt-tool-btn">
+              <img src="assets/images/inventory-detail/filter.svg" alt="" width="15" height="15" />
+              Filter
+            </button>
+            <button type="button" class="tt-tool-btn">
+              <img src="assets/images/work-orders/columns.svg" alt="" width="15" height="15" />
+              Column
+            </button>
+          </div>
+        </div>
+
+        <div class="tt-data-table tt-data-table--tx">
+          <div class="tt-data-table__head">
+            <span class="tt-col-time">Transaction Time</span>
+            <span class="tt-col-room">Store Room</span>
+            <span class="tt-col-type">Type</span>
+            <span class="tt-col-bin">Bin</span>
+            <span class="tt-col-lot">Lot</span>
+            <span class="tt-col-qty">Qty</span>
+            <span class="tt-col-remarks">Remarks</span>
+          </div>
+          <div class="tt-data-table__row" *ngFor="let row of paginatedTransactions()">
+            <span class="tt-col-time text-textmuted">{{ row.time }}</span>
+            <a href="javascript:void(0)" class="tt-col-room ov-link font-semibold">{{ row.storeroom }}</a>
+            <span class="tt-col-type"><span [ngClass]="txTypeClass(row.type)">{{ row.type }}</span></span>
+            <span class="tt-col-bin text-textmuted">{{ row.bin }}</span>
+            <span class="tt-col-lot text-textmuted">{{ row.lot }}</span>
+            <span class="tt-col-qty">{{ row.qty }}</span>
+            <span class="tt-col-remarks text-textmuted">{{ row.remarks }}</span>
+          </div>
+        </div>
+
+        <ng-container *ngTemplateOutlet="pagerTpl; context: {
+          pager: txPager,
+          total: filteredTransactions().length,
+          totalAll: txTotalAll
+        }"></ng-container>
+      </div>
+    </div>
+  </div>
+</div>
+
+<ng-template #pagerTpl let-pager="pager" let-total="total" let-totalAll="totalAll">
+  <div class="tt-pager">
+    <div class="tt-pager__left">
+      <span>Show</span>
+      <select class="tt-pager__select" [(ngModel)]="pager.pageSize" (ngModelChange)="onPageSizeChange(pager)">
+        <option [ngValue]="5">5</option>
+        <option [ngValue]="10">10</option>
+        <option [ngValue]="25">25</option>
+      </select>
+      <span>Showing {{ startRecord(pager, total) }} to {{ endRecord(pager, total) }} of {{ totalAll }} records</span>
+    </div>
+    <div class="tt-pager__right">
+      <span>Page {{ displayPage(pager) }} of {{ totalPages(pager, total) }}</span>
+      <button type="button" class="tt-page-btn" (click)="previousPage(pager, total)"
+        [disabled]="pager.pageIndex === 0">‹</button>
+      <button type="button" class="tt-page-btn tt-page-btn--active" (click)="goPage(pager, 1, total)">1</button>
+      <button type="button" class="tt-page-btn" (click)="nextPage(pager, total)"
+        [disabled]="displayPage(pager) >= totalPages(pager, total)">›</button>
+    </div>
+  </div>
+</ng-template>

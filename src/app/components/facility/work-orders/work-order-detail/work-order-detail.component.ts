@@ -1881,7 +1881,7 @@ export class WorkOrderDetailComponent implements OnInit {
       this.openSelectItemModal(event, 'Items', target);
       return;
     }
-    this.toastr.info('Create Inventory Request coming soon');
+    this.onCreateInventoryRequest(event);
   }
 
   onPauseWork(event?: Event): void {
@@ -1994,7 +1994,15 @@ export class WorkOrderDetailComponent implements OnInit {
   }
   onCreateInventoryRequest(event?: Event): void {
     event?.stopPropagation();
-    this.router.navigate(['/facility/inventory']);
+    const woId = this.workOrderDetails?.id || this.workOrderId || '';
+    this.router.navigate(['/facility/inventory/requests/create'], {
+      queryParams: {
+        woId,
+        woTitle: this.workOrderDetails?.title || undefined,
+        site: this.workOrderDetails?.site || undefined,
+        status: this.workOrderDetails?.closingStatus || undefined
+      }
+    });
   }
 
   priorityChipClass(priority?: string): string {

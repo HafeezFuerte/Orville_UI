@@ -1,0 +1,89 @@
+<!-- Stock Transfer list — Figma Portals 370:12050 -->
+<div class="st-list">
+  <div class="st-list__header">
+    <div class="st-list__titles">
+      <h1>Stock Transfer</h1>
+      <p class="st-list__subtitle">Asset transfer requests between storerooms</p>
+    </div>
+    <button type="button" class="st-btn st-btn--primary" (click)="createTransfer()">
+      <img src="assets/images/inventory-request/plus.svg" alt="" width="16" height="16" />
+      New Transfer Request
+    </button>
+  </div>
+
+  <section class="st-panel">
+    <div class="st-toolbar">
+      <label class="st-search">
+        <img src="assets/images/inventory-request/search.svg" alt="" width="16" height="16" />
+        <input type="text" [(ngModel)]="searchQuery" placeholder="Search transfer requests" />
+      </label>
+      <div class="st-toolbar__right">
+        <div class="st-filter-select">
+          <select [(ngModel)]="statusFilter">
+            <option *ngFor="let opt of statusOptions" [ngValue]="opt">{{ opt }}</option>
+          </select>
+          <img src="assets/images/inventory-request/chevron.svg" alt="" width="14" height="14" />
+        </div>
+        <button type="button" class="st-column-btn">
+          <img src="assets/images/inventory-detail/filter.svg" alt="" width="16" height="16" />
+          Filter
+        </button>
+        <button type="button" class="st-column-btn">
+          <img src="assets/images/work-orders/columns.svg" alt="" width="16" height="16" />
+          Column
+        </button>
+      </div>
+    </div>
+
+    <div class="st-table">
+      <div class="st-table__head">
+        <div class="st-col st-col--id">ID</div>
+        <div class="st-col st-col--subject">Request Subject</div>
+        <div class="st-col st-col--expected">Expected Completion Date</div>
+        <div class="st-col st-col--by">Created By</div>
+        <div class="st-col st-col--ctime">Created Time</div>
+        <div class="st-col st-col--from">Transfer from Store</div>
+        <div class="st-col st-col--init">Transfer Initiated On</div>
+        <div class="st-col st-col--xfer">Transferred By</div>
+        <div class="st-col st-col--to">Transfer to Store</div>
+      </div>
+
+      <div class="st-table__row" *ngFor="let row of filteredRows">
+        <div class="st-col st-col--id">
+          <a class="st-link" href="javascript:void(0)">#{{ row.id }}</a>
+        </div>
+        <div class="st-col st-col--subject">
+          <a class="st-link" href="javascript:void(0)">{{ row.subject }}</a>
+        </div>
+        <div class="st-col st-col--expected">{{ row.expectedCompletion }}</div>
+        <div class="st-col st-col--by">{{ row.createdBy }}</div>
+        <div class="st-col st-col--ctime">{{ row.createdTime }}</div>
+        <div class="st-col st-col--from">{{ row.fromStore }}</div>
+        <div class="st-col st-col--init">{{ row.initiatedOn }}</div>
+        <div class="st-col st-col--xfer">{{ row.transferredBy }}</div>
+        <div class="st-col st-col--to">{{ row.toStore }}</div>
+      </div>
+    </div>
+
+    <div class="st-foot">
+      <div class="st-foot__meta">
+        <span class="st-foot__label">Show</span>
+        <div class="st-foot__size">
+          <select [(ngModel)]="pageSize">
+            <option [ngValue]="10">10</option>
+            <option [ngValue]="25">25</option>
+            <option [ngValue]="50">50</option>
+          </select>
+          <img src="assets/images/inventory-request/chevron.svg" alt="" width="14" height="14" />
+        </div>
+        <span>Showing {{ startRecord }} to {{ endRecord }} of {{ demoTotalRecords | number }} records</span>
+      </div>
+      <div class="st-foot__nav">
+        <span>Page 1 of {{ demoTotalPages }}</span>
+        <button type="button" class="st-page-btn" disabled aria-label="Previous page">‹</button>
+        <button type="button" class="st-page-btn st-page-btn--active" aria-current="page">1</button>
+        <button type="button" class="st-page-btn" aria-label="Next page">›</button>
+      </div>
+    </div>
+  </section>
+</div>

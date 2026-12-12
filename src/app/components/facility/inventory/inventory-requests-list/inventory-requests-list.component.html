@@ -1,0 +1,154 @@
+<!-- Inventory Requests list — Figma Portals 183:7621 -->
+<div class="ir-list">
+  <div class="ir-list__header">
+    <div class="ir-list__titles">
+      <h1>Inventory Requests</h1>
+      <p class="ir-list__crumb">
+        <span>Inventory</span>
+        <span class="ir-list__sep">/</span>
+        <strong>Inventory Requests</strong>
+      </p>
+    </div>
+    <div class="ir-list__actions">
+      <button type="button" class="ir-btn">
+        <img src="assets/images/inventory-request/export.svg" alt="" width="16" height="16" />
+        Export
+      </button>
+      <button type="button" class="ir-btn ir-btn--primary" (click)="createRequest()">
+        <img src="assets/images/inventory-request/plus.svg" alt="" width="16" height="16" />
+        New Inventory Request
+      </button>
+    </div>
+  </div>
+
+  <div class="ir-list__kpis">
+    <article class="ir-kpi" *ngFor="let kpi of kpis">
+      <div class="ir-kpi__top">
+        <span>{{ kpi.label }}</span>
+        <span class="ir-kpi__chip">
+          <img [src]="kpi.icon" alt="" width="20" height="20" />
+        </span>
+      </div>
+      <strong>{{ kpi.value }}</strong>
+      <p>{{ kpi.hint }}</p>
+    </article>
+  </div>
+
+  <section class="ir-panel">
+    <div class="ir-tabs">
+      <button
+        type="button"
+        class="ir-tab"
+        *ngFor="let tab of tabs"
+        [class.is-active]="activeTab === tab.key"
+        (click)="activeTab = tab.key">
+        {{ tab.label }}
+        <span class="ir-tab__count">{{ tab.count }}</span>
+      </button>
+    </div>
+
+    <div class="ir-filters">
+      <label class="ir-search">
+        <img src="assets/images/inventory-request/search.svg" alt="" width="16" height="16" />
+        <input type="text" [(ngModel)]="searchQuery" placeholder="Search request, item or work order" />
+      </label>
+      <button type="button" class="ir-filter">
+        All storerooms
+        <img src="assets/images/inventory-request/chevron.svg" alt="" width="14" height="14" />
+      </button>
+      <button type="button" class="ir-filter">
+        All sites
+        <img src="assets/images/inventory-request/chevron.svg" alt="" width="14" height="14" />
+      </button>
+      <button type="button" class="ir-filter">
+        Requested by
+        <img src="assets/images/inventory-request/chevron.svg" alt="" width="14" height="14" />
+      </button>
+      <button type="button" class="ir-filter">
+        Nov 2026
+        <img src="assets/images/inventory-request/chevron.svg" alt="" width="14" height="14" />
+      </button>
+      <button type="button" class="ir-more-filters" aria-label="More filters">
+        <img src="assets/images/inventory-request/filter.svg" alt="" width="16" height="16" />
+      </button>
+    </div>
+
+    <div class="ir-table">
+      <div class="ir-table__head">
+        <div class="ir-col ir-col--check">
+          <input
+            type="checkbox"
+            class="form-checkbox h-4 w-4 rounded border-defaultborder text-primary"
+            [checked]="allSelected"
+            [indeterminate]="someSelected"
+            (change)="toggleAll($any($event.target).checked)"
+            aria-label="Select all" />
+        </div>
+        <div class="ir-col ir-col--id">Request ID</div>
+        <div class="ir-col ir-col--name">Name</div>
+        <div class="ir-col ir-col--wo">Work order</div>
+        <div class="ir-col ir-col--store">Storeroom</div>
+        <div class="ir-col ir-col--by">Requested by</div>
+        <div class="ir-col ir-col--dates">Requested / needed</div>
+        <div class="ir-col ir-col--items">Items</div>
+        <div class="ir-col ir-col--status">Status</div>
+        <div class="ir-col ir-col--menu"></div>
+      </div>
+
+      <div
+        class="ir-table__row ir-table__row--clickable"
+        *ngFor="let row of filteredRows"
+        [class.is-selected]="isSelected(row.id)"
+        (click)="openDetail(row.id)">
+        <div class="ir-col ir-col--check">
+          <input
+            type="checkbox"
+            class="form-checkbox h-4 w-4 rounded border-defaultborder text-primary"
+            [checked]="isSelected(row.id)"
+            (click)="$event.stopPropagation()"
+            (change)="toggleRow(row.id)"
+            [attr.aria-label]="'Select ' + row.id" />
+        </div>
+        <div class="ir-col ir-col--id">
+          <a href="javascript:void(0)" (click)="$event.stopPropagation(); openDetail(row.id)">{{ row.id }}</a>
+        </div>
+        <div class="ir-col ir-col--name">
+          <strong role="link" tabindex="0" (click)="$event.stopPropagation(); openDetail(row.id)">{{ row.name }}</strong>
+          <span>{{ row.subtitle }}</span>
+        </div>
+        <div class="ir-col ir-col--wo">
+          <a href="javascript:void(0)">{{ row.workOrder }}</a>
+        </div>
+        <div class="ir-col ir-col--store">{{ row.storeroom }}</div>
+        <div class="ir-col ir-col--by">
+          <span class="ir-avatar">{{ row.initials }}</span>
+          {{ row.requestedBy }}
+        </div>
+        <div class="ir-col ir-col--dates">
+          <strong>{{ row.requestedOn }}</strong>
+          <span [class.is-urgent]="row.neededUrgent">{{ row.neededOn }}</span>
+        </div>
+        <div class="ir-col ir-col--items">{{ row.itemsLabel }}</div>
+        <div class="ir-col ir-col--status">
+          <span class="ir-status" [ngClass]="statusClass(row.status)">
+            <i></i>{{ row.status }}
+          </span>
+        </div>
+        <div class="ir-col ir-col--menu">
+          <button type="button" class="ir-dots" aria-label="Row actions">
+            <img src="assets/images/inventory-request/dots.svg" alt="" width="16" height="16" />
+          </button>
+        </div>
+      </div>
+    </div>
+
+    <div class="ir-foot">
+      <p>Showing 1-{{ filteredRows.length }} of 24 requests</p>
+      <div class="ir-pager">
+        <button type="button" class="ir-page is-active">1</button>
+        <button type="button" class="ir-page">2</button>
+        <button type="button" class="ir-page">3</button>
+      </div>
+    </div>
+  </section>
+</div>

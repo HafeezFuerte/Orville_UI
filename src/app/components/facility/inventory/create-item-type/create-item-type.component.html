@@ -1,0 +1,169 @@
+<!-- Create Item Type — Figma Portals 253:8775 -->
+<div class="it-form">
+  <div class="it-form__header">
+    <div class="it-form__header-start">
+      <button type="button" class="it-back" (click)="goBack()" aria-label="Back">
+        <img src="assets/images/inventory-request/arrow-left.svg" alt="" width="18" height="18" />
+      </button>
+      <div class="it-form__titles">
+        <h1 class="it-form__title">Create Item Type</h1>
+        <p class="it-form__crumb">Inventory / Item Types / <span>New Item Type</span></p>
+      </div>
+    </div>
+    <div class="it-form__header-actions">
+      <button type="button" class="it-btn" (click)="goBack()">Cancel</button>
+      <button type="button" class="it-btn it-btn--primary" (click)="save()">Save Item Type</button>
+    </div>
+  </div>
+
+  <div class="it-form__body">
+    <div class="it-form__main">
+      <section class="it-card">
+        <div class="it-card__head">
+          <h2 class="it-card__title">Photo</h2>
+        </div>
+        <div class="it-card__body it-card__body--photo">
+          <div class="it-upload-box">
+            <span class="it-upload-box__icon" aria-hidden="true">
+              <img src="assets/images/work-order-detail/camera.svg" alt="" width="22" height="22" />
+            </span>
+            <p class="it-upload-box__title">Add Photo</p>
+            <p class="it-upload-box__note">JPG or PNG · square works best</p>
+          </div>
+          <div class="it-upload-box">
+            <span class="it-upload-box__icon" aria-hidden="true">
+              <img src="assets/images/inventory-request/folder.svg" alt="" width="22" height="22" />
+            </span>
+            <p class="it-upload-box__title">Single File Upload</p>
+            <button type="button" class="it-upload-box__browse">
+              <img src="assets/images/inventory-request/download.svg" alt="" width="14" height="14" />
+              Browse Files
+            </button>
+          </div>
+        </div>
+      </section>
+
+      <section class="it-card">
+        <div class="it-card__head">
+          <h2 class="it-card__title">Item Information</h2>
+        </div>
+        <div class="it-card__body">
+          <label class="it-field">
+            <span class="it-label">Name <em>*</em></span>
+            <input class="it-input" type="text" [(ngModel)]="name" name="name" placeholder="Enter your text here" />
+          </label>
+          <label class="it-field">
+            <span class="it-label">Description</span>
+            <textarea
+              class="it-input it-input--area"
+              rows="3"
+              [(ngModel)]="description"
+              name="description"
+              placeholder="Type your description here"></textarea>
+          </label>
+          <label class="it-field">
+            <span class="it-label">Item Code</span>
+            <input class="it-input" type="text" [(ngModel)]="itemCode" name="itemCode" placeholder="e.g. ITM-LED-4060" />
+          </label>
+          <label class="it-field">
+            <span class="it-label">UOM</span>
+            <ng-select
+              class="it-select"
+              [items]="uomOptions"
+              [(ngModel)]="uom"
+              name="uom"
+              placeholder="Select unit (pcs, m, kg, L, box)"
+              appendTo="body">
+            </ng-select>
+          </label>
+          <label class="it-field">
+            <span class="it-label">Category</span>
+            <div class="it-combo">
+              <ng-select
+                class="it-select it-select--bare"
+                [items]="categoryOptions"
+                [(ngModel)]="category"
+                name="category"
+                placeholder="Select an option"
+                appendTo="body">
+              </ng-select>
+              <span class="it-combo__sep" aria-hidden="true"></span>
+              <button type="button" class="it-combo__add" aria-label="Add category">
+                <img src="assets/images/inventory-request/plus.svg" alt="" width="14" height="14" />
+              </button>
+              <span class="it-combo__sep" aria-hidden="true"></span>
+              <img class="it-combo__search" src="assets/images/inventory-request/search.svg" alt="" width="16" height="16" />
+            </div>
+          </label>
+          <label class="it-field">
+            <span class="it-label">Selling Price</span>
+            <div class="it-input-suffix">
+              <input class="it-input" type="text" [(ngModel)]="sellingPrice" name="sellingPrice" placeholder="Enter Amount (AED)" />
+              <span class="it-input-suffix__tag">AED</span>
+            </div>
+          </label>
+          <label class="it-field">
+            <span class="it-label">Minimum Quantity</span>
+            <input class="it-input" type="text" [(ngModel)]="minimumQuantity" name="minimumQuantity" placeholder="Enter decimal value" />
+          </label>
+          <label class="it-field">
+            <span class="it-label">Cost Type</span>
+            <ng-select
+              class="it-select"
+              [items]="costTypeOptions"
+              [(ngModel)]="costType"
+              name="costType"
+              placeholder="Select an option"
+              appendTo="body">
+            </ng-select>
+          </label>
+        </div>
+      </section>
+    </div>
+
+    <aside class="it-form__side">
+      <section class="it-card">
+        <div class="it-card__head">
+          <h2 class="it-card__title">Item Settings</h2>
+        </div>
+        <div class="it-card__body it-card__body--side">
+          <label class="it-setting">
+            <span class="it-setting__copy">
+              <strong>Is Rotating</strong>
+              <small>Tracked individually by serial number (e.g. pumps, motors).</small>
+            </span>
+            <span class="it-toggle">
+              <input type="checkbox" [(ngModel)]="isRotating" name="isRotating" />
+              <span class="it-toggle__track"><span class="it-toggle__thumb"></span></span>
+            </span>
+          </label>
+          <label class="it-setting">
+            <span class="it-setting__copy">
+              <strong>Approval Needed</strong>
+              <small>Inventory requests for this item need approval before issue.</small>
+            </span>
+            <span class="it-toggle">
+              <input type="checkbox" [(ngModel)]="approvalNeeded" name="approvalNeeded" />
+              <span class="it-toggle__track"><span class="it-toggle__thumb"></span></span>
+            </span>
+          </label>
+          <label class="it-setting">
+            <span class="it-setting__copy">
+              <strong>Is Lot Type</strong>
+              <small>Stock is tracked in lots or batches with their own expiry.</small>
+            </span>
+            <span class="it-toggle">
+              <input type="checkbox" [(ngModel)]="isLotType" name="isLotType" />
+              <span class="it-toggle__track"><span class="it-toggle__thumb"></span></span>
+            </span>
+          </label>
+        </div>
+      </section>
+    </aside>
+  </div>
+
+  <div class="it-form__footer">
+    <button type="button" class="it-btn" (click)="goBack()">Cancel</button>
+    <button type="button" class="it-btn it-btn--primary" (click)="save()">Save Item Type</button>
+  </div>
+</div>

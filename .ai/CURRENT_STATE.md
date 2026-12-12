@@ -1,8 +1,8 @@
 # Current Project State
 
-Last updated: 2026-12-01 ~15:35 (Asia/Dubai)
-Updated by: Cursor — WO Details View More popup `397:15346` pixel-matched; Financial/Metrics/History tabs already in place.
-Previous update: Cursor (office PC) — shared-memory adoption check + landlord mobile Action menu (Figma only).
+Last updated: 2026-12-12 (Asia/Dubai)
+Updated by: Cursor — **Items list + Item Details** (Label · 10, `338:5880` / `351:9963` / `351:10593`). Also Item/Tool Transactions, Stock Transfer, Services, Tools, Tool Types, Item Types. **Uncommitted.**
+Previous: Item/Tool Transactions + Stock Transfer Labels · 14–16 earlier 2026-12-12.
 
 Sources: git reflog/commit subjects (12 Aug – 30 Sep 2026), git index, route files,
 legacy handoff (Aug 2026), and machine-local Cursor plan summaries (office PC) that were
@@ -67,12 +67,22 @@ Unit Overview mobile, Property tab add screens, mobile bottom nav, A4 V2 font bu
 
 ## Work in progress
 
+- **Inventory top-level menu + Requests list (2026-12-07+, Cursor, uncommitted).**
+  Figma: Inventory is separate from Facility with 10 children. Sidebar `ensureInventoryMenu` + gold active child.
+  Built (demo UI): Requests list/create/detail; Storerooms list/create/detail (+ popups);
+  Item Types; **Items list + detail** (`338:5880` / `351:9963` / `351:10593`); Tool Types; Tools; Services;
+  **Item Transactions** list; **Tool Transactions** list; **Stock Transfer** list + New Transfer Request.
+  Inventory Figma canvas Labels · 10–16 list/create/detail set is complete (Items create + Stock Transfer detail have no frames).
+  Files: `sidebar.component.{ts,scss}`, `facility.routes.ts`, inventory `*-list/*` / `create-*/*` / `*-detail/*`,
+  `inventory-section-placeholder/*`, `create-inventory-request/*`, nav/inventory.svg.
+
 - **Work Order Detail exact Figma WO v3 (2026-12-01, Cursor, uncommitted).** Tabs: Summary, Tasks, Plans(+child), Actuals(+child), Financial Quote/Invoice, Metrics SLA+Status Log, Related, History & audit. Popups: Update, Assign, View More, New Task, Select→Add. Deferred: Start/Pause/Resolve. Files: `work-order-detail.component.{ts,html,scss}`, `src/assets/images/work-order-detail/v3/`.
 - **Work Order Detail: "Inventory Request" tab (2026-10-05, Cursor).** Superseded by Related empty state in Figma rebuild above.
   It has a request list, an "Add Inventory Request" modal form (with line items) and a local-only Submit, since there
   is no API. Inventory and storerooms are read through the existing `getCommonGrid` (`INVENTORY_ITEMS`). An earlier
   "Parts & Costs" tab attempt the same day was fully reverted at the user's request.
   Files: `work-order-detail.component.{ts,html,scss}`.
+
 - **Mobile login (< 768px) to Figma `7341:17681`** — `src/app/authentication/login/login.component.scss`
   is newer on disk (30 Sep ~10:06 +04) than the git index → **very likely uncommitted**. A Cursor plan
   marks it done and verified. **UNVERIFIED:** commit/visual state.

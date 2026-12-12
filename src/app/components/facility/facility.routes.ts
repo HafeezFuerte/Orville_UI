@@ -127,13 +127,147 @@ export const facilityRoutingModule: Routes = [
     children: [
       {
         path: '',
+        pathMatch: 'full',
+        redirectTo: 'items',
+      },
+      {
+        path: 'items',
         loadComponent: () =>
           import('./inventory/inventory-list/inventory-list.component').then((m) => m.InventoryListComponent),
+      },
+      {
+        path: 'items/:id',
+        loadComponent: () =>
+          import('./inventory/inventory-detail/inventory-detail.component').then((m) => m.InventoryDetailComponent),
       },
       {
         path: 'create',
         loadComponent: () =>
           import('./inventory/create-inventory/create-inventory.component').then((m) => m.CreateInventoryComponent),
+      },
+      {
+        path: 'requests/create',
+        loadComponent: () =>
+          import('./inventory/create-inventory-request/create-inventory-request.component').then(
+            (m) => m.CreateInventoryRequestComponent
+          ),
+      },
+      {
+        path: 'requests/:id',
+        loadComponent: () =>
+          import('./inventory/inventory-request-detail/inventory-request-detail.component').then(
+            (m) => m.InventoryRequestDetailComponent
+          ),
+      },
+      {
+        path: 'requests',
+        loadComponent: () =>
+          import('./inventory/inventory-requests-list/inventory-requests-list.component').then(
+            (m) => m.InventoryRequestsListComponent
+          ),
+      },
+      {
+        path: 'storerooms/create',
+        loadComponent: () =>
+          import('./inventory/create-storeroom/create-storeroom.component').then((m) => m.CreateStoreroomComponent),
+      },
+      {
+        path: 'storerooms/:id',
+        loadComponent: () =>
+          import('./inventory/storeroom-detail/storeroom-detail.component').then((m) => m.StoreroomDetailComponent),
+      },
+      {
+        path: 'storerooms',
+        loadComponent: () =>
+          import('./inventory/storeroom-list/storeroom-list.component').then((m) => m.StoreroomListComponent),
+      },
+      {
+        path: 'item-types/create',
+        loadComponent: () =>
+          import('./inventory/create-item-type/create-item-type.component').then((m) => m.CreateItemTypeComponent),
+      },
+      {
+        path: 'item-types/:id',
+        loadComponent: () =>
+          import('./inventory/item-type-detail/item-type-detail.component').then((m) => m.ItemTypeDetailComponent),
+      },
+      {
+        path: 'item-types',
+        loadComponent: () =>
+          import('./inventory/item-type-list/item-type-list.component').then((m) => m.ItemTypeListComponent),
+      },
+      {
+        path: 'tool-types/create',
+        loadComponent: () =>
+          import('./inventory/create-tool-type/create-tool-type.component').then((m) => m.CreateToolTypeComponent),
+      },
+      {
+        path: 'tool-types/:id',
+        loadComponent: () =>
+          import('./inventory/tool-type-detail/tool-type-detail.component').then((m) => m.ToolTypeDetailComponent),
+      },
+      {
+        path: 'tool-types',
+        loadComponent: () =>
+          import('./inventory/tool-type-list/tool-type-list.component').then((m) => m.ToolTypeListComponent),
+      },
+      {
+        path: 'tools/create',
+        loadComponent: () =>
+          import('./inventory/create-tool/create-tool.component').then((m) => m.CreateToolComponent),
+      },
+      {
+        path: 'tools/:id',
+        loadComponent: () =>
+          import('./inventory/tool-detail/tool-detail.component').then((m) => m.ToolDetailComponent),
+      },
+      {
+        path: 'tools',
+        loadComponent: () =>
+          import('./inventory/tool-list/tool-list.component').then((m) => m.ToolListComponent),
+      },
+      {
+        path: 'services/create',
+        loadComponent: () =>
+          import('./inventory/create-service/create-service.component').then((m) => m.CreateServiceComponent),
+      },
+      {
+        path: 'services/:id',
+        loadComponent: () =>
+          import('./inventory/service-detail/service-detail.component').then((m) => m.ServiceDetailComponent),
+      },
+      {
+        path: 'services',
+        loadComponent: () =>
+          import('./inventory/service-list/service-list.component').then((m) => m.ServiceListComponent),
+      },
+      {
+        path: 'item-transactions',
+        loadComponent: () =>
+          import('./inventory/item-transaction-list/item-transaction-list.component').then(
+            (m) => m.ItemTransactionListComponent
+          ),
+      },
+      {
+        path: 'tool-transactions',
+        loadComponent: () =>
+          import('./inventory/tool-transaction-list/tool-transaction-list.component').then(
+            (m) => m.ToolTransactionListComponent
+          ),
+      },
+      {
+        path: 'stock-transfer/create',
+        loadComponent: () =>
+          import('./inventory/create-stock-transfer/create-stock-transfer.component').then(
+            (m) => m.CreateStockTransferComponent
+          ),
+      },
+      {
+        path: 'stock-transfer',
+        loadComponent: () =>
+          import('./inventory/stock-transfer-list/stock-transfer-list.component').then(
+            (m) => m.StockTransferListComponent
+          ),
       },
       {
         path: ':id',

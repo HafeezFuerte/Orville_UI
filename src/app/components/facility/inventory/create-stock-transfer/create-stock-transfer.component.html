@@ -1,0 +1,174 @@
+<!-- New Transfer Request — Figma Portals 371:12181 -->
+<div class="st-form">
+  <div class="st-form__header">
+    <div class="st-form__header-start">
+      <button type="button" class="st-back" (click)="goBack()" aria-label="Back">
+        <img src="assets/images/inventory-request/arrow-left.svg" alt="" width="18" height="18" />
+      </button>
+      <div class="st-form__titles">
+        <h1 class="st-form__title">New Transfer Request</h1>
+        <p class="st-form__crumb">Inventory / Stock Transfer / <span>New Transfer Request</span></p>
+      </div>
+    </div>
+    <div class="st-form__header-actions">
+      <button type="button" class="st-btn" (click)="goBack()">Cancel</button>
+      <button type="button" class="st-btn st-btn--primary" (click)="save()">Submit Request</button>
+    </div>
+  </div>
+
+  <div class="st-form__body st-form__body--single">
+    <div class="st-form__main">
+      <section class="st-card">
+        <div class="st-card__head">
+          <h2 class="st-card__title">Transfer Request</h2>
+        </div>
+        <div class="st-card__body">
+          <label class="st-field">
+            <span class="st-label">Request Subject <em>*</em></span>
+            <input class="st-input" type="text" [(ngModel)]="subject" name="subject" placeholder="Enter your text here" />
+          </label>
+          <label class="st-field">
+            <span class="st-label">Description</span>
+            <textarea
+              class="st-input st-input--area"
+              rows="3"
+              [(ngModel)]="description"
+              name="description"
+              placeholder="Type your description here"></textarea>
+          </label>
+          <div class="st-field-row">
+            <label class="st-field">
+              <span class="st-label">Transfer from Store <em>*</em></span>
+              <ng-select
+                class="st-select"
+                [items]="storeOptions"
+                [(ngModel)]="fromStore"
+                name="fromStore"
+                placeholder="Select an option"
+                appendTo="body">
+              </ng-select>
+            </label>
+            <label class="st-field">
+              <span class="st-label">Transfer to Store <em>*</em></span>
+              <ng-select
+                class="st-select"
+                [items]="storeOptions"
+                [(ngModel)]="toStore"
+                name="toStore"
+                placeholder="Select an option"
+                appendTo="body">
+              </ng-select>
+            </label>
+          </div>
+          <div class="st-field-row">
+            <label class="st-field">
+              <span class="st-label">Transfer Date</span>
+              <div class="st-input-suffix">
+                <input
+                  class="st-input"
+                  type="text"
+                  [(ngModel)]="transferDate"
+                  name="transferDate"
+                  placeholder="DD-MM-YYYY" />
+                <span class="st-input-suffix__tag st-input-suffix__tag--icon" aria-hidden="true">
+                  <img src="assets/images/inventory-request/calendar.svg" alt="" width="14" height="14" />
+                </span>
+              </div>
+            </label>
+            <label class="st-field">
+              <span class="st-label">Expected Arrival Date</span>
+              <div class="st-input-suffix">
+                <input
+                  class="st-input"
+                  type="text"
+                  [(ngModel)]="expectedArrival"
+                  name="expectedArrival"
+                  placeholder="DD-MM-YYYY" />
+                <span class="st-input-suffix__tag st-input-suffix__tag--icon" aria-hidden="true">
+                  <img src="assets/images/inventory-request/calendar.svg" alt="" width="14" height="14" />
+                </span>
+              </div>
+            </label>
+          </div>
+          <label class="st-field">
+            <span class="st-label">Transferred By</span>
+            <ng-select
+              class="st-select"
+              [items]="transferredByOptions"
+              [(ngModel)]="transferredBy"
+              name="transferredBy"
+              placeholder="Select an option"
+              appendTo="body">
+            </ng-select>
+          </label>
+        </div>
+      </section>
+
+      <section class="st-card st-card--lines">
+        <div class="st-card__head">
+          <h2 class="st-card__title">Line Items</h2>
+        </div>
+        <div class="st-card__body st-card__body--lines">
+          <div class="st-lines">
+            <div class="st-lines__head" aria-hidden="true">
+              <span>Type</span>
+              <span>Name and Description</span>
+              <span>Qty</span>
+              <span></span>
+            </div>
+
+            <div class="st-lines__row" *ngFor="let line of lines; let i = index">
+              <ng-select
+                class="st-select st-select--line st-select--type"
+                [items]="typeOptions"
+                [(ngModel)]="line.type"
+                [name]="'type_' + i"
+                (ngModelChange)="onTypeChange(line)"
+                [clearable]="false"
+                [searchable]="false"
+                placeholder="Type"
+                appendTo="body">
+              </ng-select>
+
+              <div class="st-name-field">
+                <ng-select
+                  class="st-select st-select--line st-select--name"
+                  [items]="nameOptionsFor(line.type)"
+                  [(ngModel)]="line.name"
+                  [name]="'name_' + i"
+                  [placeholder]="namePlaceholder(line.type)"
+                  appendTo="body">
+                </ng-select>
+                <span class="st-name-field__sep" aria-hidden="true"></span>
+                <img
+                  class="st-name-field__search"
+                  src="assets/images/inventory-request/search.svg"
+                  alt=""
+                  width="14"
+                  height="14" />
+              </div>
+
+              <input
+                class="st-input st-input--qty"
+                type="text"
+                [(ngModel)]="line.qty"
+                [name]="'qty_' + i"
+                placeholder="Enter Qty" />
+
+              <button type="button" class="st-remove-btn" (click)="removeLine(i)" aria-label="Remove line">
+                <img src="assets/images/common/close-plus.svg" alt="" width="16" height="16" />
+              </button>
+            </div>
+          </div>
+
+          <button type="button" class="st-add-line" (click)="addLine()">Add New</button>
+        </div>
+      </section>
+    </div>
+  </div>
+
+  <div class="st-form__footer">
+    <button type="button" class="st-btn" (click)="goBack()">Cancel</button>
+    <button type="button" class="st-btn st-btn--primary" (click)="save()">Submit Request</button>
+  </div>
+</div>

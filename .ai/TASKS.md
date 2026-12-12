@@ -5,6 +5,93 @@ Old Cursor plans were all marked completed and were not imported as active tasks
 
 ## IN PROGRESS
 
+### TASK-20261212-06 — Items list + Item Details (338:5880 / 351:9963 / 351:10593)
+Owner/last agent: Cursor
+Started: 2026-12-12
+Status: **DONE (UI + browser QA).** Label · 10 list demo UI (`il-`); detail dual KPIs + Purchased columns + Transactions. No create frame — Add Item → existing create route. **Uncommitted.**
+Files: `inventory-list/*`, `inventory-detail/*`
+Next step: user QA `/facility/inventory/items` → `101698`; commit on request.
+
+### TASK-20261212-05 — Item/Tool Transactions + Stock Transfer (362:11792 / 365:11921 / 370:12050 / 371:12181)
+Owner/last agent: Cursor
+Started: 2026-12-12
+Status: **DONE (UI + browser QA).** Labels · 14–16 lists; Stock Transfer create with line items. **Uncommitted.**
+Files: `item-transaction-list/*`, `tool-transaction-list/*`, `stock-transfer-list/*`, `create-stock-transfer/*`, `facility.routes.ts`
+Next step: user QA; commit on request.
+
+### TASK-20261212-04 — Services list + Create + Details (359:11262 / 359:11802 / 359:12159 / 359:12629)
+Owner/last agent: Cursor
+Started: 2026-12-12
+Status: **DONE (UI + browser QA).** List/create/detail vs Figma Label · 13; Summary + Vendors; Add Vendors popup `360:11785` wired. **Uncommitted.**
+Files: `service-list/*`, `create-service/*`, `service-detail/*`, `facility.routes.ts`
+Next step: user QA `/facility/inventory/services` → create → `2327` → Add Vendors; next Item Transactions Label · 14.
+
+### TASK-20261212-03 — Tools list + Create + Details (357:10831 / 357:11315 / 357:11901)
+Owner/last agent: Cursor
+Started: 2026-12-12
+Status: **DONE (UI + browser QA).** List/create/detail vs Figma Label · 12; Create derived (no Figma create frame); Bin + Notes on Summary; Transactions tab. **Uncommitted.**
+Files: `tool-list/*`, `create-tool/*`, `tool-detail/*`, `facility.routes.ts`
+Next step: user QA `/facility/inventory/tools` → create → `194430`; next Services Label · 13.
+
+### TASK-20261212-02 — Tool Types list + Create + Details (354:10283 / 354:10766 / 354:11136)
+Owner/last agent: Cursor
+Started: 2026-12-12
+Status: **DONE (UI + browser QA).** List/create/detail vs Figma Label · 11; Notes & Documents on Summary. **Uncommitted.**
+Files: `tool-type-list/*`, `create-tool-type/*`, `tool-type-detail/*`, `facility.routes.ts`
+Next step: user QA `/facility/inventory/tool-types` → `13334`.
+
+### TASK-20261212-01 — Item Types list + Create + Details (252:8557 / 253:8775 / 258:8760)
+Owner/last agent: Cursor
+Started: 2026-12-12
+Status: **DONE (UI + browser QA).** List/create/detail matched Figma; KPI dual-stat row; setting pills; create photo/settings copy. **Uncommitted.**
+Files: `item-type-list/*`, `create-item-type/*`, `item-type-detail/*`, `facility.routes.ts`
+Next step: user QA; `git pull`; commit on request.
+
+### TASK-20261210-04 — Inventory Request Details (207:9169 / 207:10155 / 208:8734)
+Owner/last agent: Cursor
+Started: 2026-12-10
+Status: **DONE (UI).** `inventory-request-detail` + route `requests/:id`; list navigation; demo variants; modals; `ng build` OK. **Uncommitted.**
+Files: `inventory-request-detail/*`, `facility.routes.ts`, `inventory-requests-list/*`
+Next step: user QA `/facility/inventory/requests/IR-2026-0052`; commit on request.
+
+### TASK-20261210-03 — Storeroom list + Create Store Room (248:8236 / 249:8421)
+Owner/last agent: Cursor
+Started: 2026-12-10
+Status: **DONE (UI).** List + create pages browser-verified vs Figma; demo rows + helper copy aligned. **Uncommitted.**
+Files: `storeroom-list/*`, `create-storeroom/*`, `facility.routes.ts`
+Next step: user QA; commit on request.
+
+### TASK-20261210-02 — Store Room Details (Figma 265:9180 / 266:9330 / 266:10033 / 266:10776)
+Owner/last agent: Cursor
+Started: 2026-12-10
+Updated: 2026-12-12
+Status: **DONE (exact Figma pass + Storeroom popups).** Details chrome matched; popups `267:9799` Bulk Adjust, `267:10012` Bulk Add, `267:10083` Select Item Type wired from Inventory. Browser-checked. **Uncommitted.** Local `main` behind `origin/main`.
+Files: `storeroom-detail.component.{ts,html,scss}`
+Next step: user QA popups on `/facility/inventory/storerooms/563` Inventory tab; pull then commit on request.
+
+### TASK-20261210-01 — Item Details (Figma 351:9963 / 351:10593)
+Owner/last agent: Cursor
+Started: 2026-12-10
+Updated: 2026-12-12
+Status: **DONE (exact Figma pass + list).** Superseded polish under TASK-20261212-06; dual KPIs, Purchased headers, browser QA. Route `/facility/inventory/items/:id`. **Uncommitted.**
+Files: `inventory-detail.component.{ts,html,scss}`, `inventory-list/*`
+Next step: user QA; commit on request.
+
+### TASK-20261207-02 — Inventory top-level menu + Requests list
+Owner/last agent: Cursor
+Started: 2026-12-07
+Status: Sidebar Inventory separated per Figma; Requests list `183:7621` done; other children placeholders. **Uncommitted.**
+Files: `sidebar.component.{ts,scss}`, `facility.routes.ts`, `inventory-requests-list/*`, `inventory-section-placeholder/*`
+Next step: user review; build remaining Inventory submenu screens from Figma; commit on request.
+
+### TASK-20261207-01 — Create Inventory Request page (Figma 154:7453)
+Owner/last agent: Cursor
+Started: 2026-12-07
+Status: Pixel UI done + route wired from WO Detail. Browser-verified. **Uncommitted.** UI-only submit.
+Files: `create-inventory-request.component.{ts,html,scss}`, `src/assets/images/inventory-request/`, `facility.routes.ts`, `work-order-detail.component.ts`
+Next step: covered by TASK-20261207-02 list; commit on request.
+
+
 ### TASK-20261201-01 — Work Order Details exact Figma WO v3 (legacy removed)
 Owner/last agent: Cursor
 Started: 2026-12-01

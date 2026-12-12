@@ -1,0 +1,426 @@
+<!-- Inventory Request Detail — Figma Portals 207:9169 / 207:10155 / 208:8734 -->
+<div class="flex flex-col gap-4 page-header !py-4 lg:flex-row lg:items-start lg:justify-between" (click)="showActionMenu = false">
+  <div class="flex items-start gap-4 min-w-0">
+    <button type="button" class="ov-back" (click)="goBack()" title="Back to Inventory Requests" aria-label="Back">
+      <img src="assets/images/inventory-request/arrow-left.svg" alt="" width="24" height="24" />
+    </button>
+    <div class="min-w-0">
+      <h3 class="ov-page-title">{{ requestId }}</h3>
+      <p class="ov-page-sub mt-1">
+        Home / Inventory / Inventory Requests /
+        <span class="ov-page-sub__current">Details</span>
+      </p>
+    </div>
+  </div>
+
+  <div class="ird-header-actions" (click)="$event.stopPropagation()">
+    <div class="ird-status-select-wrap">
+      <button type="button" class="ird-status-select" [ngClass]="statusPillClass()" (click)="showStatusMenu = !showStatusMenu">
+        <span class="ird-status-select__dot" aria-hidden="true"></span>
+        <span class="ird-status-select__label">{{ statusLabel }}</span>
+        <img src="assets/images/inventory-request/chevron.svg" alt="" width="12" height="12" />
+      </button>
+      <div *ngIf="showStatusMenu" class="ird-status-menu" role="listbox">
+        <button
+          type="button"
+          class="ird-status-menu__item"
+          *ngFor="let opt of statusOptions"
+          role="option"
+          [class.is-active]="statusVariant === opt.key"
+          (click)="selectStatus(opt.key)">
+          {{ opt.label }}
+        </button>
+      </div>
+    </div>
+
+    <div class="ird-action relative">
+      <button type="button" class="ird-action-btn" [class.is-open]="showActionMenu" (click)="showActionMenu = !showActionMenu">
+        Action
+        <img src="assets/images/inventory-request/chevron.svg" alt="" width="13" height="13" />
+      </button>
+      <div *ngIf="showActionMenu" class="ov-action-menu ird-action-menu" role="menu">
+        <div class="ov-action-menu__list">
+          <button type="button" role="menuitem" class="ov-action-menu__item">Export PDF</button>
+          <button type="button" role="menuitem" class="ov-action-menu__item">Duplicate request</button>
+        </div>
+      </div>
+    </div>
+
+    <ng-container *ngIf="showApproveReject">
+      <button type="button" class="ird-header-reject" (click)="openReject()">Reject</button>
+      <button type="button" class="ov-btn ov-btn-primary !h-[35px] gap-2" (click)="onPrimaryCta()">
+        <img src="assets/images/inventory-request/kpi-approve.svg" alt="" width="15" height="15" />
+        {{ primaryCtaLabel }}
+      </button>
+    </ng-container>
+    <button *ngIf="!showApproveReject" type="button" class="ov-btn ov-btn-primary !h-[35px] gap-2" (click)="onPrimaryCta()">
+      {{ primaryCtaLabel }}
+    </button>
+  </div>
+</div>
+
+<div [ngClass]="bannerClass()">
+  <span class="ird-banner__icon" aria-hidden="true">
+    <img src="assets/images/inventory-request/kpi-clock.svg" alt="" width="15" height="15" />
+  </span>
+  <div class="ird-banner__text min-w-0">
+    <p class="ird-banner__title">{{ bannerTitle }}</p>
+    <p class="ird-banner__sub">{{ bannerSubtitle }}</p>
+  </div>
+  <div class="ird-banner__actions">
+    <ng-container *ngIf="showApproveReject">
+      <button type="button" class="ird-banner-btn ird-banner-btn--ghost" (click)="openReject()">Reject</button>
+      <button type="button" class="ird-banner-btn ird-banner-btn--solid" (click)="onPrimaryCta()">{{ primaryCtaLabel }}</button>
+    </ng-container>
+    <button *ngIf="!showApproveReject" type="button" class="ird-banner-btn ird-banner-btn--solid" (click)="onPrimaryCta()">
+      {{ primaryCtaLabel }}
+    </button>
+  </div>
+</div>
+
+<div class="ov-detail-layout ird-detail-layout">
+  <aside class="ov-detail-layout__left ird-detail-layout__left">
+    <div class="ov-detail-side">
+      <div class="ird-profile">
+        <div class="ird-profile__main min-w-0">
+          <h4 class="ov-detail-side__title !text-[15px] !leading-snug">
+            {{ requestId }} · {{ requestTitle }}
+          </h4>
+          <p class="ird-profile__pin">
+            <img src="assets/images/work-orders/map-pin.svg" alt="" width="13" height="13" />
+            {{ locationPin }}
+          </p>
+          <span [ngClass]="statusPillClass() + ' ird-profile__pill'">
+            <span class="ird-status-select__dot" aria-hidden="true"></span>
+            {{ statusLabel }}
+          </span>
+        </div>
+        <span class="ird-tag-wo">From WO</span>
+      </div>
+
+      <div class="sr-hero-actions">
+        <button type="button" class="sr-hero-actions__btn">View Activity</button>
+        <button type="button" class="sr-hero-actions__btn sr-hero-actions__btn--arrow">
+          Edit Request
+          <img src="assets/images/inventory-detail/arrow-right.svg" alt="" width="13" height="13" />
+        </button>
+      </div>
+
+      <div class="ov-detail-side__rule"></div>
+      <h6 class="ov-detail-side__section-title">Information</h6>
+
+      <div class="ird-alert">
+        <img src="assets/images/inventory-request/kpi-alert.svg" alt="" width="14" height="14" class="flex-shrink-0" />
+        <div>
+          <p class="ird-alert__title">{{ alertTitle }}</p>
+          <p class="ird-alert__body">{{ alertBody }}</p>
+        </div>
+      </div>
+
+      <div class="sr-sub-card">
+        <div class="sr-sub-card__head"><h6 class="sr-sub-card__title">Request Information</h6></div>
+        <div class="sr-sub-card__body">
+          <div class="ov-kv"><span class="ov-kv__label">Request ID:</span><span class="ov-kv__value">{{ requestId }}</span></div>
+          <div class="ov-kv">
+            <span class="ov-kv__label">Work Order:</span>
+            <a href="javascript:void(0)" class="ov-link font-semibold">Test work order #118830</a>
+          </div>
+          <div class="ov-kv"><span class="ov-kv__label">Store Room:</span><span class="ov-kv__value">Main Store · Tower A</span></div>
+          <div class="ov-kv"><span class="ov-kv__label">Site:</span><span class="ov-kv__value">Test Site</span></div>
+          <div class="ov-kv"><span class="ov-kv__label">Requested By:</span><span class="ov-kv__value">Prashanth</span></div>
+          <div class="ov-kv"><span class="ov-kv__label">Requested For:</span><span class="ov-kv__value">Prashanth</span></div>
+          <div class="ov-kv ov-kv--stack">
+            <span class="ov-kv__label">Workorder Category:</span>
+            <span class="ov-kv__value">Electrical (Only Sharing Flats)</span>
+          </div>
+          <div class="ov-kv"><span class="ov-kv__label">Space:</span><span class="ov-kv__value">—</span></div>
+          <div class="ov-kv"><span class="ov-kv__label">Floor:</span><span class="ov-kv__value">—</span></div>
+          <div class="ov-kv ov-kv--wrap">
+            <span class="ov-kv__label">Is Revised:</span>
+            <span class="ird-tag-no">No</span>
+          </div>
+          <div class="ov-kv ov-kv--wrap">
+            <span class="ov-kv__label">Is Issued:</span>
+            <span class="ird-tag-no">No</span>
+          </div>
+          <button type="button" class="ird-view-more">
+            View more details
+            <img src="assets/images/inventory-request/chevron.svg" alt="" width="12" height="12" />
+          </button>
+          <div class="ov-kv ov-kv--stack">
+            <span class="ov-kv__label">Description:</span>
+            <span class="ov-kv__value">Lighting repair — LED panel, driver and ladder</span>
+          </div>
+          <div class="ov-kv"><span class="ov-kv__label">Required Time:</span><span class="ov-kv__value">—</span></div>
+          <div class="ov-kv"><span class="ov-kv__label">Created:</span><span class="ov-kv__value">18-11-2026 16:13</span></div>
+          <div class="ov-kv"><span class="ov-kv__label">Modified:</span><span class="ov-kv__value">18-11-2026 16:13</span></div>
+        </div>
+      </div>
+
+      <div class="sr-sub-card">
+        <div class="sr-sub-card__head"><h6 class="sr-sub-card__title">Approval Information</h6></div>
+        <div class="sr-sub-card__body">
+          <div class="ov-kv"><span class="ov-kv__label">FM Coordinator:</span><span class="ov-kv__value">Prashanth</span></div>
+          <div class="ov-kv">
+            <span class="ov-kv__label">FM Coordinator Approved:</span>
+            <span class="ov-kv__value">{{ fmCoordinatorApproved }}</span>
+          </div>
+          <div class="ov-kv"><span class="ov-kv__label">FM Manager:</span><span class="ov-kv__value">Prashanth</span></div>
+          <div class="ov-kv"><span class="ov-kv__label">FM Approved Time:</span><span class="ov-kv__value">—</span></div>
+          <div class="ov-kv"><span class="ov-kv__label">PM Approval Time:</span><span class="ov-kv__value">—</span></div>
+          <div class="ov-kv"><span class="ov-kv__label">IR Issue Time:</span><span class="ov-kv__value">—</span></div>
+        </div>
+      </div>
+
+      <div class="sr-sub-card">
+        <div class="sr-sub-card__head"><h6 class="sr-sub-card__title">Linked Work Order</h6></div>
+        <div class="sr-sub-card__body">
+          <div class="ov-kv">
+            <span class="ov-kv__label">Work Order:</span>
+            <a href="javascript:void(0)" class="ov-link font-semibold">Test work order #118830</a>
+          </div>
+          <div class="ov-kv ov-kv--wrap">
+            <span class="ov-kv__label">Status:</span>
+            <span class="ird-tag-mr">Material Request Raised</span>
+          </div>
+          <div class="ov-kv"><span class="ov-kv__label">Space / Asset:</span><span class="ov-kv__value">Heating Coil</span></div>
+          <div class="ov-kv"><span class="ov-kv__label">Technician:</span><span class="ov-kv__value">Prashanth</span></div>
+          <button type="button" class="ird-link-row">
+            View Work Order
+            <img src="assets/images/inventory-request/chevron.svg" alt="" width="13" height="13" />
+          </button>
+        </div>
+      </div>
+    </div>
+  </aside>
+
+  <div class="ov-detail-layout__right flex flex-col gap-4 min-w-0">
+    <h5 class="ird-section-title m-0">Request Overview</h5>
+
+    <section class="ird-card bg-white dark:bg-bodybg">
+      <div class="ird-card__head">
+        <div>
+          <h6 class="ird-card__title">Stock Summary</h6>
+          <p class="ird-card__hint">Quantities are grouped first, so the storeroom can see the request position quickly.</p>
+        </div>
+        <div class="ird-stock-badge" [class.ird-stock-badge--success]="statusVariant === 'ready'">
+          <span class="ird-stock-badge__dot"></span>
+          <span>
+            <span class="ird-stock-badge__primary">{{ stockBadgePrimary }}</span>
+            <span class="ird-stock-badge__secondary">{{ stockBadgeSecondary }}</span>
+          </span>
+        </div>
+      </div>
+      <div class="ird-stock-grid">
+        <div class="ird-stock-dark">
+          <p class="ird-stock-dark__label">Total requested</p>
+          <p class="ird-stock-dark__value">3 lines · 3 pcs</p>
+          <div class="ird-stock-dark__rule" aria-hidden="true"></div>
+          <div class="ird-stock-dark__split">
+            <div>
+              <p class="ird-stock-dark__sub">Available now</p>
+              <p class="ird-stock-dark__num">2 pcs</p>
+            </div>
+            <div>
+              <p class="ird-stock-dark__sub">Out of stock</p>
+              <p class="ird-stock-dark__num">1 pcs</p>
+            </div>
+          </div>
+        </div>
+        <div class="ird-stats-grid">
+          <article class="ird-stat"><span>Approved</span><strong>{{ statsApproved }}</strong></article>
+          <article class="ird-stat"><span>Issued</span><strong>0</strong></article>
+          <article class="ird-stat"><span>{{ pendingStatLabel }}</span><strong>{{ statsPendingApproval }}</strong></article>
+          <article class="ird-stat"><span>Tools to return</span><strong>0</strong></article>
+        </div>
+      </div>
+    </section>
+
+    <div class="ird-lines-head">
+      <h5 class="ird-section-title m-0">Line Items (3)</h5>
+      <div class="ird-lines-actions">
+        <button type="button" class="ird-icon-btn" aria-label="Filter">
+          <img src="assets/images/inventory-request/filter.svg" alt="" width="15" height="15" />
+        </button>
+        <button type="button" class="ird-outline-btn">
+          <img src="assets/images/inventory-request/plus.svg" alt="" width="15" height="15" />
+          Select Item
+        </button>
+        <button type="button" class="ird-outline-btn">
+          <img src="assets/images/inventory-request/plus.svg" alt="" width="15" height="15" />
+          Select Tool
+        </button>
+      </div>
+    </div>
+
+    <section class="ird-table-card bg-white dark:bg-bodybg">
+      <div class="ird-data-table ird-data-table--lines">
+        <div class="ird-data-table__head">
+          <span>Item ID</span>
+          <span>Name</span>
+          <span>UoM</span>
+          <span>Requested</span>
+          <span>Available</span>
+          <span>Issued</span>
+          <span>Status</span>
+          <span>Action</span>
+        </div>
+        <div class="ird-data-table__row" *ngFor="let row of displayLineItems">
+          <span class="font-semibold text-defaulttextcolor">{{ row.itemId }}</span>
+          <span class="ird-cell-name">
+            <strong>{{ row.name }}</strong>
+            <small>{{ row.subline }}</small>
+          </span>
+          <span>{{ row.uom }}</span>
+          <span>{{ row.requested }}</span>
+          <span [class.ird-num-danger]="row.lowAvailable">{{ row.available }}</span>
+          <span>{{ row.issued }}</span>
+          <span><span class="ird-line-status">{{ row.status }}</span></span>
+          <span>
+            <button type="button" class="ird-dots-btn" (click)="openLine(row)" aria-label="Line actions">
+              <img src="assets/images/inventory-request/dots.svg" alt="" width="16" height="16" />
+            </button>
+          </span>
+        </div>
+      </div>
+    </section>
+
+    <section class="ird-card bg-white dark:bg-bodybg">
+      <div class="ird-card__head ird-card__head--compact">
+        <h6 class="ird-card__title">Approval &amp; Activity</h6>
+        <span class="ird-entries-pill">2 entries</span>
+      </div>
+      <div class="ird-data-table ird-data-table--activity">
+        <div class="ird-data-table__head">
+          <span>Date</span>
+          <span>Action</span>
+          <span>By</span>
+          <span>Comment</span>
+          <span>Status</span>
+        </div>
+        <div class="ird-data-table__row" *ngFor="let row of activityRows">
+          <span>{{ row.date }}</span>
+          <span>{{ row.action }}</span>
+          <span>{{ row.by }}</span>
+          <span class="min-w-0">{{ row.comment }}</span>
+          <span><span class="ird-act-status">{{ row.status }}</span></span>
+        </div>
+      </div>
+    </section>
+
+    <div class="ird-lines-head">
+      <h5 class="ird-section-title m-0">Notes &amp; Attachments</h5>
+      <button type="button" class="ird-outline-btn">
+        <img src="assets/images/inventory-request/plus.svg" alt="" width="15" height="15" />
+        Add Attachment
+      </button>
+    </div>
+
+    <section class="ird-card bg-white dark:bg-bodybg">
+      <div class="ird-notes-tabs">
+        <button type="button" class="ird-notes-tabs__btn" [class.is-active]="notesSubTab === 'notes'" (click)="notesSubTab = 'notes'">
+          Notes <span class="ird-notes-tabs__count">0</span>
+        </button>
+        <button type="button" class="ird-notes-tabs__btn" [class.is-active]="notesSubTab === 'attachments'" (click)="notesSubTab = 'attachments'">
+          Attachments <span class="ird-notes-tabs__count">0</span>
+        </button>
+      </div>
+
+      <div *ngIf="notesSubTab === 'notes'" class="ird-notes-form">
+        <textarea class="ov-input ird-notes-textarea" rows="3" [(ngModel)]="noteDraft" name="noteDraft"
+          placeholder="Write a note for the storeroom or approvers…"></textarea>
+        <div class="ird-notes-form__footer">
+          <button type="button" class="ird-private-toggle" (click)="privateNote = !privateNote">
+            <img [src]="privateNote ? 'assets/images/inventory-request/toggle-on.svg' : 'assets/images/inventory-request/toggle-off.svg'"
+              alt="" width="36" height="20" />
+            Private note
+          </button>
+          <button type="button" class="ov-btn ov-btn-primary !h-9">Add Note</button>
+        </div>
+        <div class="ird-notes-empty">
+          <p class="ird-notes-empty__title">No notes added yet</p>
+          <p class="ird-notes-empty__sub">Start jotting down your notes here.</p>
+        </div>
+        <div class="ird-attach-hint">
+          <img src="assets/images/inventory-request/folder.svg" alt="" width="15" height="15" />
+          <span>No attachments yet — add quotations, photos or delivery notes (PDF, JPG, PNG up to 10 MB).</span>
+        </div>
+      </div>
+
+      <div *ngIf="notesSubTab === 'attachments'" class="ird-attach-empty">
+        <p class="ird-attach-empty__title">No attachments yet</p>
+        <p class="ird-attach-empty__sub">Add quotations, photos or delivery notes (PDF, JPG, PNG up to 10 MB).</p>
+        <button type="button" class="ird-outline-btn">
+          <img src="assets/images/inventory-request/plus.svg" alt="" width="15" height="15" />
+          Add Attachment
+        </button>
+      </div>
+    </section>
+  </div>
+</div>
+
+<!-- Approve modal -->
+<div *ngIf="showApproveModal" class="ov-modal-backdrop" role="dialog" aria-modal="true" (click)="closeModals()">
+  <div class="ov-modal-stack" style="max-width: 480px" (click)="$event.stopPropagation()">
+    <button type="button" class="ov-modal__float-close" (click)="closeModals()" aria-label="Close">
+      <img src="assets/images/common/close-plus.svg" alt="" width="20" height="20" class="ov-ico-x" />
+    </button>
+    <div class="ov-modal">
+      <div class="ov-modal__header"><h4 class="ov-modal__title">Approve Request</h4></div>
+      <div class="ov-modal__body flex flex-col gap-3">
+        <label class="ov-label">Comment</label>
+        <textarea class="ov-input" rows="4" [(ngModel)]="approveComment" name="approveComment" placeholder="Optional approval comment"></textarea>
+      </div>
+      <div class="ov-modal__footer flex justify-end gap-2">
+        <button type="button" class="ov-btn ov-btn-ghost" (click)="closeModals()">Cancel</button>
+        <button type="button" class="ov-btn ov-btn-primary" (click)="confirmApprove()">Confirm</button>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- Reject modal -->
+<div *ngIf="showRejectModal" class="ov-modal-backdrop" role="dialog" aria-modal="true" (click)="closeModals()">
+  <div class="ov-modal-stack" style="max-width: 480px" (click)="$event.stopPropagation()">
+    <button type="button" class="ov-modal__float-close" (click)="closeModals()" aria-label="Close">
+      <img src="assets/images/common/close-plus.svg" alt="" width="20" height="20" class="ov-ico-x" />
+    </button>
+    <div class="ov-modal">
+      <div class="ov-modal__header"><h4 class="ov-modal__title">Reject Request</h4></div>
+      <div class="ov-modal__body flex flex-col gap-3">
+        <label class="ov-label">Reason <span class="text-danger">*</span></label>
+        <textarea class="ov-input" rows="4" [(ngModel)]="rejectReason" name="rejectReason" placeholder="Enter rejection reason"></textarea>
+      </div>
+      <div class="ov-modal__footer flex justify-end gap-2">
+        <button type="button" class="ov-btn ov-btn-ghost" (click)="closeModals()">Cancel</button>
+        <button type="button" class="ov-btn ov-btn-primary" [disabled]="!rejectReason.trim()" (click)="confirmReject()">Confirm</button>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- Line item modal -->
+<div *ngIf="showLineModal && selectedLine" class="ov-modal-backdrop" role="dialog" aria-modal="true" (click)="closeModals()">
+  <div class="ov-modal-stack" style="max-width: 520px" (click)="$event.stopPropagation()">
+    <button type="button" class="ov-modal__float-close" (click)="closeModals()" aria-label="Close">
+      <img src="assets/images/common/close-plus.svg" alt="" width="20" height="20" class="ov-ico-x" />
+    </button>
+    <div class="ov-modal">
+      <div class="ov-modal__header">
+        <h4 class="ov-modal__title">{{ selectedLine.itemId }}</h4>
+        <p class="ov-modal__sub">{{ selectedLine.name }}</p>
+      </div>
+      <div class="ov-modal__body flex flex-col gap-3">
+        <p class="m-0 text-textmuted text-[13px]">{{ selectedLine.subline }}</p>
+        <div class="ov-kv"><span class="ov-kv__label">UoM:</span><span class="ov-kv__value">{{ selectedLine.uom }}</span></div>
+        <div class="ov-kv"><span class="ov-kv__label">Requested:</span><span class="ov-kv__value">{{ selectedLine.requested }}</span></div>
+        <div class="ov-kv"><span class="ov-kv__label">Available:</span><span class="ov-kv__value" [class.text-danger]="selectedLine.lowAvailable">{{ selectedLine.available }}</span></div>
+        <div class="ov-kv"><span class="ov-kv__label">Issued:</span><span class="ov-kv__value">{{ selectedLine.issued }}</span></div>
+        <div class="ov-kv"><span class="ov-kv__label">Status:</span><span class="ov-kv__value">{{ selectedLine.status }}</span></div>
+      </div>
+      <div class="ov-modal__footer flex justify-end">
+        <button type="button" class="ov-btn ov-btn-primary" (click)="closeModals()">Close</button>
+      </div>
+    </div>
+  </div>
+</div>

@@ -1,0 +1,96 @@
+<!-- Create Service — Figma Portals 359:11802 -->
+<div class="sv-form">
+  <div class="sv-form__header">
+    <div class="sv-form__header-start">
+      <button type="button" class="sv-back" (click)="goBack()" aria-label="Back">
+        <img src="assets/images/inventory-request/arrow-left.svg" alt="" width="18" height="18" />
+      </button>
+      <div class="sv-form__titles">
+        <h1 class="sv-form__title">Create Service</h1>
+        <p class="sv-form__crumb">Inventory / Services / <span>New Service</span></p>
+      </div>
+    </div>
+    <div class="sv-form__header-actions">
+      <button type="button" class="sv-btn" (click)="goBack()">Cancel</button>
+      <button type="button" class="sv-btn sv-btn--primary" (click)="save()">Save Service</button>
+    </div>
+  </div>
+
+  <div class="sv-form__body sv-form__body--single">
+    <div class="sv-form__main">
+      <section class="sv-card">
+        <div class="sv-card__head">
+          <h2 class="sv-card__title">Service Information</h2>
+        </div>
+        <div class="sv-card__body">
+          <label class="sv-field">
+            <span class="sv-label">Name <em>*</em></span>
+            <input class="sv-input" type="text" [(ngModel)]="name" name="name" placeholder="Enter your text here" />
+          </label>
+          <label class="sv-field">
+            <span class="sv-label">Description</span>
+            <textarea
+              class="sv-input sv-input--area"
+              rows="3"
+              [(ngModel)]="description"
+              name="description"
+              placeholder="Type your description here"></textarea>
+          </label>
+          <div class="sv-field-row">
+            <label class="sv-field">
+              <span class="sv-label">Duration (Hr) <em>*</em></span>
+              <input
+                class="sv-input"
+                type="text"
+                [(ngModel)]="durationHr"
+                name="durationHr"
+                placeholder="Input numerical value" />
+            </label>
+            <label class="sv-field">
+              <span class="sv-label">Payment Type <em>*</em></span>
+              <ng-select
+                class="sv-select"
+                [items]="paymentTypeOptions"
+                [(ngModel)]="paymentType"
+                name="paymentType"
+                placeholder="Select an option"
+                appendTo="body">
+              </ng-select>
+            </label>
+          </div>
+          <div class="sv-field-row">
+            <label class="sv-field">
+              <span class="sv-label">Buying Price</span>
+              <div class="sv-input-suffix">
+                <input
+                  class="sv-input"
+                  type="text"
+                  [(ngModel)]="buyingPrice"
+                  name="buyingPrice"
+                  placeholder="Enter Amount (AED)" />
+                <span class="sv-input-suffix__tag">AED</span>
+              </div>
+            </label>
+            <label class="sv-field">
+              <span class="sv-label">Selling Price <em>*</em></span>
+              <div class="sv-input-suffix">
+                <input
+                  class="sv-input"
+                  type="text"
+                  [(ngModel)]="sellingPrice"
+                  name="sellingPrice"
+                  placeholder="Enter Amount (AED)" />
+                <span class="sv-input-suffix__tag">AED</span>
+              </div>
+            </label>
+          </div>
+        </div>
+      </section>
+    </div>
+  </div>
+
+  <div class="sv-form__footer">
+    <button type="button" class="sv-btn" (click)="goBack()">Cancel</button>
+    <button type="button" class="sv-btn sv-btn--primary" (click)="save()">Save Service</button>
+  </div>
+</div>

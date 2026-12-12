@@ -2,6 +2,161 @@
  
 Append-only. Newest entry at the top. Keep entries short; no pasted conversations.
 
+## 2026-12-12 — Cursor, Items list + Item Details (338:5880 / 351:9963 / 351:10593)
+
+Task: Redesign Items pages from Portals Label · 10.
+1. List: demo rows, storeroom filter, Figma columns (ID/Item/Storeroom/Available/Minimum/Last Purchased/Last Price/Vendor); Add Item → create.
+2. Detail: 3 dual KPI cards; Purchased Quantity/Current Balance/Unit Price/Purchased Date; Summary + Transactions; left 340px panels.
+3. Changed: `inventory-list/*`, `inventory-detail/*`, `.ai/*`.
+4. Next: user QA `/facility/inventory/items` → `101698`; commit on request.
+
+## 2026-12-12 — Cursor, Item/Tool Transactions + Stock Transfer (362:11792 / 365:11921 / 370:12050 / 371:12181)
+
+Task: Finish remaining Inventory canvas pages Labels · 14–16.
+1. Item Transactions list; Tool Transactions list; Stock Transfer list + New Transfer Request (line items).
+2. Routes wired; Item/Tool tx are list-only in Figma (no create/detail frames).
+3. Changed: `item-transaction-list/*`, `tool-transaction-list/*`, `stock-transfer-list/*`, `create-stock-transfer/*`, `facility.routes.ts`, `.ai/*`.
+4. Next: user QA; commit on request.
+
+## 2026-12-12 — Cursor, Service Add Vendors popup (360:11785)
+
+Task: Add missed Add Vendors popup on Service Details.
+1. Modal: Vendor* select + Price AED rows, + Add / remove, Cancel/Save; opens from header + Vendors empty CTA.
+2. Changed: `service-detail.component.{ts,html,scss}`, `.ai/*`.
+3. Next: user QA on `/facility/inventory/services/2327`; Item Transactions Label · 14; commit on request.
+
+## 2026-12-12 — Cursor, Services list/create/detail (359:11262 / 359:11802 / 359:12159 / 359:12629)
+
+Task: Build Services pages from Portals Label · 13 (next after Tools).
+1. List (Add Service, search, Column), Create (Service Information card), Detail Summary (4 KPIs + Notes) + Vendors empty state; header Add Vendors.
+2. Routes `services/create` → `:id` → list; sidebar already mapped.
+3. Changed: `service-list/*`, `create-service/*`, `service-detail/*`, `facility.routes.ts`, `.ai/*`.
+4. Next: user QA; Item Transactions Label · 14; commit on request.
+
+## 2026-12-12 — Cursor, Tools list/create/detail (357:10831 / 357:11315 / 357:11901)
+
+Task: Build Tools pages from Portals Label · 12 (next after Tool Types).
+1. List (Add Tool, storeroom filter, ID/name links), Create derived from detail fields (photo + info + Individually Tracked), Detail Summary (KPI/Bin/Notes) + Transactions; header Stock + ⋯.
+2. Routes `tools/create` → `:id` → list; sidebar already mapped.
+3. Changed: `tool-list/*`, `create-tool/*`, `tool-detail/*`, `facility.routes.ts`, `.ai/*`.
+4. Next: user QA; Services Label · 13; commit on request.
+
+## 2026-12-12 — Cursor, Tool Types list/create/detail (354:10283 / 354:10766 / 354:11136)
+
+Task: Build Tool Types pages from Portals Label · 11 (next after Item Types).
+1. List (375 records chrome), Create (photo + tool info + 2 settings), Detail Summary + Transaction + Notes & Documents.
+2. Routes `tool-types/create` → `:id` → list; sidebar already mapped.
+3. Changed: `tool-type-list/*`, `create-tool-type/*`, `tool-type-detail/*`, `facility.routes.ts`, `.ai/*`.
+4. Next: user QA; Tools Label · 12; commit on request.
+
+## 2026-12-12 — Cursor, Item Type Details layout fix (258:8760)
+
+Task: Fix Item Type Details Summary to match Figma (was missing Images card / wrong labels).
+1. Images card with Photos (1) + 230px photo tile; wrench hero; “Item Information”.
+2. Description + Created/Last Updated demo values; KPI flex row (no overflow).
+3. Changed: `item-type-detail.component.{html,scss,ts}`, `.ai/*`.
+4. Next: user QA; commit on request.
+
+## 2026-12-12 — Cursor, Item Types Figma polish + browser QA (252:8557 / 253:8775 / 258:8760)
+
+Task: Finish Item Types list/create/detail to Portals Figma and verify in browser.
+1. Detail: 3 dual-stat KPI cards, setting pills, photo caption/camera, Search by name, left KV/dates aligned.
+2. Create: camera/folder upload, Figma placeholders + settings helper copy, gold Browse Files.
+3. List: pager prev/1/next chrome. Browser-checked Summary/Transaction/Related.
+4. Changed: `item-type-list/*`, `create-item-type/*`, `item-type-detail/*`, `.ai/*`.
+5. Next: user QA; pull then commit on request.
+
+## 2026-12-12 — Cursor, Item Types list/create/detail (252:8557 / 253:8775 / 258:8760)
+
+Task: Replace Item Types placeholder with Figma-matched pages.
+1. List (10 demo rows + 6,177 pager chrome), create (photo + info + settings toggles), detail (Summary/Transaction/Related).
+2. Routes ordered `create` → `:id` → list in `facility.routes.ts`.
+3. Changed: `item-type-list/*`, `create-item-type/*`, `item-type-detail/*`, `facility.routes.ts`, `.ai/*`.
+4. Next: user QA; browser pixel check vs Figma; commit on request. No `water-heater.jpg` asset (CSS placeholder thumb).
+
+## 2026-12-12 — Cursor, Storeroom popups (267:9799 / 267:10012 / 267:10083)
+
+Task: Add related Storeroom popup screens from Portals canvas `397:12340`.
+1. Item Bulk Adjust, Item Bulk Add (Tool Bulk Add reuse), Select Item Type wired from Inventory tab.
+2. Demo searchable item pickers, add/remove lines, total cost; Save/Cancel close only.
+3. Changed: `storeroom-detail.component.{ts,html,scss}`, `.ai/*`.
+4. Next: user QA; `git pull`; commit on request.
+
+## 2026-12-12 — Cursor, Store Room Details exact Figma (265:9180+)
+
+Task: Fix `/facility/inventory/storerooms/563` to match Portals Figma pixel layout.
+1. Dropped outer tab `ov-card`; left 340px/14px; layout gap 18 + mt 40; non-sticky columns.
+2. Pager/select/disabled states; search+Filter nowrap; inventory search 320px; Bulk icons.
+3. Changed: `storeroom-detail.component.{html,scss}`, `.ai/HANDOFF.md`, `.ai/TASKS.md`, `.ai/CURRENT_STATE.md`, `.ai/CHANGELOG.md`.
+4. Next: user QA; `git pull` (behind origin); commit on request.
+
+## 2026-12-10 — Cursor, Store Room Details Figma polish (265:9180 / 266:9330 / 266:10033 / 266:10776)
+
+Task: Align Store Room Details page properly to Portals Figma.
+1. Issuance dropdown, Related row chrome, demo tools/tx totals, link styling, pagination.
+2. Changed: `storeroom-detail.component.{ts,html,scss}`, `.ai/*`.
+3. Next: user QA `/facility/inventory/storerooms/563`; optional Bulk Adjust/Add popups.
+
+## 2026-12-10 — Cursor, Inventory Request Details (207:9169 / 207:10155 / 208:8734)
+
+Task: Build IR v2 detail page with status variants and list navigation.
+1. New `inventory-request-detail` at `/facility/inventory/requests/:id`; routes reordered (`create` → `:id` → list).
+2. Demo IR-2026-0052 layout: banner, left KV cards, stock summary, line items, activity, notes/attachments; approve/reject/line modals.
+3. Header status select toggles awaiting FM / awaiting PM / ready for QA.
+4. Changed: `inventory-request-detail/*`, `facility.routes.ts`, `inventory-requests-list/*`, `.ai/*`.
+5. Next: browser QA vs Figma; commit on request.
+
+## 2026-12-10 — Cursor, Inventory Request Details (207:9169 / 207:10155 / 208:8734)
+
+Task: Build IR detail pages from Portals Figma (FM / PM / Ready variants).
+1. New `inventory-request-detail` standalone; route `requests/:id`; list row → detail.
+2. Status banner, left KV cards, stock summary, line items, activity, notes/attachments; Approve/Reject modals.
+3. Changed: `inventory-request-detail/*`, `facility.routes.ts`, `inventory-requests-list/*`, `.ai/*`.
+4. Next: user QA; optional pixel popups `198:*`; commit on request.
+
+## 2026-12-10 — Cursor, Storeroom list + Create Store Room verified (248:8236 / 249:8421)
+
+Task: Finish store-line pages vs Portals Figma; browser QA.
+1. Aligned demo rows (Noor Talib, Store Room A, Abu Hail), create placeholders/helper copy, chip X rotate.
+2. Routes live: `/facility/inventory/storerooms`, `/storerooms/create` → detail.
+3. Changed: `storeroom-list.component.ts`, `create-storeroom.component.{html,scss}`, `.ai/*`.
+4. Next: user QA; commit on request. Remaining Inventory: Item Types / Tools / Services / transfers.
+
+
+## 2026-12-10 — Cursor, Store Room Details four tabs (265:9180 / 266:9330 / 266:10033 / 266:10776)
+
+Task: Implement Store Room Details page with Summary, Inventory, Transactions, Related.
+1. New `storeroom-detail` standalone component; demo data; route `storerooms/:id`.
+2. Added `items/:id` inventory detail route before inventory `:id` catch-all.
+3. Changed: `storeroom-detail.component.{ts,html,scss}`, `facility.routes.ts`, `.ai/*`.
+4. Next: QA `/facility/inventory/storerooms/563`; commit on request.
+
+## 2026-12-10 — Cursor, Item Details Summary + Transactions (351:9963 / 351:10593)
+
+Task: Rewrite inventory detail page to match Figma Portals Item Details frames.
+1. Standalone `inventory-detail` with demo data; Summary + Transactions tabs, header Stock + menu, left info panels.
+2. Removed API `loadDetail` from component (frontend presentation only per task).
+3. Changed: `inventory-detail.component.{ts,html,scss}`, `.ai/HANDOFF.md`, `.ai/CHANGELOG.md`, `.ai/TASKS.md`.
+4. Next: user QA; commit on request.
+
+## 2026-12-07 — Cursor, Inventory menu separate + Requests list (183:7621)
+
+Task: Split Inventory into its own Figma top-level sidebar menu and land Inventory Requests list.
+1. Sidebar: `ensureInventoryMenu` — Inventory after Facility; remove Parts/Inventory under Facility.
+2. Children match Figma; active child gold accent pill; package nav icon.
+3. List page `/facility/inventory/requests` (KPIs, tabs, filters, sample table). Other children placeholder routes.
+4. Changed: `sidebar.component.{ts,scss}`, `facility.routes.ts`, `inventory-requests-list/*`, `inventory-section-placeholder/*`, assets, `.ai/*`.
+5. Next: remaining Inventory submenu frames; commit on request.
+
+## 2026-12-07 — Cursor, Create Inventory Request page (154:7453)
+
+Task: Analyze Portals canvas `397:12340` and build Create Inventory Request pixel-match to `154:7453`.
+1. New standalone page: Request Info, Location & WO, Line Items, Attachments, Linked WO, Settings.
+2. Route `/facility/inventory/requests/create`; WO Detail Create Inventory Request navigates with WO query params.
+3. Assets under `src/assets/images/inventory-request/`. Submit is UI-only (toastr).
+4. Changed: `create-inventory-request.component.{ts,html,scss}`, `facility.routes.ts`, `work-order-detail.component.ts`, `.ai/*`.
+5. Next: optional list `183:7621`; commit on request.
+
 ## 2026-12-05 — Cursor, enable page + sidebar + Settings scrollbars
 
 Task: Make page, left menubar, and Settings two-panel scrollbars visible.

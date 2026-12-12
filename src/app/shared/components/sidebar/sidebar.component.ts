@@ -210,6 +210,7 @@ export class SidebarComponent {
           //this.menuItems = this.reorderFacilityChildren(this.menuItems);
         }
 
+        this.menuItems = this.ensureInventoryMenu(this.menuItems);
         this.menuItems = this.ensureVisitorsMenu(this.menuItems);
        // this.menuItems = this.ensurePropertyListingsMenu(this.menuItems);
         this.menuItems = this.ensureMoreMenuDefaults(this.menuItems);
@@ -557,10 +558,20 @@ export class SidebarComponent {
     'Quotation': '/facility/quotations',
     'Preventive Maintenance': '/facility/preventive-maintenance',
     'Preventive maintenance': '/facility/preventive-maintenance',
-    'Parts/Inventory': '/facility/inventory',
-    'Parts / Inventory': '/facility/inventory',
-    'Inventory': '/facility/inventory',
-    'Party/Inventory': '/facility/inventory',
+    'Parts/Inventory': '/facility/inventory/items',
+    'Parts / Inventory': '/facility/inventory/items',
+    'Inventory': '/facility/inventory/requests',
+    'Party/Inventory': '/facility/inventory/items',
+    'Storeroom': '/facility/inventory/storerooms',
+    'Item Types': '/facility/inventory/item-types',
+    'Items': '/facility/inventory/items',
+    'Tool Types': '/facility/inventory/tool-types',
+    'Tools': '/facility/inventory/tools',
+    'Inventory Requests': '/facility/inventory/requests',
+    'Services': '/facility/inventory/services',
+    'Item Transactions': '/facility/inventory/item-transactions',
+    'Tool Transactions': '/facility/inventory/tool-transactions',
+    'Stock Transfer': '/facility/inventory/stock-transfer',
     'Purchase Order': '/facility/purchase-orders',
     'Purchase Orders': '/facility/purchase-orders',
     'Assets': '/facility/assets',
@@ -892,6 +903,92 @@ export class SidebarComponent {
   private isFacilityMenu(title?: string): boolean {
     const name = (title || '').trim().toLowerCase();
     return name === 'facility' || name === 'facilities';
+  }
+
+  private isInventoryParent(title?: string): boolean {
+    const name = (title || '').trim().toLowerCase();
+    return name === 'inventory' || name === 'parts/inventory' || name === 'parts / inventory' || name === 'party/inventory';
+  }
+
+  private isInventoryFacilityChild(title?: string): boolean {
+    return this.isInventoryParent(title);
+  }
+
+  private readonly inventoryChildren: Array<{ title: string; path: string }> = [
+    { title: 'Storeroom', path: '/facility/inventory/storerooms' },
+    { title: 'Item Types', path: '/facility/inventory/item-types' },
+    { title: 'Items', path: '/facility/inventory/items' },
+    { title: 'Tool Types', path: '/facility/inventory/tool-types' },
+    { title: 'Tools', path: '/facility/inventory/tools' },
+    { title: 'Inventory Requests', path: '/facility/inventory/requests' },
+    { title: 'Services', path: '/facility/inventory/services' },
+    { title: 'Item Transactions', path: '/facility/inventory/item-transactions' },
+    { title: 'Tool Transactions', path: '/facility/inventory/tool-transactions' },
+    { title: 'Stock Transfer', path: '/facility/inventory/stock-transfer' },
+  ];
+
+  private withInventoryChildren(): Menu[] {
+    return this.inventoryChildren.map((child) => ({
+      title: child.title,
+      type: 'link',
+      path: child.path,
+      active: false,
+      selected: false,
+    }));
+  }
+
+  /** Figma: Inventory is a top-level expandable menu (not under Facility). */
+  private ensureInventoryMenu(items: Menu[]): Menu[] {
+    const inventoryMenu: Menu = {
+      title: 'Inventory',
+      type: 'sub',
+      icon: this.getFigmaIcon('inventory') || './assets/images/nav/inventory.svg',
+      active: false,
+      selected: false,
+      children: this.withInventoryChildren(),
+    };
+
+    if (!items?.length) {
+      return [inventoryMenu];
+    }
+
+    let result = items.map((item) => {
+      if (!this.isFacilityMenu(item.title) || !item.children?.length) {
+        return item;
+      }
+      return {
+        ...item,
+        children: item.children.filter((child) => !this.isInventoryFacilityChild(child.title)),
+      };
+    });
+
+    result = result.filter((item) => {
+      if (this.isInventoryParent(item.title) && item.type !== 'sub') {
+        return false;
+      }
+      return true;
+    });
+
+    const existingIndex = result.findIndex((item) => this.isInventoryParent(item.title));
+    if (existingIndex >= 0) {
+      result[existingIndex] = {
+        ...result[existingIndex],
+        ...inventoryMenu,
+        icon: inventoryMenu.icon || result[existingIndex].icon,
+      };
+      return result;
+    }
+
+    const facilityIndex = result.findIndex((item) => this.isFacilityMenu(item.title));
+    if (facilityIndex >= 0) {
+      return [
+        ...result.slice(0, facilityIndex + 1),
+        inventoryMenu,
+        ...result.slice(facilityIndex + 1),
+      ];
+    }
+
+    return [...result, inventoryMenu];
   }
 
   private isTicketMenu(title?: string): boolean {
@@ -1263,6 +1360,7 @@ export class SidebarComponent {
     'facility': './assets/images/nav/facility.svg',
     'work orders': './assets/images/nav/facility.svg',
     'assets': './assets/images/nav/facility.svg',
+    'inventory': './assets/images/nav/inventory.svg',
     'guests': './assets/images/nav/guests.svg',
     'visitors': './assets/images/nav/guests.svg',
     'visitor': './assets/images/nav/guests.svg',

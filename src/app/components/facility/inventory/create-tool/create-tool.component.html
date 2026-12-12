@@ -1,0 +1,155 @@
+<!-- Create Tool — derived from Tool Details fields (Figma Label · 12 has no create frame) -->
+<div class="tl-form">
+  <div class="tl-form__header">
+    <div class="tl-form__header-start">
+      <button type="button" class="tl-back" (click)="goBack()" aria-label="Back">
+        <img src="assets/images/inventory-request/arrow-left.svg" alt="" width="18" height="18" />
+      </button>
+      <div class="tl-form__titles">
+        <h1 class="tl-form__title">Create Tool</h1>
+        <p class="tl-form__crumb">Inventory / Tools / <span>New Tool</span></p>
+      </div>
+    </div>
+    <div class="tl-form__header-actions">
+      <button type="button" class="tl-btn" (click)="goBack()">Cancel</button>
+      <button type="button" class="tl-btn tl-btn--primary" (click)="save()">Save Tool</button>
+    </div>
+  </div>
+
+  <div class="tl-form__body">
+    <div class="tl-form__main">
+      <section class="tl-card">
+        <div class="tl-card__head">
+          <h2 class="tl-card__title">Photo</h2>
+        </div>
+        <div class="tl-card__body tl-card__body--photo">
+          <div class="tl-upload-box">
+            <span class="tl-upload-box__icon" aria-hidden="true">
+              <img src="assets/images/work-order-detail/camera.svg" alt="" width="22" height="22" />
+            </span>
+            <p class="tl-upload-box__title">Add Photo</p>
+            <p class="tl-upload-box__note">JPG or PNG · square works best</p>
+          </div>
+          <div class="tl-upload-box">
+            <span class="tl-upload-box__icon" aria-hidden="true">
+              <img src="assets/images/inventory-request/folder.svg" alt="" width="22" height="22" />
+            </span>
+            <p class="tl-upload-box__title">Single File Upload</p>
+            <button type="button" class="tl-upload-box__browse">
+              <img src="assets/images/inventory-request/download.svg" alt="" width="14" height="14" />
+              Browse Files
+            </button>
+          </div>
+        </div>
+      </section>
+
+      <section class="tl-card">
+        <div class="tl-card__head">
+          <h2 class="tl-card__title">Tool Information</h2>
+        </div>
+        <div class="tl-card__body">
+          <label class="tl-field">
+            <span class="tl-label">Name <em>*</em></span>
+            <input class="tl-input" type="text" [(ngModel)]="name" name="name" placeholder="Enter your text here" />
+          </label>
+          <label class="tl-field">
+            <span class="tl-label">Description</span>
+            <textarea
+              class="tl-input tl-input--area"
+              rows="3"
+              [(ngModel)]="description"
+              name="description"
+              placeholder="Type your description here"></textarea>
+          </label>
+          <label class="tl-field">
+            <span class="tl-label">Tool Type</span>
+            <div class="tl-combo">
+              <ng-select
+                class="tl-select tl-select--bare"
+                [items]="toolTypeOptions"
+                [(ngModel)]="toolType"
+                name="toolType"
+                placeholder="Select an option"
+                appendTo="body">
+              </ng-select>
+              <span class="tl-combo__sep" aria-hidden="true"></span>
+              <button type="button" class="tl-combo__add" aria-label="Add tool type">
+                <img src="assets/images/inventory-request/plus.svg" alt="" width="14" height="14" />
+              </button>
+              <span class="tl-combo__sep" aria-hidden="true"></span>
+              <img class="tl-combo__search" src="assets/images/inventory-request/search.svg" alt="" width="16" height="16" />
+            </div>
+          </label>
+          <label class="tl-field">
+            <span class="tl-label">Storeroom</span>
+            <ng-select
+              class="tl-select"
+              [items]="storeroomOptions"
+              [(ngModel)]="storeroom"
+              name="storeroom"
+              placeholder="Select an option"
+              appendTo="body">
+            </ng-select>
+          </label>
+          <label class="tl-field">
+            <span class="tl-label">Rate Per Hour</span>
+            <div class="tl-input-suffix">
+              <input
+                class="tl-input"
+                type="text"
+                [(ngModel)]="ratePerHour"
+                name="ratePerHour"
+                placeholder="Enter Amount (AED)" />
+              <span class="tl-input-suffix__tag">AED</span>
+            </div>
+          </label>
+          <label class="tl-field">
+            <span class="tl-label">Minimum Quantity</span>
+            <input
+              class="tl-input"
+              type="text"
+              [(ngModel)]="minimumQuantity"
+              name="minimumQuantity"
+              placeholder="Enter decimal value" />
+          </label>
+          <label class="tl-field">
+            <span class="tl-label">Cost Type</span>
+            <ng-select
+              class="tl-select"
+              [items]="costTypeOptions"
+              [(ngModel)]="costType"
+              name="costType"
+              placeholder="Select an option"
+              appendTo="body">
+            </ng-select>
+          </label>
+        </div>
+      </section>
+    </div>
+
+    <aside class="tl-form__side">
+      <section class="tl-card">
+        <div class="tl-card__head">
+          <h2 class="tl-card__title">Tool Settings</h2>
+        </div>
+        <div class="tl-card__body tl-card__body--side">
+          <label class="tl-setting">
+            <span class="tl-setting__copy">
+              <strong>Individually Tracked</strong>
+              <small>Track this tool instance by serial number when issuing and returning.</small>
+            </span>
+            <span class="tl-toggle">
+              <input type="checkbox" [(ngModel)]="individuallyTracked" name="individuallyTracked" />
+              <span class="tl-toggle__track"><span class="tl-toggle__thumb"></span></span>
+            </span>
+          </label>
+        </div>
+      </section>
+    </aside>
+  </div>
+
+  <div class="tl-form__footer">
+    <button type="button" class="tl-btn" (click)="goBack()">Cancel</button>
+    <button type="button" class="tl-btn tl-btn--primary" (click)="save()">Save Tool</button>
+  </div>
+</div>

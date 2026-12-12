@@ -1,0 +1,84 @@
+<!-- Storeroom list — Figma Portals 248:8236 -->
+<div class="sr-list">
+  <div class="sr-list__header">
+    <div class="sr-list__titles">
+      <h1>Storeroom</h1>
+      <p class="sr-list__subtitle">
+        Manage storeroom operations including inventory levels, item placements, and access control.
+      </p>
+    </div>
+    <button type="button" class="sr-btn sr-btn--primary" (click)="createStoreroom()">
+      <img src="assets/images/inventory-request/plus.svg" alt="" width="16" height="16" />
+      Add Store Room
+    </button>
+  </div>
+
+  <section class="sr-panel">
+    <div class="sr-toolbar">
+      <label class="sr-search">
+        <img src="assets/images/inventory-request/search.svg" alt="" width="16" height="16" />
+        <input type="text" [(ngModel)]="searchQuery" placeholder="Search" />
+      </label>
+      <button type="button" class="sr-column-btn">
+        <img src="assets/images/inventory-detail/filter.svg" alt="" width="16" height="16" />
+        Column
+      </button>
+    </div>
+
+    <div class="sr-table">
+      <div class="sr-table__head">
+        <div class="sr-col sr-col--id">ID</div>
+        <div class="sr-col sr-col--name">Store Name</div>
+        <div class="sr-col sr-col--desc">Description</div>
+        <div class="sr-col sr-col--loc">Location</div>
+        <div class="sr-col sr-col--keeper">Storekeeper</div>
+        <div class="sr-col sr-col--approval">Approval</div>
+        <div class="sr-col sr-col--gate">Gate Pass</div>
+      </div>
+
+      <div
+        class="sr-table__row"
+        *ngFor="let row of filteredRows"
+        role="button"
+        tabindex="0"
+        (click)="openDetail(row.id)"
+        (keydown.enter)="openDetail(row.id)">
+        <div class="sr-col sr-col--id" (click)="$event.stopPropagation()">
+          <a class="sr-link" href="javascript:void(0)" (click)="openDetail(row.id)">{{ row.id }}</a>
+        </div>
+        <div class="sr-col sr-col--name">
+          <button type="button" class="sr-name-link" (click)="$event.stopPropagation(); openDetail(row.id)">
+            {{ row.storeName }}
+          </button>
+        </div>
+        <div class="sr-col sr-col--desc">{{ row.description }}</div>
+        <div class="sr-col sr-col--loc">{{ row.location }}</div>
+        <div class="sr-col sr-col--keeper">{{ row.storekeeper }}</div>
+        <div class="sr-col sr-col--approval">
+          <span class="sr-chip" [ngClass]="chipClass(row.approval)">{{ chipLabel(row.approval) }}</span>
+        </div>
+        <div class="sr-col sr-col--gate">
+          <span class="sr-chip" [ngClass]="chipClass(row.gatePass)">{{ chipLabel(row.gatePass) }}</span>
+        </div>
+      </div>
+    </div>
+
+    <div class="sr-foot">
+      <div class="sr-foot__meta">
+        <span class="sr-foot__label">Show</span>
+        <div class="sr-foot__size">
+          <select [(ngModel)]="pageSize">
+            <option [ngValue]="10">10</option>
+            <option [ngValue]="25">25</option>
+            <option [ngValue]="50">50</option>
+          </select>
+          <img src="assets/images/inventory-request/chevron.svg" alt="" width="14" height="14" />
+        </div>
+        <span>Showing {{ startRecord }} to {{ endRecord }} of {{ totalRecords }} records</span>
+      </div>
+      <div class="sr-foot__nav">
+        <span>Page {{ displayPage }} of {{ totalPages }}</span>
+      </div>
+    </div>
+  </section>
+</div>

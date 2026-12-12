@@ -1,145 +1,95 @@
-<!-- Inventory List — Figma 3132:109828 -->
-<div>
-  <div class="page-header !py-4 flex flex-col gap-5 md:flex-row md:items-start md:justify-between">
-    <div>
-      <h3 class="ov-page-title">Inventory</h3>
-      <p class="ov-page-sub">Manage and view all Inventory</p>
+<!-- Items list — Figma Portals 338:5880 -->
+<div class="il-list">
+  <div class="il-list__header">
+    <div class="il-list__titles">
+      <h1>Items</h1>
+      <p class="il-list__subtitle">
+        Track and manage inventory items including specifications, quantities, and storage locations
+      </p>
     </div>
-    <div class="mt-2 md:mt-0 flex flex-wrap items-center gap-2">
-      <button *appHasPermission="['AddInventory', 'AddItem', 'AddParts', 'CreateInventory', 'add', 'create']" type="button" class="ov-btn ov-btn-primary" (click)="navigateToCreate()">
-        <img src="assets/images/work-orders/plus.svg" alt="" width="18" height="18" />
-        {{ 'web.facility.inventory.addItem' | translate }}
-      </button>
-    </div>
+    <button type="button" class="il-btn il-btn--primary" (click)="createItem()">
+      <img src="assets/images/inventory-request/plus.svg" alt="" width="16" height="16" />
+      Add Item
+    </button>
   </div>
 
-  <div class="box mb-5 overflow-visible rounded-2xl border border-defaultborder bg-white shadow-none dark:bg-bodybg">
-    <div class="ov-toolbar !h-auto min-h-10 !border-b-0 !px-5 !pt-5 !pb-0 flex-col items-stretch sm:flex-row sm:items-center">
-      <div class="flex items-center gap-2 flex-1 max-w-none sm:max-w-[490px]">
-        <div class="ov-search flex-1">
-          <img src="assets/images/work-orders/search.svg" alt="" width="15" height="15" class="ov-search__icon" />
-          <input type="text" class="ov-input ov-search__input"
-            [(ngModel)]="searchQuery" (keyup.enter)="onSearch()" (input)="applyLocalSearch()" placeholder="Search">
+  <section class="il-panel">
+    <div class="il-toolbar">
+      <label class="il-search">
+        <img src="assets/images/inventory-request/search.svg" alt="" width="16" height="16" />
+        <input type="text" [(ngModel)]="searchQuery" placeholder="Search items" />
+      </label>
+      <div class="il-toolbar__right">
+        <div class="il-filter-select">
+          <select [(ngModel)]="storeroomFilter">
+            <option *ngFor="let opt of storeroomOptions" [ngValue]="opt">{{ opt }}</option>
+          </select>
+          <img src="assets/images/inventory-request/chevron.svg" alt="" width="14" height="14" />
         </div>
-        <button type="button" (click)="onSearch()" class="ov-btn ov-btn-primary !h-10 !px-3" title="Search">
-          <i class="ri-search-line text-[18px]"></i>
-        </button>
-      </div>
-      <div class="ov-toolbar__btns">
-        <button type="button" class="ov-btn ov-btn-toolbar" (click)="isDrawerOpen = true">
-          <img src="assets/images/work-orders/filter.svg" alt="" width="18" height="18" />
+        <button type="button" class="il-column-btn">
+          <img src="assets/images/inventory-detail/filter.svg" alt="" width="16" height="16" />
           Filter
         </button>
-        <div class="relative" data-inv-columns (click)="$event.stopPropagation()">
-          <button type="button" class="ov-btn ov-btn-toolbar" (click)="toggleColumnDropdown($event)">
-            <img src="assets/images/work-orders/columns.svg" alt="" width="18" height="18" />
-            Column
-          </button>
-          <app-column-menu
-            *ngIf="showColumnDropdown"
-            [columns]="tableColumns"
-            (toggle)="toggleColumn($event)"
-            (toggleAll)="toggleAllColumns($event)"
-            (closed)="showColumnDropdown = false">
-          </app-column-menu>
-        </div>
+        <button type="button" class="il-column-btn">
+          <img src="assets/images/work-orders/columns.svg" alt="" width="16" height="16" />
+          Column
+        </button>
       </div>
     </div>
 
-    <div class="overflow-x-auto px-5 pb-0 pt-5">
-      <app-shared-table
-        [columns]="visibleColumns"
-        [data]="paginatedRows"
-        [loading]="isLoading"
-        [hasActions]="false"
-        [showPaginator]="false"
-        [totalRecords]="totalRecords"
-        [pageSize]="pageSize"
-        [pageIndex]="pageIndex">
-        <ng-template #colTemplate let-row="row" let-col="col">
-          <ng-container [ngSwitch]="col.key">
-            <a *ngSwitchCase="'id'" class="ov-link font-semibold" href="javascript:void(0)"
-               (click)="navigateToDetail(row.id)">{{ row.id }}</a>
-            <span *ngSwitchCase="'category'" class="ov-status ov-status--soft">{{ row.category }}</span>
-            <span *ngSwitchCase="'cost'" class="font-semibold text-defaulttextcolor">{{ row.cost }}</span>
-            <span *ngSwitchCase="'stockType'" class="ov-status ov-status--outline">{{ row.stockType }}</span>
-            <div *ngSwitchCase="'expiration'" class="flex flex-wrap items-center gap-2">
-              <span [class.inv-expiring]="row.expiringSoon">{{ row.expiration }}</span>
-              <span *ngIf="row.expiringSoon" class="ov-status ov-status--blocked">Expiring Soon</span>
-            </div>
-            <div *ngSwitchCase="'action'" class="inv-action" data-inv-action (click)="$event.stopPropagation()">
-              <button type="button" class="ov-icon-btn ov-icon-btn--bare" aria-label="Row actions"
-                [attr.aria-expanded]="openRowActionId === row.id"
-                (mousedown)="$event.stopPropagation()"
-                (click)="toggleRowAction(row.id, $event)">
-                <img src="assets/images/common/dots-vertical.svg" alt="" width="20" height="20" class="ov-action-ico" />
-              </button>
-            </div>
-            <span *ngSwitchDefault>{{ row[col.key] }}</span>
-          </ng-container>
-        </ng-template>
-      </app-shared-table>
+    <div class="il-table">
+      <div class="il-table__head">
+        <div class="il-col il-col--id">ID</div>
+        <div class="il-col il-col--name">Item</div>
+        <div class="il-col il-col--room">Storeroom</div>
+        <div class="il-col il-col--avail">Available Qty</div>
+        <div class="il-col il-col--min">Minimum Qty</div>
+        <div class="il-col il-col--purchased">Last Purchased</div>
+        <div class="il-col il-col--price">Last Price</div>
+        <div class="il-col il-col--vendor">Vendor</div>
+      </div>
+
+      <div
+        class="il-table__row"
+        *ngFor="let row of filteredRows"
+        role="button"
+        tabindex="0"
+        (click)="openDetail(row.id)"
+        (keydown.enter)="openDetail(row.id)">
+        <div class="il-col il-col--id" (click)="$event.stopPropagation()">
+          <a class="il-link" [routerLink]="['/facility/inventory/items', row.id]">#{{ row.id }}</a>
+        </div>
+        <div class="il-col il-col--name" (click)="$event.stopPropagation()">
+          <a class="il-link" [routerLink]="['/facility/inventory/items', row.id]">{{ row.itemName }}</a>
+        </div>
+        <div class="il-col il-col--room">{{ row.storeroom }}</div>
+        <div class="il-col il-col--avail">{{ row.availableQty }}</div>
+        <div class="il-col il-col--min">{{ row.minimumQty }}</div>
+        <div class="il-col il-col--purchased">{{ row.lastPurchased }}</div>
+        <div class="il-col il-col--price">{{ row.lastPrice }}</div>
+        <div class="il-col il-col--vendor">{{ row.vendor }}</div>
+      </div>
     </div>
 
-    <div class="ov-page">
-      <div class="ov-page__meta">
-        <span class="ov-page__label">Show</span>
-        <div class="ov-page__size">
-          <select [(ngModel)]="pageSize" (change)="onPageSizeChange()">
-            <option [ngValue]="5">5</option>
+    <div class="il-foot">
+      <div class="il-foot__meta">
+        <span class="il-foot__label">Show</span>
+        <div class="il-foot__size">
+          <select [(ngModel)]="pageSize">
             <option [ngValue]="10">10</option>
             <option [ngValue]="25">25</option>
             <option [ngValue]="50">50</option>
-            <option [ngValue]="100">100</option>
           </select>
-          <img src="assets/images/common/chevron-down.svg" alt="" width="14" height="14" />
+          <img src="assets/images/inventory-request/chevron.svg" alt="" width="14" height="14" />
         </div>
-        <span>Showing {{ startRecord }} to {{ endRecord }} of {{ totalRecords }} records</span>
+        <span>Showing {{ startRecord }} to {{ endRecord }} of {{ demoTotalRecords | number }} records</span>
       </div>
-      <div class="ov-page__nav">
-        <span class="ov-page__label">Page {{ displayPage }} of {{ totalPages }}</span>
-        <div class="ov-page__btns">
-          <button type="button" class="ov-page__btn" (click)="previousPage()" [disabled]="displayPage <= 1" aria-label="Previous page">
-            <img src="assets/images/common/chevron-down.svg" alt="" width="14" height="14" class="ov-page__chevron ov-page__chevron--prev" />
-          </button>
-          <ng-container *ngFor="let item of pagerItems">
-            <span *ngIf="item === '...'" class="ov-page__ellipsis">...</span>
-            <button *ngIf="item !== '...'" type="button" class="ov-page__btn" [class.is-active]="item === displayPage"
-              (click)="goPage(+item)">{{ item }}</button>
-          </ng-container>
-          <button type="button" class="ov-page__btn" (click)="nextPage()" [disabled]="displayPage >= totalPages" aria-label="Next page">
-            <img src="assets/images/common/chevron-down.svg" alt="" width="14" height="14" class="ov-page__chevron ov-page__chevron--next" />
-          </button>
-        </div>
+      <div class="il-foot__nav">
+        <span>Page 1 of {{ demoTotalPages }}</span>
+        <button type="button" class="il-page-btn" disabled aria-label="Previous page">‹</button>
+        <button type="button" class="il-page-btn il-page-btn--active" aria-current="page">1</button>
+        <button type="button" class="il-page-btn" aria-label="Next page">›</button>
       </div>
     </div>
-  </div>
-
-  <div *ngIf="openRowActionId && rowMenuStyle"
-    class="inv-row-menu bg-white dark:bg-bodybg"
-    role="menu"
-    data-inv-action
-    [ngStyle]="rowMenuStyle"
-    (click)="$event.stopPropagation()">
-    <button *appHasPermission="['EditInventory', 'EditItem', 'EditParts', 'edit']" type="button" role="menuitem" class="inv-row-menu__item" (click)="navigateToCreate(openRowActionId!)">Edit</button>
-    <button type="button" role="menuitem" class="inv-row-menu__item"
-      (click)="navigateToDetail(openRowActionId!)">View</button>
-  </div>
-
-  <app-filter-drawer [(isOpen)]="isDrawerOpen" (apply)="applyFilters()" (clear)="clearFilters()">
-    <div class="flex flex-col gap-4">
-      <div class="flex flex-col">
-        <label class="ov-label">Item Name</label>
-        <input type="text" class="ov-input" [(ngModel)]="filterItemName" placeholder="Enter item name">
-      </div>
-      <div class="flex flex-col">
-        <label class="ov-label">Category</label>
-        <input type="text" class="ov-input" [(ngModel)]="filterCategory" placeholder="Enter category">
-      </div>
-      <div class="flex flex-col">
-        <label class="ov-label">Vendor</label>
-        <input type="text" class="ov-input" [(ngModel)]="filterVendor" placeholder="Enter vendor">
-      </div>
-    </div>
-  </app-filter-drawer>
+  </section>
 </div>

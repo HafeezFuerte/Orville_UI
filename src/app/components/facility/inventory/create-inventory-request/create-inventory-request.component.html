@@ -1,0 +1,282 @@
+<!-- Create Inventory Request — Figma Portals 154:7453 -->
+<div class="ir-form">
+  <div class="ir-form__header">
+    <div class="ir-form__header-start">
+      <button type="button" class="ir-back" (click)="goBack()" aria-label="Back">
+        <img src="assets/images/inventory-request/arrow-left.svg" alt="" width="18" height="18" />
+      </button>
+      <div class="ir-form__titles">
+        <h1 class="ir-form__title">Create Inventory Request</h1>
+        <p class="ir-form__crumb">
+          Inventory/Inventory Requests/<span> New Inventory Request</span>
+        </p>
+      </div>
+    </div>
+    <div class="ir-form__header-actions">
+      <button type="button" class="ir-type-pill" aria-label="Form type">
+        INVENTORY REQUEST
+        <img src="assets/images/inventory-request/chevron.svg" alt="" width="14" height="14" />
+      </button>
+      <button type="button" class="ir-btn" (click)="goBack()">Cancel</button>
+      <button type="button" class="ir-btn ir-btn--primary" (click)="submit()">Submit Request</button>
+    </div>
+  </div>
+
+  <div class="ir-form__body">
+    <div class="ir-form__main">
+      <!-- Request Information -->
+      <section class="ir-card">
+        <div class="ir-card__head">
+          <h2 class="ir-card__title">Request Information</h2>
+        </div>
+        <div class="ir-card__body">
+          <label class="ir-field">
+            <span class="ir-label">Name <em>*</em></span>
+            <input class="ir-input" type="text" [(ngModel)]="requestName" name="requestName" />
+          </label>
+
+          <label class="ir-field">
+            <span class="ir-label">Description</span>
+            <textarea class="ir-input ir-input--area" rows="3" [(ngModel)]="description" name="description"
+              placeholder="Type your description here"></textarea>
+          </label>
+
+          <div class="ir-row">
+            <label class="ir-field">
+              <span class="ir-label">Requested Date</span>
+              <span class="ir-input ir-input--readonly ir-input--icon">
+                <img src="assets/images/inventory-request/calendar.svg" alt="" width="16" height="16" />
+                <input type="text" [(ngModel)]="requestedDate" name="requestedDate" readonly />
+              </span>
+            </label>
+            <label class="ir-field">
+              <span class="ir-label">Required Date</span>
+              <span class="ir-input ir-input--icon">
+                <img src="assets/images/inventory-request/calendar.svg" alt="" width="16" height="16" />
+                <input type="text" [(ngModel)]="requiredDate" name="requiredDate" placeholder="DD-MMM-YYYY" />
+              </span>
+            </label>
+          </div>
+
+          <div class="ir-row">
+            <label class="ir-field">
+              <span class="ir-label">Requested By</span>
+              <ng-select class="ir-select ir-select--muted" [items]="requestedByOptions"
+                [(ngModel)]="requestedBy" name="requestedBy" [clearable]="false" appendTo="body">
+              </ng-select>
+            </label>
+            <label class="ir-field">
+              <span class="ir-label">Requested For <em>*</em></span>
+              <ng-select class="ir-select" [items]="requestedForOptions"
+                [(ngModel)]="requestedFor" name="requestedFor" placeholder="Select an option" appendTo="body">
+              </ng-select>
+            </label>
+          </div>
+        </div>
+      </section>
+
+      <!-- Location & Work Order -->
+      <section class="ir-card">
+        <div class="ir-card__head">
+          <h2 class="ir-card__title">Location &amp; Work Order</h2>
+        </div>
+        <div class="ir-card__body">
+          <label class="ir-field">
+            <span class="ir-label">Site <em>*</em></span>
+            <div class="ir-combo ir-combo--muted">
+              <ng-select class="ir-select ir-select--bare" [items]="siteOptions"
+                [(ngModel)]="site" name="site" [clearable]="false" appendTo="body">
+              </ng-select>
+              <span class="ir-combo__sep" aria-hidden="true"></span>
+              <img class="ir-combo__search" src="assets/images/inventory-request/search.svg" alt="" width="16" height="16" />
+            </div>
+          </label>
+
+          <div class="ir-row">
+            <label class="ir-field">
+              <span class="ir-label">Storeroom <em>*</em></span>
+              <div class="ir-combo">
+                <ng-select class="ir-select ir-select--bare" [items]="storeroomOptions"
+                  [(ngModel)]="storeroom" name="storeroom" placeholder="Select an option" appendTo="body">
+                </ng-select>
+                <span class="ir-combo__sep" aria-hidden="true"></span>
+                <img class="ir-combo__search" src="assets/images/inventory-request/search.svg" alt="" width="16" height="16" />
+              </div>
+            </label>
+            <label class="ir-field">
+              <span class="ir-label">Work Order</span>
+              <div class="ir-combo">
+                <input class="ir-input ir-input--bare" type="text" [ngModel]="workOrderLabel" name="workOrderLabel" readonly />
+                <span class="ir-combo__sep" aria-hidden="true"></span>
+                <img class="ir-combo__search" src="assets/images/inventory-request/search.svg" alt="" width="16" height="16" />
+              </div>
+            </label>
+          </div>
+
+          <label class="ir-field">
+            <span class="ir-label">Workorder Category</span>
+            <input class="ir-input ir-input--readonly" type="text" [ngModel]="workorderCategory" name="workorderCategory" readonly />
+            <span class="ir-hint">Filled from the work order.</span>
+          </label>
+        </div>
+      </section>
+
+      <!-- Line Items -->
+      <section class="ir-card">
+        <div class="ir-card__head">
+          <h2 class="ir-card__title">Line Items</h2>
+          <button type="button" class="ir-link" (click)="addLine()">
+            <img src="assets/images/inventory-request/plus.svg" alt="" width="14" height="14" />
+            Add New
+          </button>
+        </div>
+        <div class="ir-card__body ir-card__body--table">
+          <div class="ir-table">
+            <div class="ir-table__head">
+              <div class="ir-col ir-col--select">Select</div>
+              <div class="ir-col ir-col--name">Name and Description</div>
+              <div class="ir-col ir-col--avail">Available Qty</div>
+              <div class="ir-col ir-col--qty">Qty</div>
+              <div class="ir-col ir-col--uom">UoM</div>
+              <div class="ir-col ir-col--remove"></div>
+            </div>
+
+            <div class="ir-table__row" *ngFor="let line of lines; let i = index; trackBy: trackByIndex">
+              <div class="ir-col ir-col--select">
+                <ng-select class="ir-select ir-select--cell" [items]="kindOptions"
+                  [(ngModel)]="line.kind" name="kind_{{i}}" [clearable]="false" appendTo="body">
+                </ng-select>
+              </div>
+              <div class="ir-col ir-col--name">
+                <div class="ir-combo ir-combo--cell">
+                  <ng-select class="ir-select ir-select--bare" [items]="itemCatalog"
+                    [(ngModel)]="line.name" name="name_{{i}}" placeholder="Select item" appendTo="body">
+                  </ng-select>
+                  <span class="ir-combo__sep" aria-hidden="true"></span>
+                  <img class="ir-combo__search" src="assets/images/inventory-request/search.svg" alt="" width="15" height="15" />
+                </div>
+              </div>
+              <div class="ir-col ir-col--avail">
+                <span class="ir-avail" [class.is-zero]="line.availableQty === 0"
+                  [class.is-empty]="line.availableQty === null">
+                  {{ line.availableQty === null ? '—' : line.availableQty }}
+                </span>
+              </div>
+              <div class="ir-col ir-col--qty">
+                <input class="ir-qty" type="number" min="0" [(ngModel)]="line.qty" name="qty_{{i}}" />
+              </div>
+              <div class="ir-col ir-col--uom">
+                <ng-select class="ir-select ir-select--cell" [items]="uomOptions"
+                  [(ngModel)]="line.uom" name="uom_{{i}}" placeholder="UoM" appendTo="body">
+                </ng-select>
+              </div>
+              <div class="ir-col ir-col--remove">
+                <button type="button" class="ir-remove" (click)="removeLine(i)" aria-label="Remove line">
+                  <img src="assets/images/inventory-request/plus-close.svg" alt="" width="14" height="14" />
+                </button>
+              </div>
+            </div>
+          </div>
+          <p class="ir-table__note">
+            UoM = unit of measurement (pcs, m, kg, L, box). Items with 0 available are sent to procurement automatically. Tools are returned to the storeroom when the work order is resolved.
+          </p>
+        </div>
+      </section>
+
+      <!-- Attachments -->
+      <section class="ir-card">
+        <div class="ir-card__head">
+          <h2 class="ir-card__title">Attachments</h2>
+          <button type="button" class="ir-link">
+            <img src="assets/images/inventory-request/plus.svg" alt="" width="14" height="14" />
+            Add Attachment
+          </button>
+        </div>
+        <div class="ir-card__body">
+          <div class="ir-drop">
+            <span class="ir-drop__icon">
+              <img src="assets/images/inventory-request/folder.svg" alt="" width="22" height="22" />
+            </span>
+            <p class="ir-drop__title">Add file</p>
+            <p class="ir-drop__sub">Drag and drop here or browse</p>
+            <button type="button" class="ir-upload">
+              <img src="assets/images/inventory-request/download.svg" alt="" width="14" height="14" />
+              Upload
+            </button>
+          </div>
+        </div>
+      </section>
+    </div>
+
+    <aside class="ir-form__side">
+      <!-- Linked Work Order -->
+      <section class="ir-card">
+        <div class="ir-card__head">
+          <h2 class="ir-card__title">Linked Work Order</h2>
+        </div>
+        <div class="ir-card__body ir-card__body--side">
+          <div class="ir-wo-top">
+            <a class="ir-wo-link" [routerLink]="['/facility/work-orders', linkedWo.id]">
+              <span class="ir-wo-id">#{{ linkedWo.id }}</span>
+              <span class="ir-wo-title">{{ linkedWo.title }}</span>
+            </a>
+            <span class="ir-status">
+              <span class="ir-status__dot"></span>
+              {{ linkedWo.status }}
+            </span>
+          </div>
+          <div class="ir-kv"><span>Site</span><strong>{{ linkedWo.site }}</strong></div>
+          <div class="ir-kv"><span>Space / Asset</span><strong>{{ linkedWo.asset }}</strong></div>
+          <div class="ir-kv"><span>Category</span><strong>{{ linkedWo.category }}</strong></div>
+          <div class="ir-kv"><span>Sub-category</span><strong>{{ linkedWo.subcategory }}</strong></div>
+          <div class="ir-kv"><span>Technician</span><strong>{{ linkedWo.technician }}</strong></div>
+          <div class="ir-kv"><span>Pause comment</span><strong>{{ linkedWo.pauseComment }}</strong></div>
+        </div>
+      </section>
+
+      <!-- Request Settings -->
+      <section class="ir-card">
+        <div class="ir-card__head">
+          <h2 class="ir-card__title">Request Settings</h2>
+        </div>
+        <div class="ir-card__body ir-card__body--side">
+          <label class="ir-setting">
+            <span class="ir-setting__copy">
+              <strong>Update work order status</strong>
+              <small>Changes #{{ linkedWo.id }} from {{ linkedWo.status }} to Material Request Raised when submitted.</small>
+            </span>
+            <span class="ir-toggle">
+              <input type="checkbox" [(ngModel)]="updateWoStatus" name="updateWoStatus" />
+              <span class="ir-toggle__track"><span class="ir-toggle__thumb"></span></span>
+            </span>
+          </label>
+          <label class="ir-setting">
+            <span class="ir-setting__copy">
+              <strong>Notify storeroom keeper</strong>
+              <small>Sends the request to the selected storeroom.</small>
+            </span>
+            <span class="ir-toggle">
+              <input type="checkbox" [(ngModel)]="notifyStoreroom" name="notifyStoreroom" />
+              <span class="ir-toggle__track"><span class="ir-toggle__thumb"></span></span>
+            </span>
+          </label>
+          <label class="ir-setting">
+            <span class="ir-setting__copy">
+              <strong>Urgent request</strong>
+              <small>Highlights the request for same-day issue.</small>
+            </span>
+            <span class="ir-toggle">
+              <input type="checkbox" [(ngModel)]="urgentRequest" name="urgentRequest" />
+              <span class="ir-toggle__track"><span class="ir-toggle__thumb"></span></span>
+            </span>
+          </label>
+        </div>
+      </section>
+    </aside>
+  </div>
+
+  <div class="ir-form__footer">
+    <button type="button" class="ir-btn" (click)="goBack()">Cancel</button>
+    <button type="button" class="ir-btn ir-btn--primary" (click)="submit()">Submit Request</button>
+  </div>
+</div>

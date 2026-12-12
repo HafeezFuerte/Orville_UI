@@ -1,0 +1,318 @@
+<!-- Tool Details — Figma Portals 357:11315 / 357:11901 -->
+<div class="flex flex-col gap-4 page-header !py-4 md:flex-row md:items-start md:justify-between">
+  <div class="flex items-start gap-4">
+    <button type="button" class="ov-back" (click)="goBack()" title="Back to Tools" aria-label="Back">
+      <img src="assets/images/inventory-request/arrow-left.svg" alt="" width="24" height="24" />
+    </button>
+    <div>
+      <h3 class="ov-page-title">Tool Details</h3>
+      <p class="ov-page-sub mt-1">
+        Inventory / Tools /
+        <span class="ov-page-sub__current">Tool Details</span>
+      </p>
+    </div>
+  </div>
+  <div class="tl-header-actions">
+    <button type="button" class="ov-btn ov-btn-primary !h-10">Stock</button>
+    <button type="button" class="tl-more-btn" aria-label="More actions">⋯</button>
+  </div>
+</div>
+
+<div class="ov-detail-layout tl-detail-layout">
+  <aside class="ov-detail-layout__left tl-detail-layout__left">
+    <div class="ov-detail-side">
+      <div class="tl-hero">
+        <span class="tl-hero__icon" aria-hidden="true">
+          <img src="assets/images/inventory-detail/wrench.svg" alt="" width="20" height="20" />
+        </span>
+        <div class="min-w-0">
+          <h4 class="ov-detail-side__title !text-[15px]">{{ name }}</h4>
+          <p class="tl-hero__sub">{{ toolLabel }}</p>
+        </div>
+      </div>
+
+      <div class="tl-hero-actions">
+        <button type="button" class="tl-hero-actions__btn tl-hero-actions__btn--arrow" (click)="goEdit()">
+          Edit Tool
+          <img src="assets/images/inventory-detail/arrow-right.svg" alt="" width="14" height="14" />
+        </button>
+      </div>
+
+      <div class="ov-detail-side__rule"></div>
+      <h6 class="ov-detail-side__section-title">Tool Information</h6>
+
+      <div class="tl-sub-card">
+        <div class="tl-sub-card__head">
+          <h6 class="tl-sub-card__title">Basic Information</h6>
+        </div>
+        <div class="tl-sub-card__body">
+          <div class="ov-kv"><span class="ov-kv__label">ID:</span><span class="ov-kv__value">{{ toolId }}</span></div>
+          <div class="ov-kv"><span class="ov-kv__label">Tool Name:</span><span class="ov-kv__value">{{ name }}</span></div>
+          <div class="ov-kv">
+            <span class="ov-kv__label">Tool Type:</span>
+            <a href="javascript:void(0)" class="ov-link font-semibold">{{ toolType }}</a>
+          </div>
+          <div class="ov-kv">
+            <span class="ov-kv__label">Storeroom:</span>
+            <a href="javascript:void(0)" class="ov-link font-semibold">{{ storeroom }}</a>
+          </div>
+          <div class="ov-kv"><span class="ov-kv__label">Status:</span><span class="ov-kv__value">{{ status }}</span></div>
+          <div class="ov-kv"><span class="ov-kv__label">Description:</span><span class="ov-kv__value">{{ description }}</span></div>
+        </div>
+      </div>
+
+      <div class="tl-sub-card">
+        <div class="tl-sub-card__head">
+          <h6 class="tl-sub-card__title">Quantity &amp; Cost</h6>
+        </div>
+        <div class="tl-sub-card__body">
+          <div class="ov-kv"><span class="ov-kv__label">Current Balance:</span><span class="ov-kv__value">{{ currentBalance }}</span></div>
+          <div class="ov-kv"><span class="ov-kv__label">Available Balance:</span><span class="ov-kv__value">{{ availableBalance }}</span></div>
+          <div class="ov-kv"><span class="ov-kv__label">Minimum Quantity:</span><span class="ov-kv__value">{{ minimumQty }}</span></div>
+          <div class="ov-kv"><span class="ov-kv__label">Rate Per Hour:</span><span class="ov-kv__value">{{ ratePerHour }}</span></div>
+          <div class="ov-kv"><span class="ov-kv__label">Last Purchased Price:</span><span class="ov-kv__value">{{ lastPurchasedPrice }}</span></div>
+          <div class="ov-kv"><span class="ov-kv__label">Cost Type:</span><span class="ov-kv__value">{{ costType }}</span></div>
+        </div>
+      </div>
+
+      <div class="tl-sub-card">
+        <div class="tl-sub-card__head">
+          <h6 class="tl-sub-card__title">Settings</h6>
+        </div>
+        <div class="tl-sub-card__body">
+          <div class="ov-kv ov-kv--wrap">
+            <span class="ov-kv__label">Understocked:</span>
+            <span class="tl-setting-pill">{{ understocked ? 'Yes' : 'No' }}</span>
+          </div>
+          <div class="ov-kv ov-kv--wrap">
+            <span class="ov-kv__label">Individually Tracked:</span>
+            <span class="tl-setting-pill">{{ trackedIndividually }}</span>
+          </div>
+        </div>
+      </div>
+
+      <div class="tl-sub-card">
+        <div class="tl-sub-card__head">
+          <h6 class="tl-sub-card__title">Dates</h6>
+        </div>
+        <div class="tl-sub-card__body">
+          <div class="ov-kv"><span class="ov-kv__label">Last Purchased:</span><span class="ov-kv__value">{{ lastPurchased }}</span></div>
+          <div class="ov-kv"><span class="ov-kv__label">Created:</span><span class="ov-kv__value">{{ created }}</span></div>
+          <div class="ov-kv"><span class="ov-kv__label">Modified:</span><span class="ov-kv__value">{{ modified }}</span></div>
+        </div>
+      </div>
+
+      <div class="tl-sub-card">
+        <div class="tl-sub-card__head">
+          <h6 class="tl-sub-card__title">Custom Fields</h6>
+        </div>
+        <div class="tl-sub-card__body">
+          <p class="tl-sub-card__empty m-0">No value set</p>
+        </div>
+      </div>
+    </div>
+  </aside>
+
+  <div class="ov-detail-layout__right tl-detail-layout__right flex flex-col gap-5 min-w-0">
+    <div class="tl-tabs">
+      <button type="button" class="tl-tabs__btn" [class.is-active]="activeTab === 'summary'"
+        (click)="setTab('summary')">Summary</button>
+      <button type="button" class="tl-tabs__btn" [class.is-active]="activeTab === 'transactions'"
+        (click)="setTab('transactions')">Transactions</button>
+    </div>
+
+    <div *ngIf="activeTab === 'summary'" class="tl-tab-panel flex flex-col gap-5">
+      <div class="tl-kpi-row">
+        <article class="tl-kpi">
+          <div class="tl-kpi__cell">
+            <strong class="tl-kpi__value">{{ storeroom }}</strong>
+            <span class="tl-kpi__meta">Storeroom</span>
+          </div>
+          <div class="tl-kpi__cell">
+            <strong class="tl-kpi__value">{{ lastPurchased }}</strong>
+            <span class="tl-kpi__meta">Last Purchased</span>
+          </div>
+        </article>
+        <article class="tl-kpi">
+          <div class="tl-kpi__cell">
+            <strong class="tl-kpi__value">{{ currentBalance }}</strong>
+            <span class="tl-kpi__meta">Current Balance</span>
+          </div>
+          <div class="tl-kpi__cell">
+            <strong class="tl-kpi__value">{{ availableBalance }}</strong>
+            <span class="tl-kpi__meta">Available Balance</span>
+          </div>
+        </article>
+        <article class="tl-kpi">
+          <div class="tl-kpi__cell">
+            <strong class="tl-kpi__value">{{ ratePerHour }}</strong>
+            <span class="tl-kpi__meta">Rate Per Hour</span>
+          </div>
+          <div class="tl-kpi__cell">
+            <strong class="tl-kpi__value">{{ trackedIndividually }}</strong>
+            <span class="tl-kpi__meta">Individually Tracked</span>
+          </div>
+        </article>
+      </div>
+
+      <div class="tl-section-head">
+        <h5 class="tl-section-head__title">Bin</h5>
+      </div>
+      <div class="tl-divider" aria-hidden="true"></div>
+
+      <div class="tl-table-card bg-white dark:bg-bodybg">
+        <div class="tl-table-card__toolbar">
+          <label class="tl-search">
+            <img src="assets/images/inventory-request/search.svg" alt="" width="15" height="15" />
+            <input type="search" placeholder="Search bins" [(ngModel)]="binPager.search"
+              (ngModelChange)="onPagerSearch(binPager)" />
+          </label>
+          <div class="tl-table-card__actions">
+            <button type="button" class="tl-tool-btn">
+              <img src="assets/images/inventory-detail/filter.svg" alt="" width="15" height="15" />
+              Filter
+            </button>
+            <button type="button" class="tl-tool-btn">
+              <img src="assets/images/work-orders/columns.svg" alt="" width="15" height="15" />
+              Column
+            </button>
+          </div>
+        </div>
+
+        <div class="tl-data-table tl-data-table--bin">
+          <div class="tl-data-table__head">
+            <span>Name</span>
+            <span class="tl-col-qty">Quantity</span>
+            <span class="tl-col-status">Status</span>
+          </div>
+          <div class="tl-data-table__row" *ngFor="let row of paginatedBins()">
+            <span>{{ row.name }}</span>
+            <span class="tl-col-qty">{{ row.quantity }}</span>
+            <span class="tl-col-status">
+              <span class="tl-status-pill">{{ row.status }}</span>
+            </span>
+          </div>
+        </div>
+
+        <ng-container *ngTemplateOutlet="pagerTpl; context: {
+          pager: binPager,
+          total: filteredBins().length,
+          totalAll: binTotalAll
+        }"></ng-container>
+      </div>
+
+      <div class="tl-section-head">
+        <h5 class="tl-section-head__title">Notes &amp; Documents</h5>
+      </div>
+
+      <section class="tl-notes-card bg-white dark:bg-bodybg">
+        <div class="tl-notes-card__tabs">
+          <button type="button" class="tl-notes-card__tab" [class.is-active]="notesTab === 'notes'"
+            (click)="setNotesTab('notes')">Notes</button>
+          <button type="button" class="tl-notes-card__tab" [class.is-active]="notesTab === 'documents'"
+            (click)="setNotesTab('documents')">Documents</button>
+        </div>
+        <div class="tl-notes-card__empty" *ngIf="notesTab === 'notes'">
+          <span class="tl-notes-card__icon" aria-hidden="true">
+            <img src="assets/images/work-order-detail/v3/chat.svg" alt="" width="26" height="26" />
+          </span>
+          <div class="tl-notes-card__copy">
+            <strong>No notes added yet</strong>
+            <p>Start jotting down your notes here.</p>
+            <button type="button" class="tl-notes-card__add">
+              <img src="assets/images/work-order-detail/v3/chat.svg" alt="" width="14" height="14" />
+              Add Note
+            </button>
+          </div>
+        </div>
+        <div class="tl-notes-card__empty" *ngIf="notesTab === 'documents'">
+          <span class="tl-notes-card__icon" aria-hidden="true">
+            <img src="assets/images/inventory-request/folder.svg" alt="" width="26" height="26" />
+          </span>
+          <div class="tl-notes-card__copy">
+            <strong>No documents uploaded</strong>
+            <p>Attach manuals, warranties, or photos here.</p>
+            <button type="button" class="tl-notes-card__add">
+              <img src="assets/images/inventory-request/plus.svg" alt="" width="14" height="14" />
+              Add Document
+            </button>
+          </div>
+        </div>
+      </section>
+    </div>
+
+    <div *ngIf="activeTab === 'transactions'" class="tl-tab-panel flex flex-col gap-5">
+      <div class="tl-section-head">
+        <h5 class="tl-section-head__title">Tool Transactions</h5>
+      </div>
+      <div class="tl-divider" aria-hidden="true"></div>
+
+      <div class="tl-table-card bg-white dark:bg-bodybg">
+        <div class="tl-table-card__toolbar">
+          <label class="tl-search">
+            <img src="assets/images/inventory-request/search.svg" alt="" width="15" height="15" />
+            <input type="search" placeholder="Search transactions" [(ngModel)]="txPager.search"
+              (ngModelChange)="onPagerSearch(txPager)" />
+          </label>
+          <div class="tl-table-card__actions">
+            <button type="button" class="tl-tool-btn">
+              <img src="assets/images/inventory-detail/filter.svg" alt="" width="15" height="15" />
+              Filter
+            </button>
+            <button type="button" class="tl-tool-btn">
+              <img src="assets/images/work-orders/columns.svg" alt="" width="15" height="15" />
+              Column
+            </button>
+          </div>
+        </div>
+
+        <div class="tl-data-table tl-data-table--tx">
+          <div class="tl-data-table__head">
+            <span class="tl-col-time">Transaction Time</span>
+            <span class="tl-col-room">Store Room</span>
+            <span class="tl-col-type">Type</span>
+            <span class="tl-col-bin">Bin</span>
+            <span class="tl-col-qty">Qty</span>
+            <span class="tl-col-remarks">Remarks</span>
+          </div>
+          <div class="tl-data-table__row" *ngFor="let row of paginatedTransactions()">
+            <span class="tl-col-time text-textmuted">{{ row.time }}</span>
+            <a href="javascript:void(0)" class="tl-col-room ov-link font-semibold">{{ row.storeroom }}</a>
+            <span class="tl-col-type"><span [ngClass]="txTypeClass(row.type)">{{ row.type }}</span></span>
+            <span class="tl-col-bin text-textmuted">{{ row.bin }}</span>
+            <span class="tl-col-qty">{{ row.qty }}</span>
+            <span class="tl-col-remarks text-textmuted">{{ row.remarks }}</span>
+          </div>
+        </div>
+
+        <ng-container *ngTemplateOutlet="pagerTpl; context: {
+          pager: txPager,
+          total: filteredTransactions().length,
+          totalAll: txTotalAll
+        }"></ng-container>
+      </div>
+    </div>
+  </div>
+</div>
+
+<ng-template #pagerTpl let-pager="pager" let-total="total" let-totalAll="totalAll">
+  <div class="tl-pager">
+    <div class="tl-pager__left">
+      <span>Show</span>
+      <select class="tl-pager__select" [(ngModel)]="pager.pageSize" (ngModelChange)="onPageSizeChange(pager)">
+        <option [ngValue]="5">5</option>
+        <option [ngValue]="10">10</option>
+        <option [ngValue]="25">25</option>
+      </select>
+      <span>Showing {{ startRecord(pager, total) }} to {{ endRecord(pager, total) }} of {{ totalAll }} records</span>
+    </div>
+    <div class="tl-pager__right">
+      <span>Page {{ displayPage(pager) }} of {{ totalPages(pager, total) }}</span>
+      <button type="button" class="tl-page-btn" (click)="previousPage(pager, total)"
+        [disabled]="pager.pageIndex === 0">‹</button>
+      <button type="button" class="tl-page-btn tl-page-btn--active" (click)="goPage(pager, 1, total)">1</button>
+      <button type="button" class="tl-page-btn" (click)="nextPage(pager, total)"
+        [disabled]="displayPage(pager) >= totalPages(pager, total)">›</button>
+    </div>
+  </div>
+</ng-template>

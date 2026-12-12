@@ -1,0 +1,684 @@
+<!-- Store Room Details — Figma Portals 265:9180 / 266:9330 / 266:10033 / 266:10776 -->
+<div class="flex flex-col gap-4 page-header !py-4 md:flex-row md:items-start md:justify-between">
+  <div class="flex items-start gap-4">
+    <button type="button" class="ov-back" (click)="goBack()" title="Back to Storeroom" aria-label="Back">
+      <img src="assets/images/inventory-request/arrow-left.svg" alt="" width="24" height="24" />
+    </button>
+    <div>
+      <h3 class="ov-page-title">Store Room Details</h3>
+      <p class="ov-page-sub mt-1">
+        Inventory / Storeroom /
+        <span class="ov-page-sub__current">Store Room Details</span>
+      </p>
+    </div>
+  </div>
+  <button type="button" class="ov-btn ov-btn-primary !h-10" (click)="goEdit()">Edit Store Room</button>
+</div>
+
+<div class="ov-detail-layout sr-detail-layout">
+  <aside class="ov-detail-layout__left sr-detail-layout__left">
+    <div class="ov-detail-side">
+      <div class="sr-hero">
+        <span class="sr-hero__icon" aria-hidden="true">
+          <img src="assets/images/inventory-request/kpi-package.svg" alt="" width="20" height="20" />
+        </span>
+        <div class="min-w-0">
+          <h4 class="ov-detail-side__title !text-[15px]">{{ name }}</h4>
+          <p class="sr-hero__sub">{{ storeRoomLabel }}</p>
+        </div>
+      </div>
+
+      <div class="sr-hero-actions">
+        <button type="button" class="sr-hero-actions__btn">View Activity</button>
+        <button type="button" class="sr-hero-actions__btn sr-hero-actions__btn--arrow" (click)="goEdit()">
+          Edit Store Room
+          <img src="assets/images/inventory-detail/arrow-right.svg" alt="" width="14" height="14" />
+        </button>
+      </div>
+
+      <div class="ov-detail-side__rule"></div>
+      <h6 class="ov-detail-side__section-title">Store Room Information</h6>
+
+      <div class="sr-sub-card">
+        <div class="sr-sub-card__head">
+          <h6 class="sr-sub-card__title">Basic Information</h6>
+        </div>
+        <div class="sr-sub-card__body">
+          <div class="ov-kv"><span class="ov-kv__label">ID:</span><span class="ov-kv__value">{{ storeroomId }}</span></div>
+          <div class="ov-kv"><span class="ov-kv__label">Name:</span><span class="ov-kv__value">{{ name }}</span></div>
+          <div class="ov-kv">
+            <span class="ov-kv__label">Located Site:</span>
+            <a href="javascript:void(0)" class="ov-link font-semibold">{{ locatedSite }}</a>
+          </div>
+          <div class="ov-kv"><span class="ov-kv__label">Storekeeper:</span><span class="ov-kv__value">{{ storekeeper }}</span></div>
+          <div class="ov-kv"><span class="ov-kv__label">Description:</span><span class="ov-kv__value">{{ description }}</span></div>
+        </div>
+      </div>
+
+      <div class="sr-sub-card">
+        <div class="sr-sub-card__head">
+          <h6 class="sr-sub-card__title">Stock</h6>
+        </div>
+        <div class="sr-sub-card__body">
+          <div class="ov-kv"><span class="ov-kv__label">No of Item Types:</span><span class="ov-kv__value">{{ itemTypesCount }}</span></div>
+          <div class="ov-kv"><span class="ov-kv__label">No of Tool Types:</span><span class="ov-kv__value">{{ toolTypesCount }}</span></div>
+          <div class="ov-kv"><span class="ov-kv__label">Serving Sites:</span><span class="ov-kv__value">{{ servingSitesCount }}</span></div>
+        </div>
+      </div>
+
+      <div class="sr-sub-card">
+        <div class="sr-sub-card__head">
+          <h6 class="sr-sub-card__title">Settings</h6>
+        </div>
+        <div class="sr-sub-card__body">
+          <div class="ov-kv ov-kv--wrap">
+            <span class="ov-kv__label">Approval Needed:</span>
+            <span class="sr-setting-pill">{{ approvalNeeded ? 'Yes' : 'No' }}</span>
+          </div>
+          <div class="ov-kv ov-kv--wrap">
+            <span class="ov-kv__label">Gate Pass Needed:</span>
+            <span class="sr-setting-pill">{{ gatePassNeeded ? 'Yes' : 'No' }}</span>
+          </div>
+        </div>
+      </div>
+
+      <div class="sr-sub-card">
+        <div class="sr-sub-card__head">
+          <h6 class="sr-sub-card__title">Dates</h6>
+        </div>
+        <div class="sr-sub-card__body">
+          <div class="ov-kv"><span class="ov-kv__label">Created:</span><span class="ov-kv__value">{{ created }}</span></div>
+          <div class="ov-kv"><span class="ov-kv__label">Last Updated:</span><span class="ov-kv__value">{{ lastUpdated }}</span></div>
+        </div>
+      </div>
+
+      <div class="sr-sub-card">
+        <div class="sr-sub-card__head">
+          <h6 class="sr-sub-card__title">Custom Fields</h6>
+        </div>
+        <div class="sr-sub-card__body">
+          <p class="sr-sub-card__empty m-0">No value set</p>
+        </div>
+      </div>
+    </div>
+  </aside>
+
+  <div class="ov-detail-layout__right sr-detail-layout__right flex flex-col gap-5 min-w-0">
+    <div class="sr-tabs">
+      <button type="button" class="sr-tabs__btn" [class.is-active]="activeTab === 'summary'"
+        (click)="setTab('summary')">Summary</button>
+      <button type="button" class="sr-tabs__btn" [class.is-active]="activeTab === 'inventory'"
+        (click)="setTab('inventory')">Inventory</button>
+      <button type="button" class="sr-tabs__btn" [class.is-active]="activeTab === 'transactions'"
+        (click)="setTab('transactions')">Transactions</button>
+      <button type="button" class="sr-tabs__btn" [class.is-active]="activeTab === 'related'"
+        (click)="setTab('related')">Related</button>
+    </div>
+
+      <!-- Summary — Figma 265:9180 -->
+      <div *ngIf="activeTab === 'summary'" class="sr-tab-panel flex flex-col gap-5">
+        <div class="sr-section-head">
+          <h5 class="sr-section-head__title">Serving Sites</h5>
+          <button type="button" class="sr-outline-btn">
+            <img src="assets/images/inventory-request/plus.svg" alt="" width="15" height="15" />
+            Add Serving Site
+          </button>
+        </div>
+        <div class="sr-divider" aria-hidden="true"></div>
+
+        <div class="sr-table-card bg-white dark:bg-bodybg">
+          <div class="sr-table-card__toolbar">
+            <label class="sr-search">
+              <img src="assets/images/inventory-request/search.svg" alt="" width="15" height="15" />
+              <input type="search" placeholder="Search by site" [(ngModel)]="sitesPager.search"
+                (ngModelChange)="onPagerSearch(sitesPager)" />
+            </label>
+            <div class="sr-table-card__actions">
+              <button type="button" class="sr-tool-btn">
+                <img src="assets/images/inventory-detail/filter.svg" alt="" width="15" height="15" />
+                Filter
+              </button>
+              <button type="button" class="sr-tool-btn">
+                <img src="assets/images/work-orders/columns.svg" alt="" width="15" height="15" />
+                Column
+              </button>
+            </div>
+          </div>
+
+          <div class="sr-data-table">
+            <div class="sr-data-table__head">
+              <span>Name</span>
+              <span class="sr-col-area">Area</span>
+              <span class="sr-col-managed">Managed By</span>
+            </div>
+            <div class="sr-data-table__row" *ngFor="let row of paginatedServingSites()">
+              <a href="javascript:void(0)" class="ov-link font-semibold">{{ row.name }}</a>
+              <span class="sr-col-area text-textmuted">{{ row.area }}</span>
+              <span class="sr-col-managed text-textmuted">{{ row.managedBy }}</span>
+            </div>
+          </div>
+
+          <ng-container *ngTemplateOutlet="pagerTpl; context: {
+            pager: sitesPager,
+            total: totalServingSites(),
+            totalAll: servingSites.length
+          }"></ng-container>
+        </div>
+
+        <div class="sr-section-head">
+          <h5 class="sr-section-head__title">Notes &amp; Documents</h5>
+        </div>
+
+        <div class="sr-notes-card bg-white dark:bg-bodybg">
+          <div class="sr-notes-tabs">
+            <button type="button" class="sr-notes-tabs__btn" [class.is-active]="notesSubTab === 'notes'"
+              (click)="notesSubTab = 'notes'">Notes</button>
+            <button type="button" class="sr-notes-tabs__btn" [class.is-active]="notesSubTab === 'documents'"
+              (click)="notesSubTab = 'documents'">Documents</button>
+          </div>
+
+          <div *ngIf="notesSubTab === 'notes'" class="sr-notes-empty">
+            <span class="sr-notes-empty__icon" aria-hidden="true">
+              <img src="assets/images/work-order-detail/v3/chat.svg" alt="" width="26" height="26" />
+            </span>
+            <div>
+              <p class="sr-notes-empty__title">No notes added yet</p>
+              <p class="sr-notes-empty__sub">Start jotting down your notes here.</p>
+              <button type="button" class="sr-outline-btn sr-outline-btn--note mt-1">
+                <img src="assets/images/work-order-detail/v3/chat.svg" alt="" width="14" height="14" />
+                Add Note
+              </button>
+            </div>
+          </div>
+
+          <div *ngIf="notesSubTab === 'documents'" class="sr-notes-empty">
+            <span class="sr-notes-empty__icon" aria-hidden="true">
+              <img src="assets/images/inventory-request/kpi-package.svg" alt="" width="26" height="26" />
+            </span>
+            <div>
+              <p class="sr-notes-empty__title">No documents added yet</p>
+              <p class="sr-notes-empty__sub">Upload files related to this storeroom.</p>
+              <button type="button" class="sr-outline-btn sr-outline-btn--note mt-1">
+                <img src="assets/images/inventory-request/plus.svg" alt="" width="14" height="14" />
+                Add Document
+              </button>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <!-- Inventory — Figma 266:9330 -->
+      <div *ngIf="activeTab === 'inventory'" class="sr-tab-panel flex flex-col gap-8">
+        <section class="sr-tab-section">
+          <div class="sr-section-head">
+            <h5 class="sr-section-head__title">Items</h5>
+            <div class="sr-section-head__actions">
+              <button type="button" class="sr-outline-btn sr-outline-btn--muted" (click)="openBulkAdjust()">
+                <img src="assets/images/work-orders/columns.svg" alt="" width="14" height="14" />
+                Bulk Adjust
+              </button>
+              <button type="button" class="sr-outline-btn sr-outline-btn--muted" (click)="openBulkAdd('item')">
+                <img src="assets/images/inventory-request/folder.svg" alt="" width="14" height="14" />
+                Bulk Add
+              </button>
+              <button type="button" class="sr-outline-btn sr-outline-btn--muted" (click)="openSelectItem('item')">
+                <img src="assets/images/inventory-request/plus.svg" alt="" width="14" height="14" />
+                Add
+              </button>
+            </div>
+          </div>
+          <div class="sr-divider" aria-hidden="true"></div>
+
+          <div class="sr-table-card bg-white dark:bg-bodybg">
+            <ng-container *ngTemplateOutlet="invTableToolbar; context: { pager: itemsPager, placeholder: 'Search items' }"></ng-container>
+            <div class="sr-data-table sr-data-table--inventory">
+              <div class="sr-data-table__head">
+                <span>Item</span>
+                <span class="sr-col-qty">Available Qty</span>
+                <span class="sr-col-min">Minimum Qty</span>
+                <span class="sr-col-bin">Default Bin</span>
+                <span class="sr-col-date">Last Purchased</span>
+                <span class="sr-col-price">Last Price</span>
+              </div>
+              <div class="sr-data-table__row" *ngFor="let row of paginatedInventoryItems()">
+                <a href="javascript:void(0)" class="ov-link font-semibold truncate">{{ row.name }}</a>
+                <span class="sr-col-qty" [class.sr-qty--danger]="row.lowStock">{{ row.availableQty }}</span>
+                <span class="sr-col-min text-textmuted">{{ row.minimumQty }}</span>
+                <span class="sr-col-bin text-textmuted">{{ row.defaultBin }}</span>
+                <span class="sr-col-date text-textmuted">{{ row.lastPurchased }}</span>
+                <span class="sr-col-price font-semibold">{{ row.lastPrice }}</span>
+              </div>
+            </div>
+            <ng-container *ngTemplateOutlet="pagerTpl; context: {
+              pager: itemsPager,
+              total: itemTypesCount,
+              totalAll: itemTypesCount
+            }"></ng-container>
+          </div>
+        </section>
+
+        <section class="sr-tab-section">
+          <div class="sr-section-head">
+            <h5 class="sr-section-head__title">Tools</h5>
+            <div class="sr-section-head__actions">
+              <button type="button" class="sr-outline-btn sr-outline-btn--muted" (click)="openBulkAdd('tool')">
+                <img src="assets/images/inventory-request/folder.svg" alt="" width="14" height="14" />
+                Bulk Add
+              </button>
+              <button type="button" class="sr-outline-btn sr-outline-btn--muted" (click)="openSelectItem('tool')">
+                <img src="assets/images/inventory-request/plus.svg" alt="" width="14" height="14" />
+                Add
+              </button>
+            </div>
+          </div>
+          <div class="sr-divider" aria-hidden="true"></div>
+
+          <div class="sr-table-card bg-white dark:bg-bodybg">
+            <ng-container *ngTemplateOutlet="invTableToolbar; context: { pager: toolsPager, placeholder: 'Search by tool' }"></ng-container>
+            <div class="sr-data-table sr-data-table--inventory">
+              <div class="sr-data-table__head">
+                <span>Tool</span>
+                <span class="sr-col-qty">Available Qty</span>
+                <span class="sr-col-min">Minimum Qty</span>
+                <span class="sr-col-bin">Default Bin</span>
+                <span class="sr-col-date">Last Purchased</span>
+                <span class="sr-col-price">Last Price</span>
+              </div>
+              <div class="sr-data-table__row" *ngFor="let row of paginatedInventoryTools()">
+                <a href="javascript:void(0)" class="ov-link font-semibold truncate">{{ row.name }}</a>
+                <span class="sr-col-qty">{{ row.availableQty }}</span>
+                <span class="sr-col-min text-textmuted">{{ row.minimumQty }}</span>
+                <span class="sr-col-bin text-textmuted">{{ row.defaultBin }}</span>
+                <span class="sr-col-date text-textmuted">{{ row.lastPurchased }}</span>
+                <span class="sr-col-price font-semibold">{{ row.lastPrice }}</span>
+              </div>
+            </div>
+            <ng-container *ngTemplateOutlet="pagerTpl; context: {
+              pager: toolsPager,
+              total: totalInventoryTools(),
+              totalAll: toolTypesCount
+            }"></ng-container>
+          </div>
+        </section>
+      </div>
+
+      <!-- Transactions — Figma 266:10033 -->
+      <div *ngIf="activeTab === 'transactions'" class="sr-tab-panel flex flex-col gap-8">
+        <section class="sr-tab-section">
+          <div class="sr-section-head">
+            <h5 class="sr-section-head__title">Item Transactions</h5>
+            <div class="sr-issuance" (click)="$event.stopPropagation()">
+              <button type="button" class="sr-issuance__btn" [class.is-open]="itemIssuanceOpen"
+                (click)="toggleIssuance('item')">
+                Issuance
+                <img src="assets/images/inventory-request/chevron.svg" alt="" width="13" height="13" />
+              </button>
+              <div *ngIf="itemIssuanceOpen" class="sr-issuance__menu" role="menu">
+                <button type="button" role="menuitem" *ngFor="let opt of issuanceOptions" (click)="pickIssuance('item')">
+                  {{ opt }}
+                </button>
+              </div>
+            </div>
+          </div>
+          <div class="sr-divider" aria-hidden="true"></div>
+
+          <div class="sr-table-card bg-white dark:bg-bodybg">
+            <ng-container *ngTemplateOutlet="txTableToolbar; context: { pager: itemTxPager }"></ng-container>
+            <div class="sr-data-table sr-data-table--tx">
+              <div class="sr-data-table__head">
+                <span class="sr-col-time">Transaction Time</span>
+                <span class="sr-col-item">Item</span>
+                <span class="sr-col-type">Type</span>
+                <span class="sr-col-bin-sm">Bin</span>
+                <span class="sr-col-lot">Lot</span>
+                <span class="sr-col-qty-sm">Qty</span>
+                <span class="sr-col-remarks">Remarks</span>
+              </div>
+              <div class="sr-data-table__row" *ngFor="let row of paginatedItemTransactions()">
+                <span class="sr-col-time text-textmuted">{{ row.time }}</span>
+                <a href="javascript:void(0)" class="sr-col-item ov-link font-semibold">{{ row.name }}</a>
+                <span class="sr-col-type"><span [ngClass]="txTypeClass(row.type)">{{ row.type }}</span></span>
+                <span class="sr-col-bin-sm text-textmuted">{{ row.bin }}</span>
+                <span class="sr-col-lot text-textmuted">{{ row.lot }}</span>
+                <span class="sr-col-qty-sm">{{ row.qty }}</span>
+                <span class="sr-col-remarks text-textmuted">{{ row.remarks }}</span>
+              </div>
+            </div>
+            <ng-container *ngTemplateOutlet="pagerTpl; context: {
+              pager: itemTxPager,
+              total: itemTxTotalCount,
+              totalAll: itemTxTotalCount
+            }"></ng-container>
+          </div>
+        </section>
+
+        <section class="sr-tab-section">
+          <div class="sr-section-head">
+            <h5 class="sr-section-head__title">Tool Transactions</h5>
+            <div class="sr-issuance" (click)="$event.stopPropagation()">
+              <button type="button" class="sr-issuance__btn" [class.is-open]="toolIssuanceOpen"
+                (click)="toggleIssuance('tool')">
+                Issuance
+                <img src="assets/images/inventory-request/chevron.svg" alt="" width="13" height="13" />
+              </button>
+              <div *ngIf="toolIssuanceOpen" class="sr-issuance__menu" role="menu">
+                <button type="button" role="menuitem" *ngFor="let opt of issuanceOptions" (click)="pickIssuance('tool')">
+                  {{ opt }}
+                </button>
+              </div>
+            </div>
+          </div>
+          <div class="sr-divider" aria-hidden="true"></div>
+
+          <div class="sr-table-card bg-white dark:bg-bodybg">
+            <ng-container *ngTemplateOutlet="txTableToolbar; context: { pager: toolTxPager, placeholder: 'Search transactions' }"></ng-container>
+            <div class="sr-data-table sr-data-table--tx">
+              <div class="sr-data-table__head">
+                <span class="sr-col-time">Transaction Time</span>
+                <span class="sr-col-item">Tool</span>
+                <span class="sr-col-type">Type</span>
+                <span class="sr-col-bin-sm">Bin</span>
+                <span class="sr-col-lot">Lot</span>
+                <span class="sr-col-qty-sm">Qty</span>
+                <span class="sr-col-remarks">Remarks</span>
+              </div>
+              <div class="sr-data-table__row" *ngFor="let row of paginatedToolTransactions()">
+                <span class="sr-col-time text-textmuted">{{ row.time }}</span>
+                <a href="javascript:void(0)" class="sr-col-item ov-link font-semibold">{{ row.name }}</a>
+                <span class="sr-col-type"><span [ngClass]="txTypeClass(row.type)">{{ row.type }}</span></span>
+                <span class="sr-col-bin-sm text-textmuted">{{ row.bin }}</span>
+                <span class="sr-col-lot text-textmuted">{{ row.lot }}</span>
+                <span class="sr-col-qty-sm">{{ row.qty }}</span>
+                <span class="sr-col-remarks text-textmuted">{{ row.remarks }}</span>
+              </div>
+            </div>
+            <ng-container *ngTemplateOutlet="pagerTpl; context: {
+              pager: toolTxPager,
+              total: toolTxTotalCount,
+              totalAll: toolTxTotalCount
+            }"></ng-container>
+          </div>
+        </section>
+      </div>
+
+      <!-- Related — Figma 266:10776 -->
+      <div *ngIf="activeTab === 'related'" class="sr-tab-panel flex flex-col gap-5">
+        <div class="sr-related-intro">
+          <h5 class="sr-section-head__title m-0">Related List</h5>
+          <span class="sr-related-intro__sep" aria-hidden="true"></span>
+          <p class="sr-related-intro__sub">List of all related records across modules</p>
+        </div>
+        <div class="sr-divider" aria-hidden="true"></div>
+
+        <div class="flex flex-col gap-3">
+          <article class="sr-related-row bg-white dark:bg-bodybg" *ngFor="let row of relatedRecords" role="button" tabindex="0">
+            <img class="sr-related-row__chev" src="assets/images/inventory-request/chevron.svg" alt="" width="15" height="15" />
+            <h6 class="sr-related-row__title">{{ row.title }}</h6>
+            <span class="sr-related-row__count">{{ row.count }}</span>
+            <span class="sr-related-row__spacer" aria-hidden="true"></span>
+            <span class="sr-related-row__status">{{ row.status }}</span>
+          </article>
+        </div>
+      </div>
+  </div>
+</div>
+
+<ng-template #invTableToolbar let-pager="pager" let-placeholder="placeholder">
+  <div class="sr-table-card__toolbar">
+    <label class="sr-search sr-search--md">
+      <img src="assets/images/inventory-request/search.svg" alt="" width="15" height="15" />
+      <input type="search" [placeholder]="placeholder || 'Search by name'" [(ngModel)]="pager.search"
+        (ngModelChange)="onPagerSearch(pager)" />
+    </label>
+    <div class="sr-table-card__actions">
+      <button type="button" class="sr-tool-btn">
+        <img src="assets/images/inventory-detail/filter.svg" alt="" width="15" height="15" />
+        Filter
+      </button>
+      <button type="button" class="sr-tool-btn">
+        <img src="assets/images/work-orders/columns.svg" alt="" width="15" height="15" />
+        Column
+      </button>
+    </div>
+  </div>
+</ng-template>
+
+<ng-template #txTableToolbar let-pager="pager" let-placeholder="placeholder">
+  <div class="sr-table-card__toolbar">
+    <label class="sr-search sr-search--md">
+      <img src="assets/images/inventory-request/search.svg" alt="" width="15" height="15" />
+      <input type="search" [placeholder]="placeholder || 'Search transactions'" [(ngModel)]="pager.search"
+        (ngModelChange)="onPagerSearch(pager)" />
+    </label>
+    <div class="sr-table-card__actions">
+      <button type="button" class="sr-tool-btn">
+        <img src="assets/images/inventory-detail/filter.svg" alt="" width="15" height="15" />
+        Filter
+      </button>
+      <button type="button" class="sr-tool-btn">
+        <img src="assets/images/work-orders/columns.svg" alt="" width="15" height="15" />
+        Column
+      </button>
+    </div>
+  </div>
+</ng-template>
+
+<ng-template #pagerTpl let-pager="pager" let-total="total" let-totalAll="totalAll">
+  <div class="sr-pager">
+    <div class="sr-pager__left">
+      <span>Show</span>
+      <select class="sr-pager__select" [(ngModel)]="pager.pageSize"
+        (ngModelChange)="onPageSizeChange(pager)">
+        <option [ngValue]="5">5</option>
+        <option [ngValue]="10">10</option>
+        <option [ngValue]="25">25</option>
+      </select>
+      <span>Showing {{ startRecord(pager, total) }} to {{ endRecord(pager, total) }} of {{ totalAll }} records</span>
+    </div>
+    <div class="sr-pager__right">
+      <span>Page {{ displayPage(pager) }} of {{ totalPages(pager, total) }}</span>
+      <button type="button" class="sr-page-btn" (click)="previousPage(pager, total)"
+        [disabled]="pager.pageIndex === 0">‹</button>
+      <button type="button" class="sr-page-btn sr-page-btn--active" (click)="goPage(pager, 1, total)">1</button>
+      <button type="button" class="sr-page-btn" (click)="nextPage(pager, total)"
+        [disabled]="displayPage(pager) >= totalPages(pager, total)">›</button>
+    </div>
+  </div>
+</ng-template>
+
+<!-- Popup — Store Item Bulk Adjust · Figma 267:9799 -->
+<div *ngIf="activePopup === 'bulkAdjust'" class="ov-modal-backdrop sr-popup-backdrop" role="dialog"
+  aria-modal="true" aria-labelledby="srBulkAdjustTitle" (click)="closePopups()">
+  <div class="ov-modal-stack sr-popup-stack sr-popup-stack--xl" (click)="$event.stopPropagation()">
+    <button type="button" class="ov-modal__float-close" (click)="closePopups()" aria-label="Close">
+      <img src="assets/images/common/close-plus.svg" alt="" width="20" height="20" class="ov-ico-x" />
+    </button>
+    <div class="ov-modal sr-popup-modal">
+      <div class="ov-modal__header sr-popup-header">
+        <h4 class="ov-modal__title" id="srBulkAdjustTitle">Item Bulk Adjust</h4>
+        <p class="ov-modal__sub sr-popup-sub">
+          {{ name }} · set the new quantity for each item; the difference is posted as an adjustment.
+        </p>
+      </div>
+      <div class="ov-modal__body sr-popup-body">
+        <div class="sr-bulk-grid sr-bulk-grid--adjust">
+          <div class="sr-bulk-grid__head">
+            <span>Item Type</span>
+            <span class="sr-bulk-col-bin">Bin</span>
+            <span class="sr-bulk-col-lot">Lot</span>
+            <span class="sr-bulk-col-cur">Current Qty</span>
+            <span class="sr-bulk-col-new">New Qty</span>
+            <span class="sr-bulk-col-cost">Cost</span>
+            <span class="sr-bulk-col-remarks">Remarks</span>
+            <span class="sr-bulk-col-action" aria-hidden="true"></span>
+          </div>
+          <div class="sr-bulk-grid__row" *ngFor="let line of bulkAdjustLines; let i = index">
+            <div class="sr-combo" (click)="$event.stopPropagation()">
+              <button type="button" class="sr-combo__btn" (click)="toggleItemTypePicker(i, $event)">
+                <span [class.is-placeholder]="!line.itemName">{{ line.itemName || 'Select' }}</span>
+                <img src="assets/images/inventory-request/chevron.svg" alt="" width="13" height="13" />
+                <span class="sr-combo__sep" aria-hidden="true"></span>
+                <img src="assets/images/inventory-request/search.svg" alt="" width="14" height="14" />
+              </button>
+              <div *ngIf="itemTypePickerOpen === i" class="sr-combo__menu">
+                <input type="search" class="sr-combo__search" placeholder="Search item type"
+                  [(ngModel)]="itemTypeQuery" (click)="$event.stopPropagation()" />
+                <button type="button" class="sr-combo__option" *ngFor="let name of filteredCatalog('item')"
+                  (click)="pickItemType(i, name, 'adjust')">{{ name }}</button>
+              </div>
+            </div>
+            <select class="sr-bulk-input sr-bulk-col-bin" [(ngModel)]="line.bin">
+              <option *ngFor="let bin of binOptions" [ngValue]="bin">{{ bin }}</option>
+            </select>
+            <select class="sr-bulk-input sr-bulk-input--muted sr-bulk-col-lot" [(ngModel)]="line.lot">
+              <option [ngValue]="''">Select Lot</option>
+              <option *ngFor="let lot of lotOptions" [ngValue]="lot">{{ lot }}</option>
+            </select>
+            <span class="sr-bulk-col-cur sr-bulk-current">{{ line.currentQty }}</span>
+            <input class="sr-bulk-input sr-bulk-col-new" type="text" placeholder="New Qty"
+              [(ngModel)]="line.newQty" />
+            <input class="sr-bulk-input sr-bulk-input--muted sr-bulk-col-cost" type="text"
+              placeholder="Enter Price" [(ngModel)]="line.cost" />
+            <input class="sr-bulk-input sr-bulk-col-remarks" type="text" placeholder="Remarks"
+              [(ngModel)]="line.remarks" />
+            <button type="button" class="sr-bulk-remove" (click)="removeBulkAdjustLine(i)"
+              aria-label="Remove line">
+              <img src="assets/images/inventory-request/plus-close.svg" alt="" width="14" height="14" />
+            </button>
+          </div>
+        </div>
+        <button type="button" class="sr-bulk-add" (click)="addBulkAdjustLine()">
+          <img src="assets/images/inventory-request/plus.svg" alt="" width="14" height="14" />
+          Add
+        </button>
+      </div>
+      <div class="ov-modal__footer sr-popup-footer">
+        <button type="button" class="ov-btn ov-btn-ghost" (click)="closePopups()">Cancel</button>
+        <button type="button" class="ov-btn ov-btn-primary" (click)="saveBulkAdjust()">Save</button>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- Popup — Store Item Bulk Add · Figma 267:10012 -->
+<div *ngIf="activePopup === 'bulkAdd'" class="ov-modal-backdrop sr-popup-backdrop" role="dialog"
+  aria-modal="true" aria-labelledby="srBulkAddTitle" (click)="closePopups()">
+  <div class="ov-modal-stack sr-popup-stack sr-popup-stack--xl" (click)="$event.stopPropagation()">
+    <button type="button" class="ov-modal__float-close" (click)="closePopups()" aria-label="Close">
+      <img src="assets/images/common/close-plus.svg" alt="" width="20" height="20" class="ov-ico-x" />
+    </button>
+    <div class="ov-modal sr-popup-modal">
+      <div class="ov-modal__header sr-popup-header">
+        <h4 class="ov-modal__title" id="srBulkAddTitle">
+          {{ bulkAddKind === 'tool' ? 'Tool Bulk Add' : 'Item Bulk Add' }}
+        </h4>
+        <p class="ov-modal__sub sr-popup-sub">
+          {{ name }} · add stock for one or more {{ bulkAddKind === 'tool' ? 'tool' : 'item' }} types.
+        </p>
+      </div>
+      <div class="ov-modal__body sr-popup-body">
+        <div class="sr-bulk-grid sr-bulk-grid--add">
+          <div class="sr-bulk-grid__head">
+            <span>Item Type</span>
+            <span class="sr-bulk-col-bin-lg">Bin</span>
+            <span class="sr-bulk-col-lot-md">Lot</span>
+            <span class="sr-bulk-col-qty">Quantity</span>
+            <span class="sr-bulk-col-price">Unit Price</span>
+            <span class="sr-bulk-col-cost-sm">Cost</span>
+            <span class="sr-bulk-col-action" aria-hidden="true"></span>
+          </div>
+          <div class="sr-bulk-grid__row" *ngFor="let line of bulkAddLines; let i = index">
+            <div class="sr-combo" (click)="$event.stopPropagation()">
+              <button type="button" class="sr-combo__btn" (click)="toggleItemTypePicker(i, $event)">
+                <span [class.is-placeholder]="!line.itemName">{{ line.itemName || 'Select' }}</span>
+                <img src="assets/images/inventory-request/chevron.svg" alt="" width="13" height="13" />
+                <span class="sr-combo__sep" aria-hidden="true"></span>
+                <img src="assets/images/inventory-request/search.svg" alt="" width="14" height="14" />
+              </button>
+              <div *ngIf="itemTypePickerOpen === i" class="sr-combo__menu">
+                <input type="search" class="sr-combo__search" placeholder="Search"
+                  [(ngModel)]="itemTypeQuery" (click)="$event.stopPropagation()" />
+                <button type="button" class="sr-combo__option"
+                  *ngFor="let name of filteredCatalog(bulkAddKind)"
+                  (click)="pickItemType(i, name, 'add')">{{ name }}</button>
+              </div>
+            </div>
+            <select class="sr-bulk-input sr-bulk-col-bin-lg" [(ngModel)]="line.bin">
+              <option [ngValue]="''">Select Bin</option>
+              <option *ngFor="let bin of binOptions" [ngValue]="bin">{{ bin }}</option>
+            </select>
+            <select class="sr-bulk-input sr-bulk-input--muted sr-bulk-col-lot-md" [(ngModel)]="line.lot">
+              <option [ngValue]="''">Select Lot</option>
+              <option *ngFor="let lot of lotOptions" [ngValue]="lot">{{ lot }}</option>
+            </select>
+            <input class="sr-bulk-input sr-bulk-col-qty" type="text" placeholder="Quantity"
+              [(ngModel)]="line.quantity" />
+            <input class="sr-bulk-input sr-bulk-col-price" type="text" placeholder="Enter Price"
+              [(ngModel)]="line.unitPrice" />
+            <span class="sr-bulk-col-cost-sm sr-bulk-current">{{ bulkAddLineCost(line) }}</span>
+            <button type="button" class="sr-bulk-remove" (click)="removeBulkAddLine(i)"
+              aria-label="Remove line">
+              <img src="assets/images/inventory-request/plus-close.svg" alt="" width="14" height="14" />
+            </button>
+          </div>
+        </div>
+        <button type="button" class="sr-bulk-add" (click)="addBulkAddLine()">
+          <img src="assets/images/inventory-request/plus.svg" alt="" width="14" height="14" />
+          Add
+        </button>
+        <div class="sr-bulk-total">
+          <span>Total cost</span>
+          <strong>AED {{ bulkAddTotalCost | number:'1.2-2' }}</strong>
+        </div>
+      </div>
+      <div class="ov-modal__footer sr-popup-footer">
+        <button type="button" class="ov-btn ov-btn-ghost" (click)="closePopups()">Cancel</button>
+        <button type="button" class="ov-btn ov-btn-primary" (click)="saveBulkAdd()">Save</button>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- Popup — Store Select Item Type · Figma 267:10083 -->
+<div *ngIf="activePopup === 'selectItem'" class="ov-modal-backdrop sr-popup-backdrop" role="dialog"
+  aria-modal="true" aria-labelledby="srSelectItemTitle" (click)="closePopups()">
+  <div class="ov-modal-stack sr-popup-stack sr-popup-stack--sm" (click)="$event.stopPropagation()">
+    <button type="button" class="ov-modal__float-close" (click)="closePopups()" aria-label="Close">
+      <img src="assets/images/common/close-plus.svg" alt="" width="20" height="20" class="ov-ico-x" />
+    </button>
+    <div class="ov-modal sr-popup-modal">
+      <div class="ov-modal__header sr-popup-header">
+        <h4 class="ov-modal__title" id="srSelectItemTitle">
+          {{ selectKind === 'tool' ? 'Select Tool Type' : 'Select Item Type' }}
+        </h4>
+      </div>
+      <div class="ov-modal__body sr-popup-body">
+        <label class="ov-label sr-select-label">
+          {{ selectKind === 'tool' ? 'Tool Type' : 'Item Type' }}
+          <span class="text-danger">*</span>
+        </label>
+        <div class="sr-combo sr-combo--block" (click)="$event.stopPropagation()">
+          <button type="button" class="sr-combo__btn" (click)="toggleItemTypePicker(0, $event)">
+            <span [class.is-placeholder]="!selectedItemType">{{ selectedItemType || 'Select' }}</span>
+            <img src="assets/images/inventory-request/chevron.svg" alt="" width="13" height="13" />
+            <span class="sr-combo__sep" aria-hidden="true"></span>
+            <img src="assets/images/inventory-request/search.svg" alt="" width="14" height="14" />
+          </button>
+          <div *ngIf="itemTypePickerOpen === 0" class="sr-combo__menu">
+            <input type="search" class="sr-combo__search" placeholder="Search"
+              [(ngModel)]="itemTypeQuery" (click)="$event.stopPropagation()" />
+            <button type="button" class="sr-combo__option" *ngFor="let name of filteredCatalog(selectKind)"
+              (click)="selectedItemType = name; itemTypePickerOpen = null; itemTypeQuery = ''">
+              {{ name }}
+            </button>
+          </div>
+        </div>
+      </div>
+      <div class="ov-modal__footer sr-popup-footer">
+        <button type="button" class="ov-btn ov-btn-ghost" (click)="closePopups()">Cancel</button>
+        <button type="button" class="ov-btn ov-btn-primary" [disabled]="!selectedItemType.trim()"
+          (click)="saveSelectItem()">Save</button>
+      </div>
+    </div>
+  </div>
+</div>

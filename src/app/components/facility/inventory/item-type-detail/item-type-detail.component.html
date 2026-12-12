@@ -1,0 +1,336 @@
+<!-- Item Type Details — Figma Portals 258:8760 / 259:8909 / 259:9506 -->
+<div class="flex flex-col gap-4 page-header !py-4 md:flex-row md:items-start md:justify-between">
+  <div class="flex items-start gap-4">
+    <button type="button" class="ov-back" (click)="goBack()" title="Back to Item Types" aria-label="Back">
+      <img src="assets/images/inventory-request/arrow-left.svg" alt="" width="24" height="24" />
+    </button>
+    <div>
+      <h3 class="ov-page-title">Item Type Details</h3>
+      <p class="ov-page-sub mt-1">
+        Inventory / Item Types /
+        <span class="ov-page-sub__current">Item Type Details</span>
+      </p>
+    </div>
+  </div>
+  <button type="button" class="ov-btn ov-btn-primary !h-10 it-stock-btn">Stock</button>
+</div>
+
+<div class="ov-detail-layout it-detail-layout">
+  <aside class="ov-detail-layout__left it-detail-layout__left">
+    <div class="ov-detail-side">
+      <div class="it-hero">
+        <span class="it-hero__icon" aria-hidden="true">
+          <img src="assets/images/inventory-detail/wrench.svg" alt="" width="20" height="20" />
+        </span>
+        <div class="min-w-0">
+          <h4 class="ov-detail-side__title !text-[15px]">{{ name }}</h4>
+          <p class="it-hero__sub">{{ itemTypeLabel }}</p>
+        </div>
+      </div>
+
+      <div class="it-hero-actions">
+        <button type="button" class="it-hero-actions__btn it-hero-actions__btn--arrow" (click)="goEdit()">
+          Edit Item Type
+          <img src="assets/images/inventory-detail/arrow-right.svg" alt="" width="14" height="14" />
+        </button>
+      </div>
+
+      <div class="ov-detail-side__rule"></div>
+      <h6 class="ov-detail-side__section-title">Item Information</h6>
+
+      <div class="it-sub-card">
+        <div class="it-sub-card__head">
+          <h6 class="it-sub-card__title">Basic Information</h6>
+        </div>
+        <div class="it-sub-card__body">
+          <div class="ov-kv"><span class="ov-kv__label">ID:</span><span class="ov-kv__value">{{ itemTypeId }}</span></div>
+          <div class="ov-kv"><span class="ov-kv__label">Item Name:</span><span class="ov-kv__value">{{ name }}</span></div>
+          <div class="ov-kv"><span class="ov-kv__label">Item Code:</span><span class="ov-kv__value">{{ itemCode }}</span></div>
+          <div class="ov-kv"><span class="ov-kv__label">Category:</span><span class="ov-kv__value">{{ category }}</span></div>
+          <div class="ov-kv"><span class="ov-kv__label">UoM:</span><span class="ov-kv__value">{{ uom }}</span></div>
+          <div class="ov-kv"><span class="ov-kv__label">Description:</span><span class="ov-kv__value">{{ description }}</span></div>
+        </div>
+      </div>
+
+      <div class="it-sub-card">
+        <div class="it-sub-card__head">
+          <h6 class="it-sub-card__title">Quantity &amp; Cost</h6>
+        </div>
+        <div class="it-sub-card__body">
+          <div class="ov-kv"><span class="ov-kv__label">Available Quantity:</span><span class="ov-kv__value">{{ availableQty }}</span></div>
+          <div class="ov-kv"><span class="ov-kv__label">Minimum Quantity:</span><span class="ov-kv__value">{{ minimumQty }}</span></div>
+          <div class="ov-kv"><span class="ov-kv__label">Selling Price:</span><span class="ov-kv__value">{{ sellingPrice }}</span></div>
+          <div class="ov-kv"><span class="ov-kv__label">Last Purchased Price:</span><span class="ov-kv__value">{{ lastPurchasedPrice }}</span></div>
+          <div class="ov-kv"><span class="ov-kv__label">Cost Type:</span><span class="ov-kv__value">{{ costType }}</span></div>
+        </div>
+      </div>
+
+      <div class="it-sub-card">
+        <div class="it-sub-card__head">
+          <h6 class="it-sub-card__title">Settings</h6>
+        </div>
+        <div class="it-sub-card__body">
+          <div class="ov-kv ov-kv--wrap">
+            <span class="ov-kv__label">Approval Needed:</span>
+            <span class="it-setting-pill">{{ approvalNeeded ? 'Yes' : 'No' }}</span>
+          </div>
+          <div class="ov-kv ov-kv--wrap">
+            <span class="ov-kv__label">Rotating:</span>
+            <span class="it-setting-pill">{{ isRotating ? 'Yes' : 'No' }}</span>
+          </div>
+          <div class="ov-kv ov-kv--wrap">
+            <span class="ov-kv__label">Lot Type:</span>
+            <span class="it-setting-pill">{{ isLotType ? 'Yes' : 'No' }}</span>
+          </div>
+          <div class="ov-kv ov-kv--wrap">
+            <span class="ov-kv__label">Individually Tracked:</span>
+            <span class="it-setting-pill">{{ trackedIndividually }}</span>
+          </div>
+        </div>
+      </div>
+
+      <div class="it-sub-card">
+        <div class="it-sub-card__head">
+          <h6 class="it-sub-card__title">Dates</h6>
+        </div>
+        <div class="it-sub-card__body">
+          <div class="ov-kv"><span class="ov-kv__label">Last Issued Date:</span><span class="ov-kv__value">{{ lastIssued }}</span></div>
+          <div class="ov-kv"><span class="ov-kv__label">Last Purchased Date:</span><span class="ov-kv__value">{{ lastPurchased }}</span></div>
+          <div class="ov-kv"><span class="ov-kv__label">Created:</span><span class="ov-kv__value">{{ created }}</span></div>
+          <div class="ov-kv"><span class="ov-kv__label">Last Updated:</span><span class="ov-kv__value">{{ lastUpdated }}</span></div>
+        </div>
+      </div>
+
+      <div class="it-sub-card">
+        <div class="it-sub-card__head">
+          <h6 class="it-sub-card__title">Custom Fields</h6>
+        </div>
+        <div class="it-sub-card__body">
+          <p class="it-sub-card__empty m-0">No value set</p>
+        </div>
+      </div>
+    </div>
+  </aside>
+
+  <div class="ov-detail-layout__right it-detail-layout__right flex flex-col gap-5 min-w-0">
+    <div class="it-tabs">
+      <button type="button" class="it-tabs__btn" [class.is-active]="activeTab === 'summary'"
+        (click)="setTab('summary')">Summary</button>
+      <button type="button" class="it-tabs__btn" [class.is-active]="activeTab === 'transactions'"
+        (click)="setTab('transactions')">Transaction</button>
+      <button type="button" class="it-tabs__btn" [class.is-active]="activeTab === 'related'"
+        (click)="setTab('related')">Related</button>
+    </div>
+
+    <!-- Summary -->
+    <div *ngIf="activeTab === 'summary'" class="it-tab-panel flex flex-col gap-5">
+      <section class="it-images-card bg-white dark:bg-bodybg">
+        <div class="it-images-card__head">
+          <h5 class="it-images-card__title">Images</h5>
+        </div>
+        <div class="it-images-card__body">
+          <p class="it-images-card__count">Photos ({{ hasPhoto ? 1 : 0 }})</p>
+          <div class="it-photos" *ngIf="hasPhoto">
+            <figure class="it-photo-tile">
+              <div class="it-photo-tile__media" role="img" [attr.aria-label]="photoLabel">
+                <img src="assets/images/inventory-request/kpi-package.svg" alt="" width="40" height="40" />
+              </div>
+              <figcaption class="it-photo-tile__cap">
+                <span class="it-photo-tile__name">
+                  <img src="assets/images/work-order-detail/camera.svg" alt="" width="13" height="13" />
+                  {{ photoLabel }}
+                </span>
+                <button type="button" class="it-photo-tile__remove" (click)="removePhoto()" aria-label="Remove photo">
+                  <img src="assets/images/inventory-request/plus-close.svg" alt="" width="14" height="14" />
+                </button>
+              </figcaption>
+            </figure>
+          </div>
+          <p *ngIf="!hasPhoto" class="it-sub-card__empty m-0">No photos uploaded</p>
+        </div>
+      </section>
+
+      <div class="it-kpi-row">
+        <article class="it-kpi">
+          <div class="it-kpi__cell">
+            <strong class="it-kpi__value">{{ availableQty }}</strong>
+            <span class="it-kpi__meta">Available Quantity</span>
+          </div>
+          <div class="it-kpi__cell">
+            <strong class="it-kpi__value">{{ quantityMinimum }}</strong>
+            <span class="it-kpi__meta">Minimum Quantity</span>
+          </div>
+        </article>
+        <article class="it-kpi">
+          <div class="it-kpi__cell">
+            <strong class="it-kpi__value">{{ lastIssued }}</strong>
+            <span class="it-kpi__meta">Last Issued Date</span>
+          </div>
+          <div class="it-kpi__cell">
+            <strong class="it-kpi__value">{{ lastPurchased }}</strong>
+            <span class="it-kpi__meta">Last Purchased Date</span>
+          </div>
+        </article>
+        <article class="it-kpi">
+          <div class="it-kpi__cell">
+            <strong class="it-kpi__value">{{ lastPurchasedPrice }}</strong>
+            <span class="it-kpi__meta">Last Purchased Price</span>
+          </div>
+          <div class="it-kpi__cell">
+            <strong class="it-kpi__value">{{ trackedIndividually }}</strong>
+            <span class="it-kpi__meta">Individually Tracked</span>
+          </div>
+        </article>
+      </div>
+
+      <div class="it-section-head">
+        <h5 class="it-section-head__title">Store Room</h5>
+        <button type="button" class="it-outline-btn">
+          <img src="assets/images/inventory-request/plus.svg" alt="" width="15" height="15" />
+          Add Stock
+        </button>
+      </div>
+      <div class="it-divider" aria-hidden="true"></div>
+
+      <div class="it-table-card bg-white dark:bg-bodybg">
+        <div class="it-table-card__toolbar">
+          <label class="it-search">
+            <img src="assets/images/inventory-request/search.svg" alt="" width="15" height="15" />
+            <input type="search" placeholder="Search by name" [(ngModel)]="storeroomPager.search"
+              (ngModelChange)="onPagerSearch(storeroomPager)" />
+          </label>
+          <div class="it-table-card__actions">
+            <button type="button" class="it-tool-btn">
+              <img src="assets/images/inventory-detail/filter.svg" alt="" width="15" height="15" />
+              Filter
+            </button>
+            <button type="button" class="it-tool-btn">
+              <img src="assets/images/work-orders/columns.svg" alt="" width="15" height="15" />
+              Column
+            </button>
+          </div>
+        </div>
+
+        <div class="it-data-table it-data-table--stock">
+          <div class="it-data-table__head">
+            <span>Store Room</span>
+            <span class="it-col-desc">Description</span>
+            <span class="it-col-bal">Current Balance</span>
+            <span class="it-col-cost">Cost Type</span>
+          </div>
+          <div class="it-data-table__row" *ngFor="let row of paginatedStorerooms()">
+            <a href="javascript:void(0)" class="ov-link font-semibold">{{ row.storeRoom }}</a>
+            <span class="it-col-desc text-textmuted">{{ row.description }}</span>
+            <span class="it-col-bal">
+              <span class="it-qty-badge">{{ row.currentBalance }} Qty</span>
+            </span>
+            <span class="it-col-cost text-textmuted">{{ row.costType }}</span>
+          </div>
+        </div>
+
+        <ng-container *ngTemplateOutlet="pagerTpl; context: {
+          pager: storeroomPager,
+          total: filteredStoreroomRows().length,
+          totalAll: storeroomTotalAll
+        }"></ng-container>
+      </div>
+    </div>
+
+    <!-- Transactions -->
+    <div *ngIf="activeTab === 'transactions'" class="it-tab-panel flex flex-col gap-5">
+      <div class="it-section-head">
+        <h5 class="it-section-head__title">Item Transactions</h5>
+      </div>
+      <div class="it-divider" aria-hidden="true"></div>
+
+      <div class="it-table-card bg-white dark:bg-bodybg">
+        <div class="it-table-card__toolbar">
+          <label class="it-search">
+            <img src="assets/images/inventory-request/search.svg" alt="" width="15" height="15" />
+            <input type="search" placeholder="Search transactions" [(ngModel)]="txPager.search"
+              (ngModelChange)="onPagerSearch(txPager)" />
+          </label>
+          <div class="it-table-card__actions">
+            <button type="button" class="it-tool-btn">
+              <img src="assets/images/inventory-detail/filter.svg" alt="" width="15" height="15" />
+              Filter
+            </button>
+            <button type="button" class="it-tool-btn">
+              <img src="assets/images/work-orders/columns.svg" alt="" width="15" height="15" />
+              Column
+            </button>
+          </div>
+        </div>
+
+        <div class="it-data-table it-data-table--tx">
+          <div class="it-data-table__head">
+            <span class="it-col-time">Transaction Time</span>
+            <span class="it-col-room">Store Room</span>
+            <span class="it-col-type">Type</span>
+            <span class="it-col-bin">Bin</span>
+            <span class="it-col-lot">Lot</span>
+            <span class="it-col-qty">Qty</span>
+            <span class="it-col-remarks">Remarks</span>
+          </div>
+          <div class="it-data-table__row" *ngFor="let row of paginatedTransactions()">
+            <span class="it-col-time text-textmuted">{{ row.time }}</span>
+            <a href="javascript:void(0)" class="it-col-room ov-link font-semibold">{{ row.storeroom }}</a>
+            <span class="it-col-type"><span [ngClass]="txTypeClass(row.type)">{{ row.type }}</span></span>
+            <span class="it-col-bin text-textmuted">{{ row.bin }}</span>
+            <span class="it-col-lot text-textmuted">{{ row.lot }}</span>
+            <span class="it-col-qty">{{ row.qty }}</span>
+            <span class="it-col-remarks text-textmuted">{{ row.remarks }}</span>
+          </div>
+        </div>
+
+        <ng-container *ngTemplateOutlet="pagerTpl; context: {
+          pager: txPager,
+          total: filteredTransactions().length,
+          totalAll: txTotalAll
+        }"></ng-container>
+      </div>
+    </div>
+
+    <!-- Related -->
+    <div *ngIf="activeTab === 'related'" class="it-tab-panel flex flex-col gap-5">
+      <div class="it-related-intro">
+        <h5 class="it-section-head__title m-0">Related List</h5>
+        <span class="it-related-intro__sep" aria-hidden="true"></span>
+        <p class="it-related-intro__sub">List of all related records across modules</p>
+      </div>
+      <div class="it-divider" aria-hidden="true"></div>
+
+      <div class="flex flex-col gap-3">
+        <article class="it-related-row bg-white dark:bg-bodybg" *ngFor="let row of relatedRecords" role="button" tabindex="0">
+          <img class="it-related-row__chev" src="assets/images/inventory-request/chevron.svg" alt="" width="15" height="15" />
+          <h6 class="it-related-row__title">{{ row.title }}</h6>
+          <span class="it-related-row__count">{{ row.count }}</span>
+          <span class="it-related-row__spacer" aria-hidden="true"></span>
+          <span class="it-related-row__status">{{ row.status }}</span>
+        </article>
+      </div>
+    </div>
+  </div>
+</div>
+
+<ng-template #pagerTpl let-pager="pager" let-total="total" let-totalAll="totalAll">
+  <div class="it-pager">
+    <div class="it-pager__left">
+      <span>Show</span>
+      <select class="it-pager__select" [(ngModel)]="pager.pageSize" (ngModelChange)="onPageSizeChange(pager)">
+        <option [ngValue]="5">5</option>
+        <option [ngValue]="10">10</option>
+        <option [ngValue]="25">25</option>
+      </select>
+      <span>Showing {{ startRecord(pager, total) }} to {{ endRecord(pager, total) }} of {{ totalAll }} records</span>
+    </div>
+    <div class="it-pager__right">
+      <span>Page {{ displayPage(pager) }} of {{ totalPages(pager, total) }}</span>
+      <button type="button" class="it-page-btn" (click)="previousPage(pager, total)"
+        [disabled]="pager.pageIndex === 0">‹</button>
+      <button type="button" class="it-page-btn it-page-btn--active" (click)="goPage(pager, 1, total)">1</button>
+      <button type="button" class="it-page-btn" (click)="nextPage(pager, total)"
+        [disabled]="displayPage(pager) >= totalPages(pager, total)">›</button>
+    </div>
+  </div>
+</ng-template>
