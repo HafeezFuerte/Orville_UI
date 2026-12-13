@@ -2,6 +2,8 @@ import { CommonModule } from '@angular/common';
 import { Component, HostListener, OnInit, inject } from '@angular/core';
 import { FormsModule } from '@angular/forms';
 import { ActivatedRoute, Router, RouterModule } from '@angular/router';
+import { ToastrService } from 'ngx-toastr';
+import { Common_TabsService } from '../../../portfolio/services/common_tabs.service';
 
 type DetailTab = 'summary' | 'inventory' | 'transactions' | 'related';
 type NotesSubTab = 'notes' | 'documents';
@@ -73,6 +75,8 @@ type StorePopup = 'bulkAdjust' | 'bulkAdd' | 'selectItem' | null;
 export class StoreroomDetailComponent implements OnInit {
   private router = inject(Router);
   private route = inject(ActivatedRoute);
+  private commonTabsService = inject(Common_TabsService);
+  private toastr = inject(ToastrService);
 
   activeTab: DetailTab = 'summary';
   notesSubTab: NotesSubTab = 'notes';
@@ -318,8 +322,67 @@ export class StoreroomDetailComponent implements OnInit {
 
   ngOnInit(): void {
     this.route.paramMap.subscribe((params) => {
-      this.storeroomId = params.get('id') || '563';
+      const id = params.get('id');
+      if (id) {
+        this.storeroomId = id;
+        this.loadDetail(id);
+      }
     });
+  }
+
+  private loadDetail(code: string): void {
+    this.commonTabsService
+      .getMasterByType({
+        typeId: 121,
+        filterId: 0,
+        filterText: code,
+        filterText1: ''
+      })
+      .subscribe({
+        next: (res: any) => {
+          const row = res?.objResult?.table?.[0] || res?.objResult?.store_room?.[0] || null;
+          if (!row) return;
+          this.storeroomId = String(row.code || code);
+          this.name = row.store_name || row.name || '-';
+          this.description = row.description || row.desc || '-';
+          this.locatedSite = row.located_site || row.property_name || row.location || '-';
+          this.storekeeper = row.storekeeper_name || row.store_keeper_name || row.storekeeper || '-';
+          this.approvalNeeded = Boolean(row.is_approval_needed ?? row.approval_needed);
+          this.gatePassNeeded = Boolean(row.is_gate_pass_needed ?? row.gate_pass_needed);
+          this.created = row.created_date || '-';
+          this.lastUpdated = row.updated_date || row.modified_date || '-';
+          if (typeof row.serving_sites === 'string' && row.serving_sites.trim()) {
+            this.servingSites = row.serving_sites
+              .split(',')
+              .map((s: string) => s.trim())
+              .filter(Boolean)
+              .map((s: string) => ({ name: s, area: '-', managedBy: '-' }));
+            this.servingSitesCount = this.servingSites.length;
+          }
+        },
+        error: () => {}
+      });
+  }
+
+  deleteStoreroom(): void {
+    this.commonTabsService
+      .getMasterByType({
+        typeId: 71,
+        filterId: 24,
+        filterText: this.storeroomId,
+        filterText1: ''
+      })
+      .subscribe({
+        next: (res: any) => {
+          if (res?.statusCode == 200 || res?.statusCode === '200') {
+            this.toastr.success('Store room deleted successfully', 'Success');
+            this.goBack();
+          } else {
+            this.toastr.error(res?.message || 'Failed to delete store room', 'Error');
+          }
+        },
+        error: () => {}
+      });
   }
 
   get storeRoomLabel(): string {
@@ -335,7 +398,9 @@ export class StoreroomDetailComponent implements OnInit {
   }
 
   goEdit(): void {
-    void this.router.navigate(['/facility/inventory/storerooms/create']);
+    void this.router.navigate(['/facility/inventory/storerooms/create'], {
+      queryParams: { code: this.storeroomId }
+    });
   }
 
   toggleIssuance(kind: 'item' | 'tool'): void {

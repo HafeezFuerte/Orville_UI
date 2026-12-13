@@ -185,4 +185,22 @@ saveDownloads(payload: any): Observable<any> {
     { headers: this.commonService.updateHeaders() }
   );
 }
+saveInventoryItemType(payload: FormData): Observable<any> {
+  return this.postAPI(
+    environment.apiurl + 'api/Inventory/save_update_item_types',
+    payload
+  );
+}
+saveInventoryStoreRoom(payload: any): Observable<any> {
+  return this.postAPI(
+    environment.apiurl + 'api/Inventory/save_update_store_room',
+    payload
+  );
+}
+saveInventoryToolType(payload: FormData): Observable<any> {
+  return this.postAPI(
+    environment.apiurl + 'api/Inventory/save_update_tool_types',
+    payload
+  );
+}
 }

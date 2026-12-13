@@ -17,7 +17,7 @@
     <div class="sr-toolbar">
       <label class="sr-search">
         <img src="assets/images/inventory-request/search.svg" alt="" width="16" height="16" />
-        <input type="text" [(ngModel)]="searchQuery" placeholder="Search" />
+        <input type="text" [(ngModel)]="searchQuery" (keyup.enter)="onSearchChange()" placeholder="Search" />
       </label>
       <button type="button" class="sr-column-btn">
         <img src="assets/images/inventory-detail/filter.svg" alt="" width="16" height="16" />
@@ -34,6 +34,7 @@
         <div class="sr-col sr-col--keeper">Storekeeper</div>
         <div class="sr-col sr-col--approval">Approval</div>
         <div class="sr-col sr-col--gate">Gate Pass</div>
+        <div class="sr-col sr-col--actions">Actions</div>
       </div>
 
       <div
@@ -60,6 +61,24 @@
         <div class="sr-col sr-col--gate">
           <span class="sr-chip" [ngClass]="chipClass(row.gatePass)">{{ chipLabel(row.gatePass) }}</span>
         </div>
+        <div class="sr-col sr-col--actions" (click)="$event.stopPropagation()">
+          <button
+            type="button"
+            class="ov-icon-btn ov-icon-btn--primary"
+            title="Edit"
+            aria-label="Edit"
+            (click)="editStoreroom(row, $event)">
+            <i class="ri-pencil-line"></i>
+          </button>
+          <button
+            type="button"
+            class="ov-icon-btn ov-icon-btn--danger"
+            title="Delete"
+            aria-label="Delete"
+            (click)="deleteStoreroom(row, $event)">
+            <i class="ri-delete-bin-line"></i>
+          </button>
+        </div>
       </div>
     </div>
 
@@ -67,7 +86,7 @@
       <div class="sr-foot__meta">
         <span class="sr-foot__label">Show</span>
         <div class="sr-foot__size">
-          <select [(ngModel)]="pageSize">
+          <select [(ngModel)]="pageSize" (ngModelChange)="onPageSizeChange()">
             <option [ngValue]="10">10</option>
             <option [ngValue]="25">25</option>
             <option [ngValue]="50">50</option>

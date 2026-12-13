@@ -17,7 +17,7 @@
     <div class="tt-toolbar">
       <label class="tt-search">
         <img src="assets/images/inventory-request/search.svg" alt="" width="16" height="16" />
-        <input type="text" [(ngModel)]="searchQuery" placeholder="Search tool types" />
+        <input type="text" [(ngModel)]="searchQuery" (keyup.enter)="onSearchChange()" placeholder="Search tool types" />
       </label>
       <button type="button" class="tt-column-btn">
         <img src="assets/images/inventory-detail/filter.svg" alt="" width="16" height="16" />
@@ -34,6 +34,7 @@
         <div class="tt-col tt-col--cat">Category</div>
         <div class="tt-col tt-col--qty">Current Qty</div>
         <div class="tt-col tt-col--issued">Last Issued</div>
+        <div class="tt-col tt-col--actions">Actions</div>
       </div>
 
       <div
@@ -57,6 +58,24 @@
         </div>
         <div class="tt-col tt-col--qty">{{ row.currentQty }}</div>
         <div class="tt-col tt-col--issued" [class.text-textmuted]="row.lastIssued === 'N/A'">{{ row.lastIssued }}</div>
+        <div class="tt-col tt-col--actions" (click)="$event.stopPropagation()">
+          <button
+            type="button"
+            class="ov-icon-btn ov-icon-btn--primary"
+            title="Edit"
+            aria-label="Edit"
+            (click)="editToolType(row, $event)">
+            <i class="ri-pencil-line"></i>
+          </button>
+          <button
+            type="button"
+            class="ov-icon-btn ov-icon-btn--danger"
+            title="Delete"
+            aria-label="Delete"
+            (click)="deleteToolType(row, $event)">
+            <i class="ri-delete-bin-line"></i>
+          </button>
+        </div>
       </div>
     </div>
 
@@ -64,20 +83,20 @@
       <div class="tt-foot__meta">
         <span class="tt-foot__label">Show</span>
         <div class="tt-foot__size">
-          <select [(ngModel)]="pageSize">
+          <select [(ngModel)]="pageSize" (ngModelChange)="onPageSizeChange()">
             <option [ngValue]="10">10</option>
             <option [ngValue]="25">25</option>
             <option [ngValue]="50">50</option>
           </select>
           <img src="assets/images/inventory-request/chevron.svg" alt="" width="14" height="14" />
         </div>
-        <span>Showing {{ startRecord }} to {{ endRecord }} of {{ demoTotalRecords | number }} records</span>
+        <span>Showing {{ startRecord }} to {{ endRecord }} of {{ totalRecords | number }} records</span>
       </div>
       <div class="tt-foot__nav">
-        <span>Page 1 of {{ demoTotalPages }}</span>
-        <button type="button" class="tt-page-btn" disabled aria-label="Previous page">‹</button>
-        <button type="button" class="tt-page-btn tt-page-btn--active" aria-current="page">1</button>
-        <button type="button" class="tt-page-btn" aria-label="Next page">›</button>
+        <span>Page {{ pageIndex + 1 }} of {{ totalPages }}</span>
+        <button type="button" class="tt-page-btn" [disabled]="pageIndex === 0" (click)="prevPage()" aria-label="Previous page">‹</button>
+        <button type="button" class="tt-page-btn tt-page-btn--active" aria-current="page">{{ pageIndex + 1 }}</button>
+        <button type="button" class="tt-page-btn" [disabled]="pageIndex + 1 >= totalPages" (click)="nextPage()" aria-label="Next page">›</button>
       </div>
     </div>
   </section>

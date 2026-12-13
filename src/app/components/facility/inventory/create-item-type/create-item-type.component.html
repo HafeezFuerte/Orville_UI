@@ -23,19 +23,34 @@
           <h2 class="it-card__title">Photo</h2>
         </div>
         <div class="it-card__body it-card__body--photo">
-          <div class="it-upload-box">
-            <span class="it-upload-box__icon" aria-hidden="true">
-              <img src="assets/images/work-order-detail/camera.svg" alt="" width="22" height="22" />
-            </span>
-            <p class="it-upload-box__title">Add Photo</p>
-            <p class="it-upload-box__note">JPG or PNG · square works best</p>
+          <div
+            class="it-upload-box cursor-pointer"
+            role="button"
+            tabindex="0"
+            (click)="itemFileInput.click()"
+            (keydown.enter)="itemFileInput.click()">
+            <ng-container *ngIf="selectedFilePreview; else addPhotoEmpty">
+              <img
+                [src]="selectedFilePreview"
+                alt="Selected item photo"
+                class="h-20 w-20 rounded-lg object-cover border border-defaultborder" />
+              <p class="it-upload-box__note mt-2">{{ selectedFile?.name }}</p>
+            </ng-container>
+            <ng-template #addPhotoEmpty>
+              <span class="it-upload-box__icon" aria-hidden="true">
+                <img src="assets/images/work-order-detail/camera.svg" alt="" width="22" height="22" />
+              </span>
+              <p class="it-upload-box__title">Add Photo</p>
+              <p class="it-upload-box__note">JPG or PNG · square works best</p>
+            </ng-template>
           </div>
           <div class="it-upload-box">
+            <input #itemFileInput type="file" accept="image/*" class="hidden" (change)="onFileSelected($event)" />
             <span class="it-upload-box__icon" aria-hidden="true">
               <img src="assets/images/inventory-request/folder.svg" alt="" width="22" height="22" />
             </span>
-            <p class="it-upload-box__title">Single File Upload</p>
-            <button type="button" class="it-upload-box__browse">
+            <p class="it-upload-box__title">{{ selectedFile ? selectedFile.name : 'Single File Upload' }}</p>
+            <button type="button" class="it-upload-box__browse" (click)="itemFileInput.click()">
               <img src="assets/images/inventory-request/download.svg" alt="" width="14" height="14" />
               Browse Files
             </button>
@@ -82,7 +97,9 @@
               <ng-select
                 class="it-select it-select--bare"
                 [items]="categoryOptions"
-                [(ngModel)]="category"
+                bindLabel="name"
+                bindValue="id"
+                [(ngModel)]="categoryId"
                 name="category"
                 placeholder="Select an option"
                 appendTo="body">

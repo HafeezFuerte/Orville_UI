@@ -1,10 +1,15 @@
-import { Component, inject } from '@angular/core';
+import { Component, OnInit, inject } from '@angular/core';
 import { CommonModule } from '@angular/common';
 import { FormsModule } from '@angular/forms';
 import { Router, RouterModule } from '@angular/router';
+import { ToastrService } from 'ngx-toastr';
+import Swal from 'sweetalert2';
+import { Common_TabsService } from '../../../portfolio/services/common_tabs.service';
+import { CommonService } from '../../../../services/common.service';
 
 interface ToolTypeRow {
   id: string;
+  code: string;
   toolName: string;
   toolCode: string;
   sellingPrice: string;
@@ -20,128 +25,124 @@ interface ToolTypeRow {
   templateUrl: './tool-type-list.component.html',
   styleUrl: './tool-type-list.component.scss'
 })
-export class ToolTypeListComponent {
+export class ToolTypeListComponent implements OnInit {
   private router = inject(Router);
+  private commonTabsService = inject(Common_TabsService);
+  private commonService = inject(CommonService);
+  private toastr = inject(ToastrService);
 
   searchQuery = '';
   pageSize = 10;
+  pageIndex = 0;
+  totalRecords = 0;
+  loading = false;
+  rows: ToolTypeRow[] = [];
 
-  readonly demoTotalRecords = 375;
-  readonly demoTotalPages = 38;
+  ngOnInit(): void {
+    this.loadToolTypes();
+  }
 
-  rows: ToolTypeRow[] = [
-    {
-      id: '13494',
-      toolName: 'Adjustable Spanner 10"',
-      toolCode: 'N/A',
-      sellingPrice: 'N/A',
-      category: 'N/A',
-      currentQty: '0.00',
-      lastIssued: '30-10-2026'
-    },
-    {
-      id: '13480',
-      toolName: 'Adjustable Spanner 10 Inches',
-      toolCode: '4000666666011',
-      sellingPrice: 'AED 28.00',
-      category: 'Carpentry',
-      currentQty: '1.00',
-      lastIssued: '04-09-2026'
-    },
-    {
-      id: '13334',
-      toolName: 'Adjustable Spanner 12 inches',
-      toolCode: '1500011111110075',
-      sellingPrice: 'AED 35.00',
-      category: 'N/A',
-      currentQty: '9.00',
-      lastIssued: '23-09-2026'
-    },
-    {
-      id: '13310',
-      toolName: 'Adjustable Spanner 18 inches Emerald',
-      toolCode: 'N/A',
-      sellingPrice: 'N/A',
-      category: 'N/A',
-      currentQty: '0.00',
-      lastIssued: 'N/A'
-    },
-    {
-      id: '13290',
-      toolName: 'Adjustable Spanner 6 inches',
-      toolCode: 'N/A',
-      sellingPrice: 'AED 18.00',
-      category: 'Plumbing',
-      currentQty: '2.00',
-      lastIssued: '12-08-2026'
-    },
-    {
-      id: '13255',
-      toolName: 'Adjustable Spanner 8 inches',
-      toolCode: 'N/A',
-      sellingPrice: 'N/A',
-      category: 'Carpentry',
-      currentQty: '1.00',
-      lastIssued: '01-07-2026'
-    },
-    {
-      id: '15152',
-      toolName: 'Adjustable Wrench 10" Taparia',
-      toolCode: 'N/A',
-      sellingPrice: 'N/A',
-      category: 'Plumbing',
-      currentQty: '0.00',
-      lastIssued: '04-09-2026'
-    },
-    {
-      id: '13429',
-      toolName: 'Air Blower',
-      toolCode: '150004444440014',
-      sellingPrice: 'AED 125.00',
-      category: 'N/A',
-      currentQty: '2.00',
-      lastIssued: '24-06-2026'
-    },
-    {
-      id: '13218',
-      toolName: 'Air Compressor 100Ltrs 2.5HP Value Max',
-      toolCode: '4000666666050',
-      sellingPrice: 'AED 1,190.00',
-      category: 'N/A',
-      currentQty: '1.00',
-      lastIssued: 'N/A'
-    },
-    {
-      id: '13101',
-      toolName: 'Allen Key Set',
-      toolCode: 'N/A',
-      sellingPrice: 'AED 45.00',
-      category: 'General',
-      currentQty: '3.00',
-      lastIssued: '15-05-2026'
+  loadToolTypes(): void {
+    const user = this.commonService.getCurrentUser();
+    this.loading = true;
+    this.commonTabsService
+      .getCommonGrid({
+        userid: user?.userId || 1,
+        company_id: user?.companyId || 1,
+        clientId: user?.clientId || '74BB6922',
+        source: 'web',
+        languageid: 1,
+        page_no: this.pageIndex,
+        seqno: 0,
+        search_keyword: this.searchQuery.trim(),
+        pagecount: this.pageSize,
+        filter_by: '',
+        filter_list: '[]',
+        featureid: 'INVENTORY_TOOL_TYPES'
+      })
+      .subscribe({
+        next: (res: any) => {
+          this.loading = false;
+          const list = this.extractList(res);
+          this.rows = list.map((r: any) => this.mapRow(r));
+          const rowsInfo = res?.objResult?.rows_info?.[0];
+          this.totalRecords =
+            Number(rowsInfo?.totalrecords ?? rowsInfo?.total_records ?? rowsInfo?.total ?? list.length) || list.length;
+        },
+        error: () => {
+          this.loading = false;
+          this.rows = [];
+          this.totalRecords = 0;
+        }
+      });
+  }
+
+  private extractList(res: any): any[] {
+    const obj = res?.objResult;
+    if (!obj || typeof obj !== 'object') return [];
+    if (Array.isArray(obj.inventory_tool_types)) return obj.inventory_tool_types;
+    if (Array.isArray(obj.tool_types)) return obj.tool_types;
+    if (Array.isArray(obj.table)) return obj.table;
+    const first = Object.entries(obj)
+      .filter(([k, v]) => k !== 'rows_info' && Array.isArray(v))
+      .map(([, v]) => v as any[])[0];
+    return first || [];
+  }
+
+  private mapRow(r: any): ToolTypeRow {
+    const code = String(r.code ?? r.tool_code ?? r.id ?? '');
+    const price = r.selling_price_per_hour ?? r.selling_price ?? r.price;
+    return {
+      id: code || String(r.id ?? ''),
+      code,
+      toolName: r.tool_name || r.name || 'N/A',
+      toolCode: r.tool_code || 'N/A',
+      sellingPrice: price !== null && price !== undefined && price !== '' ? `AED ${Number(price).toFixed(2)}` : 'N/A',
+      category: r.category_name || r.category || 'N/A',
+      currentQty: r.current_qty != null && r.current_qty !== '' ? String(r.current_qty) : '0.00',
+      lastIssued: r.last_issued || r.last_issued_date || r.lastIssued || 'N/A'
+    };
+  }
+
+  onSearchChange(): void {
+    this.pageIndex = 0;
+    this.loadToolTypes();
+  }
+
+  onPageSizeChange(): void {
+    this.pageIndex = 0;
+    this.loadToolTypes();
+  }
+
+  prevPage(): void {
+    if (this.pageIndex > 0) {
+      this.pageIndex--;
+      this.loadToolTypes();
     }
-  ];
+  }
+
+  nextPage(): void {
+    if (this.pageIndex + 1 < this.totalPages) {
+      this.pageIndex++;
+      this.loadToolTypes();
+    }
+  }
 
   get filteredRows(): ToolTypeRow[] {
-    const q = this.searchQuery.trim().toLowerCase();
-    if (!q) {
-      return this.rows;
-    }
-    return this.rows.filter(
-      (row) =>
-        row.id.includes(q) ||
-        row.toolName.toLowerCase().includes(q) ||
-        row.toolCode.toLowerCase().includes(q) ||
-        row.category.toLowerCase().includes(q)
-    );
+    return this.rows;
+  }
+
+  get totalPages(): number {
+    return Math.max(1, Math.ceil(this.totalRecords / this.pageSize));
   }
 
   get startRecord(): number {
-    return 1;
+    if (this.totalRecords === 0) return 0;
+    return this.pageIndex * this.pageSize + 1;
   }
 
   get endRecord(): number {
-    return this.pageSize;
+    return Math.min(this.totalRecords, (this.pageIndex + 1) * this.pageSize);
   }
 
   createToolType(): void {
@@ -150,5 +151,44 @@ export class ToolTypeListComponent {
 
   openDetail(id: string): void {
     void this.router.navigate(['/facility/inventory/tool-types', id]);
+  }
+
+  editToolType(row: ToolTypeRow, event: Event): void {
+    event.stopPropagation();
+    void this.router.navigate(['/facility/inventory/tool-types/create'], {
+      queryParams: { code: row.code || row.id }
+    });
+  }
+
+  deleteToolType(row: ToolTypeRow, event: Event): void {
+    event.stopPropagation();
+    void Swal.fire({
+      title: 'Delete Tool Type?',
+      text: `Are you sure you want to delete "${row.toolName}"?`,
+      icon: 'warning',
+      showCancelButton: true,
+      confirmButtonText: 'Delete',
+      cancelButtonText: 'Cancel'
+    }).then((result) => {
+      if (!result.isConfirmed) return;
+      this.commonTabsService
+        .getMasterByType({
+          typeId: 71,
+          filterId: 26,
+          filterText: row.code || row.id,
+          filterText1: ''
+        })
+        .subscribe({
+          next: (res: any) => {
+            if (res?.statusCode == 200 || res?.statusCode === '200') {
+              this.toastr.success('Tool type deleted successfully', 'Success');
+              this.loadToolTypes();
+            } else {
+              this.toastr.error(res?.message || 'Failed to delete tool type', 'Error');
+            }
+          },
+          error: () => {}
+        });
+    });
   }
 }

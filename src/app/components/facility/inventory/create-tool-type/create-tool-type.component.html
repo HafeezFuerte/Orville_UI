@@ -23,19 +23,34 @@
           <h2 class="tt-card__title">Photo</h2>
         </div>
         <div class="tt-card__body tt-card__body--photo">
-          <div class="tt-upload-box">
-            <span class="tt-upload-box__icon" aria-hidden="true">
-              <img src="assets/images/work-order-detail/camera.svg" alt="" width="22" height="22" />
-            </span>
-            <p class="tt-upload-box__title">Add Photo</p>
-            <p class="tt-upload-box__note">JPG or PNG · square works best</p>
+          <div
+            class="tt-upload-box cursor-pointer"
+            role="button"
+            tabindex="0"
+            (click)="toolFileInput.click()"
+            (keydown.enter)="toolFileInput.click()">
+            <ng-container *ngIf="selectedFilePreview; else addPhotoEmpty">
+              <img
+                [src]="selectedFilePreview"
+                alt="Selected tool photo"
+                class="h-20 w-20 rounded-lg object-cover border border-defaultborder" />
+              <p class="tt-upload-box__note mt-2">{{ selectedFile?.name }}</p>
+            </ng-container>
+            <ng-template #addPhotoEmpty>
+              <span class="tt-upload-box__icon" aria-hidden="true">
+                <img src="assets/images/work-order-detail/camera.svg" alt="" width="22" height="22" />
+              </span>
+              <p class="tt-upload-box__title">Add Photo</p>
+              <p class="tt-upload-box__note">JPG or PNG · square works best</p>
+            </ng-template>
           </div>
           <div class="tt-upload-box">
+            <input #toolFileInput type="file" accept="image/*" class="hidden" (change)="onFileSelected($event)" />
             <span class="tt-upload-box__icon" aria-hidden="true">
               <img src="assets/images/inventory-request/folder.svg" alt="" width="22" height="22" />
             </span>
-            <p class="tt-upload-box__title">Single File Upload</p>
-            <button type="button" class="tt-upload-box__browse">
+            <p class="tt-upload-box__title">{{ selectedFile ? selectedFile.name : 'Single File Upload' }}</p>
+            <button type="button" class="tt-upload-box__browse" (click)="toolFileInput.click()">
               <img src="assets/images/inventory-request/download.svg" alt="" width="14" height="14" />
               Browse Files
             </button>
@@ -71,7 +86,9 @@
               <ng-select
                 class="tt-select tt-select--bare"
                 [items]="categoryOptions"
-                [(ngModel)]="category"
+                bindLabel="name"
+                bindValue="id"
+                [(ngModel)]="categoryId"
                 name="category"
                 placeholder="Select an option"
                 appendTo="body">

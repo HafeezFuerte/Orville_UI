@@ -2,6 +2,8 @@ import { CommonModule } from '@angular/common';
 import { Component, OnInit, inject } from '@angular/core';
 import { FormsModule } from '@angular/forms';
 import { ActivatedRoute, Router, RouterModule } from '@angular/router';
+import { ToastrService } from 'ngx-toastr';
+import { Common_TabsService } from '../../../portfolio/services/common_tabs.service';
 
 type DetailTab = 'summary' | 'transactions' | 'related';
 
@@ -44,6 +46,8 @@ interface Pager {
 export class ItemTypeDetailComponent implements OnInit {
   private router = inject(Router);
   private route = inject(ActivatedRoute);
+  private commonTabsService = inject(Common_TabsService);
+  private toastr = inject(ToastrService);
 
   activeTab: DetailTab = 'summary';
 
@@ -148,8 +152,67 @@ export class ItemTypeDetailComponent implements OnInit {
       const id = params.get('id');
       if (id) {
         this.itemTypeId = id;
+        this.loadDetail(id);
       }
     });
+  }
+
+  private loadDetail(code: string): void {
+    this.commonTabsService
+      .getMasterByType({
+        typeId: 122,
+        filterId: 0,
+        filterText: code,
+        filterText1: ''
+      })
+      .subscribe({
+        next: (res: any) => {
+          const row = res?.objResult?.table?.[0] || res?.objResult?.item_type?.[0] || null;
+          if (!row) return;
+          this.itemTypeId = String(row.code || code);
+          this.name = row.item_name || row.name || '-';
+          this.description = row.item_description || row.description || '-';
+          this.itemCode = row.item_code || '-';
+          this.category = row.category_name || row.category || '-';
+          this.uom = row.uom || '-';
+          this.costType = row.cost_type || '-';
+          this.sellingPrice =
+            row.selling_price != null && row.selling_price !== '' ? `AED ${Number(row.selling_price).toFixed(2)}` : '-';
+          this.minimumQty = row.min_qty != null && row.min_qty !== '' ? String(row.min_qty) : '-';
+          this.isRotating = Boolean(row.is_rotating);
+          this.approvalNeeded = Boolean(row.is_approval_needed);
+          this.isLotType = Boolean(row.is_lot_type);
+          this.trackedIndividually = this.isRotating ? 'Yes' : 'No';
+          this.created = row.created_date || '—';
+          this.lastUpdated = row.updated_date || row.modified_date || '—';
+          if (row.item_image) {
+            this.hasPhoto = true;
+            this.photoLabel = String(row.item_image).split('/').pop() || 'photo';
+          }
+        },
+        error: () => {}
+      });
+  }
+
+  deleteItemType(): void {
+    this.commonTabsService
+      .getMasterByType({
+        typeId: 71,
+        filterId: 25,
+        filterText: this.itemTypeId,
+        filterText1: ''
+      })
+      .subscribe({
+        next: (res: any) => {
+          if (res?.statusCode == 200 || res?.statusCode === '200') {
+            this.toastr.success('Item type deleted successfully', 'Success');
+            this.goBack();
+          } else {
+            this.toastr.error(res?.message || 'Failed to delete item type', 'Error');
+          }
+        },
+        error: () => {}
+      });
   }
 
   get itemTypeLabel(): string {
@@ -165,7 +228,9 @@ export class ItemTypeDetailComponent implements OnInit {
   }
 
   goEdit(): void {
-    void this.router.navigate(['/facility/inventory/item-types/create']);
+    void this.router.navigate(['/facility/inventory/item-types/create'], {
+      queryParams: { code: this.itemTypeId }
+    });
   }
 
   removePhoto(): void {

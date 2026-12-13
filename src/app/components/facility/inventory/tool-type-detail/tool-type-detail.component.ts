@@ -2,6 +2,8 @@ import { CommonModule } from '@angular/common';
 import { Component, OnInit, inject } from '@angular/core';
 import { FormsModule } from '@angular/forms';
 import { ActivatedRoute, Router, RouterModule } from '@angular/router';
+import { ToastrService } from 'ngx-toastr';
+import { Common_TabsService } from '../../../portfolio/services/common_tabs.service';
 
 type DetailTab = 'summary' | 'transactions';
 type NotesTab = 'notes' | 'documents';
@@ -39,6 +41,8 @@ interface Pager {
 export class ToolTypeDetailComponent implements OnInit {
   private router = inject(Router);
   private route = inject(ActivatedRoute);
+  private commonTabsService = inject(Common_TabsService);
+  private toastr = inject(ToastrService);
 
   activeTab: DetailTab = 'summary';
   notesTab: NotesTab = 'notes';
@@ -123,8 +127,68 @@ export class ToolTypeDetailComponent implements OnInit {
       const id = params.get('id');
       if (id) {
         this.toolTypeId = id;
+        this.loadDetail(id);
       }
     });
+  }
+
+  private loadDetail(code: string): void {
+    this.commonTabsService
+      .getMasterByType({
+        typeId: 123,
+        filterId: 0,
+        filterText: code,
+        filterText1: ''
+      })
+      .subscribe({
+        next: (res: any) => {
+          const obj = res?.objResult;
+          const row =
+            obj?.table?.[0] ||
+            obj?.tool_type?.[0] ||
+            obj?.tool_types?.[0] ||
+            obj?.inventory_tool_types?.[0] ||
+            (obj && typeof obj === 'object'
+              ? (Object.values(obj).find((v: any) => Array.isArray(v) && v.length > 0) as any[] | undefined)?.[0]
+              : null) ||
+            null;
+          if (!row) return;
+          this.toolTypeId = String(row.code || code);
+          this.name = row.tool_name || row.name || '-';
+          this.description = row.tool_description || row.description || '-';
+          this.toolCode = row.tool_code || '-';
+          this.category = row.category_name || row.category || '-';
+          const price = row.selling_price_per_hour ?? row.selling_price;
+          this.sellingPricePerHour =
+            price != null && price !== '' ? `AED ${Number(price).toFixed(2)}` : '-';
+          this.minimumQty = row.min_qty != null && row.min_qty !== '' ? String(row.min_qty) : '-';
+          if (row.current_qty != null && row.current_qty !== '') {
+            this.currentBalance = Number(row.current_qty) || 0;
+          }
+        },
+        error: () => {}
+      });
+  }
+
+  deleteToolType(): void {
+    this.commonTabsService
+      .getMasterByType({
+        typeId: 71,
+        filterId: 26,
+        filterText: this.toolTypeId,
+        filterText1: ''
+      })
+      .subscribe({
+        next: (res: any) => {
+          if (res?.statusCode == 200 || res?.statusCode === '200') {
+            this.toastr.success('Tool type deleted successfully', 'Success');
+            this.goBack();
+          } else {
+            this.toastr.error(res?.message || 'Failed to delete tool type', 'Error');
+          }
+        },
+        error: () => {}
+      });
   }
 
   get toolTypeLabel(): string {
@@ -144,7 +208,9 @@ export class ToolTypeDetailComponent implements OnInit {
   }
 
   goEdit(): void {
-    void this.router.navigate(['/facility/inventory/tool-types/create']);
+    void this.router.navigate(['/facility/inventory/tool-types/create'], {
+      queryParams: { code: this.toolTypeId }
+    });
   }
 
   removePhoto(): void {
