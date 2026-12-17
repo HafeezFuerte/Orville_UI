@@ -2,6 +2,8 @@ import { CommonModule } from '@angular/common';
 import { Component, OnInit, inject } from '@angular/core';
 import { FormsModule } from '@angular/forms';
 import { ActivatedRoute, Router, RouterModule } from '@angular/router';
+import { ToastrService } from 'ngx-toastr';
+import { Common_TabsService } from '../../../portfolio/services/common_tabs.service';
 
 type DetailTab = 'summary' | 'transactions';
 type NotesTab = 'notes' | 'documents';
@@ -37,6 +39,8 @@ interface Pager {
 export class ToolDetailComponent implements OnInit {
   private router = inject(Router);
   private route = inject(ActivatedRoute);
+  private commonTabsService = inject(Common_TabsService);
+  private toastr = inject(ToastrService);
 
   activeTab: DetailTab = 'summary';
   notesTab: NotesTab = 'notes';
@@ -98,8 +102,80 @@ export class ToolDetailComponent implements OnInit {
       const id = params.get('id');
       if (id) {
         this.toolId = id;
+        this.loadDetail(id);
       }
     });
+  }
+
+  private loadDetail(code: string): void {
+    this.commonTabsService
+      .getMasterByType({
+        typeId: 124,
+        filterId: 0,
+        filterText: code,
+        filterText1: ''
+      })
+      .subscribe({
+        next: (res: any) => {
+          const obj = res?.objResult;
+          const row =
+            obj?.table?.[0] ||
+            obj?.tool?.[0] ||
+            obj?.tools?.[0] ||
+            (obj && typeof obj === 'object'
+              ? (Object.values(obj).find((v: any) => Array.isArray(v) && v.length > 0) as any[] | undefined)?.[0]
+              : null) ||
+            null;
+          if (!row) return;
+          this.toolId = String(row.code || code);
+          this.name = row.tool_name || row.name || '-';
+          this.toolType = row.tool_type_name || row.tool_type || '-';
+          this.storeroom = row.store_name || row.storeroom_name || row.store_room_code || '-';
+          this.description = row.tool_description || row.description || '-';
+          this.costType = row.cost_type || '-';
+          this.minimumQty = row.min_qty != null && row.min_qty !== '' ? String(row.min_qty) : '-';
+          this.ratePerHour =
+            row.rate_per_hour != null && row.rate_per_hour !== ''
+              ? `AED ${Number(row.rate_per_hour).toFixed(2)}`
+              : '-';
+          this.lastPurchasedPrice =
+            row.last_purchased_price != null && row.last_purchased_price !== ''
+              ? `AED ${Number(row.last_purchased_price).toFixed(2)}`
+              : '-';
+          this.currentBalance = Number(row.current_balance ?? row.current_qty ?? 0) || 0;
+          this.availableBalance = Number(row.available_balance ?? row.available_qty ?? this.currentBalance) || 0;
+          this.trackedIndividually = row.is_individually_tracked ? 'Yes' : 'No';
+          this.lastPurchased = row.last_purchased || row.last_purchased_date || '-';
+          this.created = row.created_date || '—';
+          this.modified = row.updated_date || row.modified_date || '—';
+          this.binRows = Array.isArray(obj?.table1) ? obj.table1 : [];
+          this.binTotalAll = this.binRows.length;
+          this.transactions = Array.isArray(obj?.table2) ? obj.table2 : [];
+          this.txTotalAll = this.transactions.length;
+        },
+        error: () => {}
+      });
+  }
+
+  deleteTool(): void {
+    this.commonTabsService
+      .getMasterByType({
+        typeId: 71,
+        filterId: 27,
+        filterText: this.toolId,
+        filterText1: ''
+      })
+      .subscribe({
+        next: (res: any) => {
+          if (res?.statusCode == 200 || res?.statusCode === '200') {
+            this.toastr.success('Tool deleted successfully', 'Success');
+            this.goBack();
+          } else {
+            this.toastr.error(res?.message || 'Failed to delete tool', 'Error');
+          }
+        },
+        error: () => {}
+      });
   }
 
   get toolLabel(): string {
@@ -119,7 +195,9 @@ export class ToolDetailComponent implements OnInit {
   }
 
   goEdit(): void {
-    void this.router.navigate(['/facility/inventory/tools/create']);
+    void this.router.navigate(['/facility/inventory/tools/create'], {
+      queryParams: { code: this.toolId }
+    });
   }
 
   filteredBins(): BinRow[] {

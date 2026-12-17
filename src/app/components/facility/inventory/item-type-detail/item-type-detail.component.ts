@@ -179,12 +179,24 @@ export class ItemTypeDetailComponent implements OnInit {
           this.sellingPrice =
             row.selling_price != null && row.selling_price !== '' ? `AED ${Number(row.selling_price).toFixed(2)}` : '-';
           this.minimumQty = row.min_qty != null && row.min_qty !== '' ? String(row.min_qty) : '-';
+          this.quantityMinimum = this.minimumQty;
+          this.availableQty = Number(row.available_qty ?? row.current_balance ?? 0) || 0;
+          this.lastPurchasedPrice =
+            row.last_purchased_price != null && row.last_purchased_price !== ''
+              ? `AED ${Number(row.last_purchased_price).toFixed(2)}`
+              : '-';
+          this.lastIssued = row.last_issued || row.last_issued_date || '-';
+          this.lastPurchased = row.last_purchased || row.last_purchased_date || '-';
           this.isRotating = Boolean(row.is_rotating);
           this.approvalNeeded = Boolean(row.is_approval_needed);
           this.isLotType = Boolean(row.is_lot_type);
           this.trackedIndividually = this.isRotating ? 'Yes' : 'No';
           this.created = row.created_date || '—';
           this.lastUpdated = row.updated_date || row.modified_date || '—';
+          this.storeroomRows = Array.isArray(res?.objResult?.table1) ? res.objResult.table1 : [];
+          this.storeroomTotalAll = this.storeroomRows.length;
+          this.transactions = Array.isArray(res?.objResult?.table2) ? res.objResult.table2 : [];
+          this.txTotalAll = this.transactions.length;
           if (row.item_image) {
             this.hasPhoto = true;
             this.photoLabel = String(row.item_image).split('/').pop() || 'photo';

@@ -345,20 +345,43 @@ export class StoreroomDetailComponent implements OnInit {
           this.storeroomId = String(row.code || code);
           this.name = row.store_name || row.name || '-';
           this.description = row.description || row.desc || '-';
-          this.locatedSite = row.located_site || row.property_name || row.location || '-';
+          this.locatedSite = row.property || row.property_name || row.located_site || row.location || '-';
           this.storekeeper = row.storekeeper_name || row.store_keeper_name || row.storekeeper || '-';
           this.approvalNeeded = Boolean(row.is_approval_needed ?? row.approval_needed);
           this.gatePassNeeded = Boolean(row.is_gate_pass_needed ?? row.gate_pass_needed);
           this.created = row.created_date || '-';
           this.lastUpdated = row.updated_date || row.modified_date || '-';
-          if (typeof row.serving_sites === 'string' && row.serving_sites.trim()) {
-            this.servingSites = row.serving_sites
-              .split(',')
-              .map((s: string) => s.trim())
-              .filter(Boolean)
-              .map((s: string) => ({ name: s, area: '-', managedBy: '-' }));
-            this.servingSitesCount = this.servingSites.length;
+
+          const rawSites = row.serving_Sites ?? row.serving_sites;
+          let parsedSites: ServingSiteRow[] = [];
+          if (Array.isArray(rawSites)) {
+            parsedSites = rawSites.map((s: any) => ({
+              name: String(s.property_name || s.name || s.property_code || '-'),
+              area: String(s.area || '-'),
+              managedBy: String(s.managed_by || '-')
+            }));
+          } else if (typeof rawSites === 'string' && rawSites.trim()) {
+            try {
+              const arr = JSON.parse(rawSites);
+              if (Array.isArray(arr)) {
+                parsedSites = arr.map((s: any) => ({
+                  name: String(s.property_name || s.name || s.property_code || '-'),
+                  area: String(s.area || '-'),
+                  managedBy: String(s.managed_by || '-')
+                }));
+              }
+            } catch {
+              parsedSites = rawSites
+                .split(',')
+                .map((s: string) => s.trim())
+                .filter(Boolean)
+                .map((s: string) => ({ name: s, area: '-', managedBy: '-' }));
+            }
           }
+          this.servingSites = parsedSites;
+          this.servingSitesCount = parsedSites.length;
+          this.itemTypesCount = Number(row.item_types_count ?? 0) || 0;
+          this.toolTypesCount = Number(row.tool_types_count ?? 0) || 0;
         },
         error: () => {}
       });

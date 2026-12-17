@@ -203,4 +203,16 @@ saveInventoryToolType(payload: FormData): Observable<any> {
     payload
   );
 }
+saveInventoryTool(payload: FormData): Observable<any> {
+  return this.postAPI(
+    environment.apiurl + 'api/Inventory/save_update_tools',
+    payload
+  );
+}
+saveInventoryService(payload: any): Observable<any> {
+  return this.postAPI(
+    environment.apiurl + 'api/Inventory/save_update_services',
+    payload
+  );
+}
 }

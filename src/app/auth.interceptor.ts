@@ -59,6 +59,14 @@ export class AuthInterceptor implements HttpInterceptor {
         }
       }
 
+      if (
+        typeof body.objResult === 'string' &&
+        body.objResult.trim() &&
+        (!body.message || String(body.message).startsWith('LBL_'))
+      ) {
+        return body.objResult;
+      }
+
       if (typeof body.message === 'string' && body.message.trim()) {
         return body.message;
       }

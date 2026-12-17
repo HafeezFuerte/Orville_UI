@@ -1,10 +1,15 @@
-import { Component, inject } from '@angular/core';
+import { Component, OnInit, inject } from '@angular/core';
 import { CommonModule } from '@angular/common';
 import { FormsModule } from '@angular/forms';
 import { Router, RouterModule } from '@angular/router';
+import { ToastrService } from 'ngx-toastr';
+import Swal from 'sweetalert2';
+import { Common_TabsService } from '../../../portfolio/services/common_tabs.service';
+import { CommonService } from '../../../../services/common.service';
 
 interface ToolRow {
   id: string;
+  code: string;
   toolName: string;
   storeroom: string;
   quantity: string;
@@ -20,135 +25,152 @@ interface ToolRow {
   templateUrl: './tool-list.component.html',
   styleUrl: './tool-list.component.scss'
 })
-export class ToolListComponent {
+export class ToolListComponent implements OnInit {
   private router = inject(Router);
+  private commonTabsService = inject(Common_TabsService);
+  private commonService = inject(CommonService);
+  private toastr = inject(ToastrService);
 
   searchQuery = '';
   pageSize = 10;
+  pageIndex = 0;
+  totalRecords = 0;
+  loading = false;
   storeroomFilter = 'All Storerooms';
-  storeroomOptions = ['All Storerooms', 'GH Warehouse', 'Al Barsha Store'];
+  storeroomOptions: string[] = ['All Storerooms'];
+  rows: ToolRow[] = [];
 
-  readonly demoTotalRecords = 309;
-  readonly demoTotalPages = 31;
+  ngOnInit(): void {
+    this.loadStoreroomOptions();
+    this.loadTools();
+  }
 
-  rows: ToolRow[] = [
-    {
-      id: '194430',
-      toolName: 'Adjustable Wrench 10"',
-      storeroom: 'GH Warehouse',
-      quantity: '1.00',
-      currentBalance: '1.00',
-      lastPurchased: '15-11-2026',
-      lastPrice: 'AED 15.00'
-    },
-    {
-      id: '193208',
-      toolName: 'Adjustable Spaner 10"',
-      storeroom: 'Al Barsha Store',
-      quantity: '1.00',
-      currentBalance: '0.00',
-      lastPurchased: '30-10-2026',
-      lastPrice: 'AED 35.00'
-    },
-    {
-      id: '193207',
-      toolName: 'Cutting Plier 6 inches',
-      storeroom: 'Al Barsha Store',
-      quantity: '1.00',
-      currentBalance: '0.00',
-      lastPurchased: '30-10-2026',
-      lastPrice: 'AED 15.00'
-    },
-    {
-      id: '193206',
-      toolName: 'Spanner Set',
-      storeroom: 'Al Barsha Store',
-      quantity: '1.00',
-      currentBalance: '0.00',
-      lastPurchased: '30-10-2026',
-      lastPrice: 'AED 95.00'
-    },
-    {
-      id: '192880',
-      toolName: 'Hammer Claw 16oz',
-      storeroom: 'GH Warehouse',
-      quantity: '2.00',
-      currentBalance: '2.00',
-      lastPurchased: '12-10-2026',
-      lastPrice: 'AED 45.00'
-    },
-    {
-      id: '192150',
-      toolName: 'Drill Machine Bosch',
-      storeroom: 'GH Warehouse',
-      quantity: '1.00',
-      currentBalance: '1.00',
-      lastPurchased: '08-10-2026',
-      lastPrice: 'AED 320.00'
-    },
-    {
-      id: '191900',
-      toolName: 'Screwdriver Set',
-      storeroom: 'Al Barsha Store',
-      quantity: '3.00',
-      currentBalance: '2.00',
-      lastPurchased: '07-10-2026',
-      lastPrice: 'AED 55.00'
-    },
-    {
-      id: '191524',
-      toolName: 'Pipe Bender Machine',
-      storeroom: 'GH Warehouse',
-      quantity: '1.00',
-      currentBalance: '1.00',
-      lastPurchased: '07-10-2026',
-      lastPrice: 'AED 510.00'
-    },
-    {
-      id: '191100',
-      toolName: 'Spirit Level 24"',
-      storeroom: 'GH Warehouse',
-      quantity: '2.00',
-      currentBalance: '2.00',
-      lastPurchased: '01-10-2026',
-      lastPrice: 'AED 28.00'
-    },
-    {
-      id: '190850',
-      toolName: 'Tape Measure 5m',
-      storeroom: 'Al Barsha Store',
-      quantity: '4.00',
-      currentBalance: '4.00',
-      lastPurchased: '28-09-2026',
-      lastPrice: 'AED 12.00'
+  private loadStoreroomOptions(): void {
+    this.commonTabsService
+      .getMasterByType({
+        typeId: 70,
+        filterId: 11,
+        filterText: '',
+        filterText1: ''
+      })
+      .subscribe({
+        next: (res: any) => {
+          const table = res?.objResult?.table || [];
+          if ((res?.statusCode == 200 || res?.statusCode === '200') && Array.isArray(table)) {
+            const names = table
+              .map((s: any) => String(s.name || s.store_name || s.code || '').trim())
+              .filter(Boolean);
+            this.storeroomOptions = ['All Storerooms', ...Array.from(new Set(names))];
+          }
+        },
+        error: () => {}
+      });
+  }
+
+  loadTools(): void {
+    const user = this.commonService.getCurrentUser();
+    this.loading = true;
+    this.commonTabsService
+      .getCommonGrid({
+        userid: user?.userId || 1,
+        company_id: user?.companyId || 1,
+        clientId: user?.clientId || '74BB6922',
+        source: 'web',
+        languageid: 1,
+        page_no: this.pageIndex,
+        seqno: 0,
+        search_keyword: this.searchQuery.trim(),
+        pagecount: this.pageSize,
+        filter_by: '',
+        filter_list: '[]',
+        featureid: 'INVENTORY_TOOLS'
+      })
+      .subscribe({
+        next: (res: any) => {
+          this.loading = false;
+          const list = this.extractList(res);
+          this.rows = list.map((r: any) => this.mapRow(r));
+          const rowsInfo = res?.objResult?.rows_info?.[0];
+          this.totalRecords =
+            Number(rowsInfo?.totalrecords ?? rowsInfo?.total_records ?? rowsInfo?.total ?? list.length) || list.length;
+        },
+        error: () => {
+          this.loading = false;
+          this.rows = [];
+          this.totalRecords = 0;
+        }
+      });
+  }
+
+  private extractList(res: any): any[] {
+    const obj = res?.objResult;
+    if (!obj || typeof obj !== 'object') return [];
+    if (Array.isArray(obj.inventory_tools)) return obj.inventory_tools;
+    if (Array.isArray(obj.tools)) return obj.tools;
+    if (Array.isArray(obj.table)) return obj.table;
+    const first = Object.entries(obj)
+      .filter(([k, v]) => k !== 'rows_info' && Array.isArray(v))
+      .map(([, v]) => v as any[])[0];
+    return first || [];
+  }
+
+  private mapRow(r: any): ToolRow {
+    const code = String(r.code ?? r.tool_code ?? r.id ?? '');
+    const price = r.last_price ?? r.rate_per_hour ?? r.selling_price ?? r.price;
+    return {
+      id: code || String(r.id ?? ''),
+      code,
+      toolName: r.tool_name || r.name || 'N/A',
+      storeroom: r.store_name || r.storeroom_name || r.storeroom || r.store_room_code || 'N/A',
+      quantity: r.min_qty != null ? String(r.min_qty) : r.quantity != null ? String(r.quantity) : '0.00',
+      currentBalance: r.current_balance != null ? String(r.current_balance) : r.current_qty != null ? String(r.current_qty) : '0.00',
+      lastPurchased: r.last_purchased || r.last_purchased_date || 'N/A',
+      lastPrice: price !== null && price !== undefined && price !== '' ? `AED ${Number(price).toFixed(2)}` : 'N/A'
+    };
+  }
+
+  onSearchChange(): void {
+    this.pageIndex = 0;
+    this.loadTools();
+  }
+
+  onPageSizeChange(): void {
+    this.pageIndex = 0;
+    this.loadTools();
+  }
+
+  prevPage(): void {
+    if (this.pageIndex > 0) {
+      this.pageIndex--;
+      this.loadTools();
     }
-  ];
+  }
+
+  nextPage(): void {
+    if (this.pageIndex + 1 < this.totalPages) {
+      this.pageIndex++;
+      this.loadTools();
+    }
+  }
 
   get filteredRows(): ToolRow[] {
-    const q = this.searchQuery.trim().toLowerCase();
-    return this.rows.filter((row) => {
-      const roomOk =
-        this.storeroomFilter === 'All Storerooms' || row.storeroom === this.storeroomFilter;
-      if (!roomOk) {
-        return false;
-      }
-      if (!q) {
-        return true;
-      }
-      return (
-        row.id.includes(q) ||
-        row.toolName.toLowerCase().includes(q) ||
-        row.storeroom.toLowerCase().includes(q)
-      );
-    });
+    if (this.storeroomFilter === 'All Storerooms') {
+      return this.rows;
+    }
+    return this.rows.filter((r) => r.storeroom.toLowerCase() === this.storeroomFilter.toLowerCase());
+  }
+
+  get totalPages(): number {
+    return Math.max(1, Math.ceil(this.totalRecords / this.pageSize));
   }
 
   get startRecord(): number {
-    return 1;
+    if (this.totalRecords === 0) return 0;
+    return this.pageIndex * this.pageSize + 1;
   }
 
   get endRecord(): number {
-    return this.pageSize;
+    return Math.min(this.totalRecords, (this.pageIndex + 1) * this.pageSize);
   }
 
   createTool(): void {
@@ -157,5 +179,44 @@ export class ToolListComponent {
 
   openDetail(id: string): void {
     void this.router.navigate(['/facility/inventory/tools', id]);
+  }
+
+  editTool(row: ToolRow, event: Event): void {
+    event.stopPropagation();
+    void this.router.navigate(['/facility/inventory/tools/create'], {
+      queryParams: { code: row.code || row.id }
+    });
+  }
+
+  deleteTool(row: ToolRow, event: Event): void {
+    event.stopPropagation();
+    void Swal.fire({
+      title: 'Delete Tool?',
+      text: `Are you sure you want to delete "${row.toolName}"?`,
+      icon: 'warning',
+      showCancelButton: true,
+      confirmButtonText: 'Delete',
+      cancelButtonText: 'Cancel'
+    }).then((result) => {
+      if (!result.isConfirmed) return;
+      this.commonTabsService
+        .getMasterByType({
+          typeId: 71,
+          filterId: 27,
+          filterText: row.code || row.id,
+          filterText1: ''
+        })
+        .subscribe({
+          next: (res: any) => {
+            if (res?.statusCode == 200 || res?.statusCode === '200') {
+              this.toastr.success('Tool deleted successfully', 'Success');
+              this.loadTools();
+            } else {
+              this.toastr.error(res?.message || 'Failed to delete tool', 'Error');
+            }
+          },
+          error: () => {}
+        });
+    });
   }
 }

@@ -23,19 +23,34 @@
           <h2 class="tl-card__title">Photo</h2>
         </div>
         <div class="tl-card__body tl-card__body--photo">
-          <div class="tl-upload-box">
-            <span class="tl-upload-box__icon" aria-hidden="true">
-              <img src="assets/images/work-order-detail/camera.svg" alt="" width="22" height="22" />
-            </span>
-            <p class="tl-upload-box__title">Add Photo</p>
-            <p class="tl-upload-box__note">JPG or PNG · square works best</p>
+          <div
+            class="tl-upload-box cursor-pointer"
+            role="button"
+            tabindex="0"
+            (click)="tlFileInput.click()"
+            (keydown.enter)="tlFileInput.click()">
+            <ng-container *ngIf="selectedFilePreview; else addPhotoEmpty">
+              <img
+                [src]="selectedFilePreview"
+                alt="Selected tool photo"
+                class="h-20 w-20 rounded-lg object-cover border border-defaultborder" />
+              <p class="tl-upload-box__note mt-2">{{ selectedFile?.name }}</p>
+            </ng-container>
+            <ng-template #addPhotoEmpty>
+              <span class="tl-upload-box__icon" aria-hidden="true">
+                <img src="assets/images/work-order-detail/camera.svg" alt="" width="22" height="22" />
+              </span>
+              <p class="tl-upload-box__title">Add Photo</p>
+              <p class="tl-upload-box__note">JPG or PNG · square works best</p>
+            </ng-template>
           </div>
           <div class="tl-upload-box">
+            <input #tlFileInput type="file" accept="image/*" class="hidden" (change)="onFileSelected($event)" />
             <span class="tl-upload-box__icon" aria-hidden="true">
               <img src="assets/images/inventory-request/folder.svg" alt="" width="22" height="22" />
             </span>
-            <p class="tl-upload-box__title">Single File Upload</p>
-            <button type="button" class="tl-upload-box__browse">
+            <p class="tl-upload-box__title">{{ selectedFile ? selectedFile.name : 'Single File Upload' }}</p>
+            <button type="button" class="tl-upload-box__browse" (click)="tlFileInput.click()">
               <img src="assets/images/inventory-request/download.svg" alt="" width="14" height="14" />
               Browse Files
             </button>
@@ -67,6 +82,8 @@
               <ng-select
                 class="tl-select tl-select--bare"
                 [items]="toolTypeOptions"
+                bindLabel="name"
+                bindValue="code"
                 [(ngModel)]="toolType"
                 name="toolType"
                 placeholder="Select an option"
@@ -85,6 +102,8 @@
             <ng-select
               class="tl-select"
               [items]="storeroomOptions"
+              bindLabel="name"
+              bindValue="code"
               [(ngModel)]="storeroom"
               name="storeroom"
               placeholder="Select an option"
@@ -107,10 +126,12 @@
             <span class="tl-label">Minimum Quantity</span>
             <input
               class="tl-input"
-              type="text"
+              type="number"
+              min="0"
+              step="1"
               [(ngModel)]="minimumQuantity"
               name="minimumQuantity"
-              placeholder="Enter decimal value" />
+              placeholder="Enter whole number (e.g. 15)" />
           </label>
           <label class="tl-field">
             <span class="tl-label">Cost Type</span>
