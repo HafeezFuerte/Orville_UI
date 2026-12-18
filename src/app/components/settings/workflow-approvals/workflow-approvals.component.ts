@@ -33,7 +33,7 @@ export class WorkflowApprovalsComponent implements OnInit {
   isSaving = false;
   isLoading = false;
   currentUser = this.commonService.getCurrentUser();
-  screens = ['Leases', 'Workorder', 'Invoices', 'Quotations', 'Expenses', 'Property'];
+  screens :any=[];// ['Leases', 'Workorder', 'Invoices', 'Quotations', 'Expenses', 'Property'];
   users: any[] = [];
   allusers: any[] = [];
   saved = false;
@@ -50,11 +50,40 @@ export class WorkflowApprovalsComponent implements OnInit {
 
   ngOnInit() {
     this.fetchUsers();
+    this.loadFeatures();
     if (this.selectedScreen) {
       this.fetchSavedWorkflow();
     }
   }
+  loadFeatures(): void { 
+    const currentUser = this.commonService.getCurrentUser();
+    const payload = {
+      typeId: 24,
+      filterId: 0,
+      filterText: 'F3CBB534',
+      filterText1: '',
+      userId: Number(currentUser?.userId) || 1,
+      clientId: currentUser?.clientId || '74BB6922',
+      companyId: Number(currentUser?.companyId) || 1
+    };
 
+    this.common_TabsService.getMasterByType(payload).subscribe({
+      next: (res: any) => { 
+        if (res && (res.statusCode === 200 || res.statusCode === '200') && Array.isArray(res.objResult?.table) && res.objResult.table.length > 0) {
+          this.screens = res.objResult.table.map((item: any) => ({
+            feature: item.feature,
+            name: item.feature,
+            search_columns: item.search_columns
+          }));
+        }  
+ 
+      },
+      error: (err: any) => { 
+        console.error('Error fetching features list (typeId: 24):', err);
+         
+      }
+    });
+  }
   private getTranslation(key: string, defaultText: string): string {
     const t = this.translate.instant(key);
     return (t && !t.startsWith('web.')) ? t : defaultText;

@@ -34,7 +34,7 @@ export class LeaseDetailComponent implements OnInit {
   private commonService = inject(CommonService);
   private commontabservice = inject(Common_TabsService);
   private translate = inject(TranslateService);
-  public pagePermissionService = inject(PagePermissionService);
+  public pagePermissionService = inject(PagePermissionService); 
   leaseId: string = '';
   approveComments: string = '';
   Form!: FormGroup;

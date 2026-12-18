@@ -18,7 +18,7 @@
         <img src="assets/images/inventory-request/chevron.svg" alt="" width="14" height="14" />
       </button>
       <button type="button" class="ir-btn" (click)="goBack()">Cancel</button>
-      <button type="button" class="ir-btn ir-btn--primary" (click)="submit()">Submit Request</button>
+      <button type="button" class="ir-btn ir-btn--primary" (click)="submit()" *ngIf="!hide_submit_button">Submit Request</button>
     </div>
   </div>
 
@@ -28,6 +28,11 @@
       <section class="ir-card">
         <div class="ir-card__head">
           <h2 class="ir-card__title">Request Information</h2>
+          <span class="ir-status__is-success">Request Id: {{requestId}}</span>
+          <span class="ir-status" *ngIf="this.requestCode!=null && this.requestCode!=''">
+            <span class="ir-status__dot"></span>
+            {{ this.request_dtls?.status_text }}
+          </span>
         </div>
         <div class="ir-card__body">
           <label class="ir-field">
@@ -53,7 +58,7 @@
               <span class="ir-label">Required Date</span>
               <span class="ir-input ir-input--icon">
                 <img src="assets/images/inventory-request/calendar.svg" alt="" width="16" height="16" />
-                <input type="text" [(ngModel)]="requiredDate" name="requiredDate" placeholder="DD-MMM-YYYY" />
+                <input appFlowbiteDatepicker type="text" [(ngModel)]="requiredDate" name="requiredDate" placeholder="DD-MMM-YYYY" />
               </span>
             </label>
           </div>
@@ -61,7 +66,7 @@
           <div class="ir-row">
             <label class="ir-field">
               <span class="ir-label">Requested By</span>
-              <ng-select class="ir-select ir-select--muted" [items]="requestedByOptions"
+              <ng-select class="ir-select ir-select--muted"  bindValue="code" bindLabel="name" [items]="requestedByOptions"
                 [(ngModel)]="requestedBy" name="requestedBy" [clearable]="false" appendTo="body">
               </ng-select>
             </label>
@@ -81,43 +86,39 @@
           <h2 class="ir-card__title">Location &amp; Work Order</h2>
         </div>
         <div class="ir-card__body">
-          <label class="ir-field">
-            <span class="ir-label">Site <em>*</em></span>
-            <div class="ir-combo ir-combo--muted">
-              <ng-select class="ir-select ir-select--bare" [items]="siteOptions"
-                [(ngModel)]="site" name="site" [clearable]="false" appendTo="body">
-              </ng-select>
-              <span class="ir-combo__sep" aria-hidden="true"></span>
-              <img class="ir-combo__search" src="assets/images/inventory-request/search.svg" alt="" width="16" height="16" />
-            </div>
-          </label>
-
+          
           <div class="ir-row">
             <label class="ir-field">
-              <span class="ir-label">Storeroom <em>*</em></span>
-              <div class="ir-combo">
-                <ng-select class="ir-select ir-select--bare" [items]="storeroomOptions"
-                  [(ngModel)]="storeroom" name="storeroom" placeholder="Select an option" appendTo="body">
-                </ng-select>
-                <span class="ir-combo__sep" aria-hidden="true"></span>
-                <img class="ir-combo__search" src="assets/images/inventory-request/search.svg" alt="" width="16" height="16" />
-              </div>
+              <span class="ir-label">Work Order<em>*</em></span>
+              <ng-select #PropSelect bindValue="code" (change)="workorderchange($event)" bindLabel="title" class="ir-select ir-select--bare" [items]="workOrderOptions"
+              [(ngModel)]="workOrderId" name="storeroom" placeholder="Select an option" appendTo="body">
+              <ng-template ng-header-tmp>
+                <div class="p-1.5 border-b border-gray-100">
+                  <input type="text" class="form-control form-control-sm !text-xs !bg-gray-50" [placeholder]="'web.common.lblSearch' | translate" (input)="PropSelect.filter($any($event.target).value)" (click)="$event.stopPropagation()">
+                </div>
+              </ng-template>
+              <ng-template ng-label-tmp let-item="item">{{ item.code }} - {{ item.title }}</ng-template>
+              <ng-template ng-option-tmp let-item="item">{{ item.code }} - {{ item.title }}</ng-template>
+             </ng-select>
             </label>
             <label class="ir-field">
-              <span class="ir-label">Work Order</span>
-              <div class="ir-combo">
-                <input class="ir-input ir-input--bare" type="text" [ngModel]="workOrderLabel" name="workOrderLabel" readonly />
-                <span class="ir-combo__sep" aria-hidden="true"></span>
-                <img class="ir-combo__search" src="assets/images/inventory-request/search.svg" alt="" width="16" height="16" />
-              </div>
+              <span class="ir-label">Storeroom <em>*</em></span>
+              <ng-select class="ir-select ir-select--bare" bindValue="code" bindLabel="name"  [items]="storeroomOptions"
+              [(ngModel)]="storeroom" name="storeroom" placeholder="Select an option" appendTo="body">
+            </ng-select> 
+            </label> 
+          </div> 
+          <div class="ir-row">
+            <label class="ir-field">
+              <span class="ir-label">Site <em>*</em></span> 
+            <input class="ir-input ir-input--readonly" type="text" [ngModel]="site" name="workorderCategory" readonly />
+            </label>
+            <label class="ir-field">
+              <span class="ir-label">Workorder Category</span>
+              <input class="ir-input ir-input--readonly" type="text" [ngModel]="workorderCategory" name="workorderCategory" readonly />
+              <span class="ir-hint">Filled from the work order.</span>
             </label>
           </div>
-
-          <label class="ir-field">
-            <span class="ir-label">Workorder Category</span>
-            <input class="ir-input ir-input--readonly" type="text" [ngModel]="workorderCategory" name="workorderCategory" readonly />
-            <span class="ir-hint">Filled from the work order.</span>
-          </label>
         </div>
       </section>
 
@@ -141,19 +142,17 @@
               <div class="ir-col ir-col--remove"></div>
             </div>
 
-            <div class="ir-table__row" *ngFor="let line of lines; let i = index; trackBy: trackByIndex">
+            <div class="ir-table__row" *ngFor="let line of filteredLines; let i = index; trackBy: trackByIndex">
               <div class="ir-col ir-col--select">
-                <ng-select class="ir-select ir-select--cell" [items]="kindOptions"
+                <ng-select class="ir-select ir-select--cell" [items]="kindOptions"  
                   [(ngModel)]="line.kind" name="kind_{{i}}" [clearable]="false" appendTo="body">
                 </ng-select>
               </div>
               <div class="ir-col ir-col--name">
-                <div class="ir-combo ir-combo--cell">
-                  <ng-select class="ir-select ir-select--bare" [items]="itemCatalog"
-                    [(ngModel)]="line.name" name="name_{{i}}" placeholder="Select item" appendTo="body">
-                  </ng-select>
-                  <span class="ir-combo__sep" aria-hidden="true"></span>
-                  <img class="ir-combo__search" src="assets/images/inventory-request/search.svg" alt="" width="15" height="15" />
+                <div class="ir-col w-100">
+                  <ng-select class="ir-select ir-select--bare w-100" bindValue="code" bindLabel="name"  [items]="line.kind=='Item' ? items : tools"
+                    [(ngModel)]="line.name" name="name_{{i}}" (change)="getAvailableQty($event,line)" placeholder="Select item" appendTo="body">
+                  </ng-select> 
                 </div>
               </div>
               <div class="ir-col ir-col--avail">
@@ -166,7 +165,7 @@
                 <input class="ir-qty" type="number" min="0" [(ngModel)]="line.qty" name="qty_{{i}}" />
               </div>
               <div class="ir-col ir-col--uom">
-                <ng-select class="ir-select ir-select--cell" [items]="uomOptions"
+                <ng-select class="ir-select ir-select--cell w-100" [items]="uomOptions"
                   [(ngModel)]="line.uom" name="uom_{{i}}" placeholder="UoM" appendTo="body">
                 </ng-select>
               </div>
@@ -192,18 +191,17 @@
             Add Attachment
           </button>
         </div>
-        <div class="ir-card__body">
-          <div class="ir-drop">
-            <span class="ir-drop__icon">
-              <img src="assets/images/inventory-request/folder.svg" alt="" width="22" height="22" />
-            </span>
-            <p class="ir-drop__title">Add file</p>
-            <p class="ir-drop__sub">Drag and drop here or browse</p>
-            <button type="button" class="ir-upload">
-              <img src="assets/images/inventory-request/download.svg" alt="" width="14" height="14" />
-              Upload
-            </button>
-          </div>
+        <div class="ir-card__body"> 
+          <app-file-upload
+          [accept]="'image/*,application/pdf'"
+          [multiple]="true"
+          [buttonText]="'Upload'"
+          [dropText]="'Drop files here or'"
+          [browseText]="'Browse'"
+          [buttonClass]="'ov-btn ov-btn-primary ir-upload'"
+          (filesChanged)="onFilesSelected($event)">
+        </app-file-upload>
+        
         </div>
       </section>
     </div>
@@ -277,6 +275,6 @@
 
   <div class="ir-form__footer">
     <button type="button" class="ir-btn" (click)="goBack()">Cancel</button>
-    <button type="button" class="ir-btn ir-btn--primary" (click)="submit()">Submit Request</button>
+    <button type="button" class="ir-btn ir-btn--primary" (click)="submit()" *ngIf="!hide_submit_button">Submit Request</button>
   </div>
 </div>

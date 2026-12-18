@@ -2,6 +2,8 @@ import { Component, HostListener, OnInit, inject } from '@angular/core';
 import { CommonModule } from '@angular/common';
 import { FormsModule } from '@angular/forms';
 import { ActivatedRoute, Router, RouterModule } from '@angular/router';
+import { CommonService } from '../../../../services/common.service';
+import { Common_TabsService } from '../../../portfolio/services/common_tabs.service';
 
 type DetailTab = 'summary' | 'transactions';
 type NotesTab = 'notes' | 'documents';
@@ -73,14 +75,17 @@ interface TablePagerState {
 export class InventoryDetailComponent implements OnInit {
   private router = inject(Router);
   private route = inject(ActivatedRoute);
-
+  private commonService=inject(CommonService); 
+  private commontabservice=inject(Common_TabsService)
   activeTab: DetailTab = 'summary';
   notesTab: NotesTab = 'notes';
   showHeaderMenu = false;
   headerMenuStyle: Record<string, string> | null = null;
 
-  item: ItemDetailDemo = this.buildDemoItem('101698');
-
+  item:any=[];// ItemDetailDemo = this.buildDemoItem('101698');
+totalQty:number=0;
+minQty:number=0;
+totalCost:number=0;
   binSearch = '';
   purchasedSearch = '';
   poSearch = '';
@@ -96,7 +101,8 @@ export class InventoryDetailComponent implements OnInit {
   purchasedItems: PurchasedRow[] = [
     { qty: 20, balance: 0, unitPrice: 'AED 3.50', date: '23-11-2026 21:54' }
   ];
-
+  isEdit = false;
+  inventoryCode = '';
   purchaseOrders: PurchaseOrderRow[] = [
     {
       id: '91006',
@@ -136,14 +142,48 @@ export class InventoryDetailComponent implements OnInit {
   ];
 
   ngOnInit(): void {
-    this.route.paramMap.subscribe((params) => {
-      const id = params.get('id');
-      if (id) {
-        this.item = this.buildDemoItem(id);
+    this.route.paramMap.subscribe(params => {
+      const code = params.get('code');
+      if (code) {
+        this.isEdit = true;
+        this.inventoryCode = code;
+        this.loadInventoryDetails();
       }
     });
   }
-
+  loadInventoryDetails(): void {
+    const currentUser = this.commonService.getCurrentUser();
+    this.commontabservice.getMasterByType({
+      typeId: 40,
+      filterId: 0,
+      filterText: this.inventoryCode,
+      filterText1: '',
+      userId: currentUser?.userId || 1,
+      clientId: currentUser?.clientId || "74BB6922",
+      companyId: currentUser?.companyId || 1
+    }).subscribe({
+      next: (res: any) => {
+        if (res && (res.statusCode == 200 || res.statusCode === '200') && res.objResult) {
+          const detail = res.objResult.table?.[0] || res.objResult.inventory_item?.[0] || res.objResult.inventory?.[0] || {};
+           this.item=detail;
+           if(this.item.line_items){
+           this.totalQty=JSON.parse(this.item?.line_items).reduce(
+            (sum:any, item:any) => sum + item.available_qty, 0 );
+            this.minQty=JSON.parse(this.item?.line_items).reduce(
+              (sum:any, item:any) => sum + item.min_qty, 0 );
+              this.totalCost=JSON.parse(this.item?.line_items).reduce(
+                (sum:any, item:any) => sum + item.cost, 0 );
+              }
+          if (detail.line_items) {
+            const rawLines = detail.line_items || [];
+           
+ 
+          }
+        }
+      },
+      error: (err) => console.error('Error loading inventory details:', err)
+    });
+  }
   private buildDemoItem(id: string): ItemDetailDemo {
     return {
       id,
@@ -166,7 +206,7 @@ export class InventoryDetailComponent implements OnInit {
       modified: '23-11-2026 21:54'
     };
   }
-
+   
   setTab(tab: DetailTab): void {
     this.activeTab = tab;
     this.closeHeaderMenu();
@@ -181,7 +221,7 @@ export class InventoryDetailComponent implements OnInit {
   }
 
   goEdit(): void {
-    void this.router.navigate(['/facility/inventory/create'], { queryParams: { code: this.item.id } });
+    void this.router.navigate(['/facility/inventory/items/edit',this.item.code ]);
   }
 
   toggleHeaderMenu(event: MouseEvent): void {

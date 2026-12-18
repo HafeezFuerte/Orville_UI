@@ -36,8 +36,8 @@
               <img src="assets/images/inventory-detail/wrench.svg" alt="" width="20" height="20" />
             </span>
             <div class="min-w-0">
-              <h4 class="idetail__item-name">{{ item.itemName }}</h4>
-              <p class="idetail__item-id">Item #{{ item.id }}</p>
+              <h4 class="idetail__item-name">{{ item.item_name }}</h4>
+              <p class="idetail__item-id">Item #{{ item.code }}</p>
             </div>
           </div>
           <button type="button" class="idetail__edit-btn" (click)="goEdit()">
@@ -54,15 +54,15 @@
             <h6 class="ov-detail-panel__title">Basic Information</h6>
           </div>
           <div class="ov-detail-panel__body">
-            <div class="ov-kv"><span class="ov-kv__label">ID:</span><span class="ov-kv__value">{{ item.id }}</span></div>
-            <div class="ov-kv"><span class="ov-kv__label">Item Name:</span><span class="ov-kv__value">{{ item.itemName }}</span></div>
+            <div class="ov-kv"><span class="ov-kv__label">ID:</span><span class="ov-kv__value">{{ item.code }}</span></div>
+            <div class="ov-kv"><span class="ov-kv__label">Item Name:</span><span class="ov-kv__value">{{ item.item_name }}</span></div>
             <div class="ov-kv">
               <span class="ov-kv__label">Item Type:</span>
-              <a href="javascript:void(0)" class="idetail__link">{{ item.itemType }}</a>
+              <a href="javascript:void(0)" class="idetail__link">{{ item.item_type_text }}</a>
             </div>
             <div class="ov-kv">
               <span class="ov-kv__label">Storeroom:</span>
-              <a class="idetail__link" [routerLink]="['/facility/inventory/storerooms', '563']">{{ item.storeroom }}</a>
+              <a class="idetail__link" [routerLink]="['/facility/inventory/storerooms', '563']">{{ item.store_name }}</a>
             </div>
             <div class="ov-kv"><span class="ov-kv__label">Status:</span><span class="ov-kv__value">{{ item.status }}</span></div>
             <div class="ov-kv">
@@ -79,21 +79,21 @@
           <div class="ov-detail-panel__body">
             <div class="ov-kv">
               <span class="ov-kv__label">Available Quantity:</span>
-              <span class="ov-kv__value">{{ item.availableQty }}</span>
+              <span class="ov-kv__value">{{ totalQty }}</span>
             </div>
             <div class="ov-kv">
               <span class="ov-kv__label">Current Quantity:</span>
-              <span class="ov-kv__value">{{ item.currentQty }}</span>
+              <span class="ov-kv__value">{{ totalQty }}</span>
             </div>
-            <div class="ov-kv"><span class="ov-kv__label">Reserved Quantity:</span><span class="ov-kv__value">{{ item.reserved }}</span></div>
-            <div class="ov-kv"><span class="ov-kv__label">Minimum Quantity:</span><span class="ov-kv__value">{{ item.minimum }}</span></div>
+            <div class="ov-kv"><span class="ov-kv__label">Reserved Quantity:</span><span class="ov-kv__value">0</span></div>
+            <div class="ov-kv"><span class="ov-kv__label">Minimum Quantity:</span><span class="ov-kv__value">{{ minQty }}</span></div>
             <div class="ov-kv">
               <span class="ov-kv__label">Issuance Cost:</span>
-              <span class="ov-kv__value">{{ item.issuanceCost }}</span>
+              <span class="ov-kv__value">{{ totalCost }}</span>
             </div>
             <div class="ov-kv">
               <span class="ov-kv__label">Last Purchased Price:</span>
-              <span class="ov-kv__value">{{ item.lastPurchasedPrice }}</span>
+              <span class="ov-kv__value">{{ item.purchase_date | date:'dd/MM/yyyy'  }}</span>
             </div>
             <div class="ov-kv"><span class="ov-kv__label">Cost Type:</span><span class="ov-kv__value">{{ item.costType }}</span></div>
           </div>
@@ -122,10 +122,10 @@
           <div class="ov-detail-panel__body">
             <div class="ov-kv">
               <span class="ov-kv__label">Last Purchased Date:</span>
-              <span class="ov-kv__value">{{ item.lastPurchasedDate }}</span>
+              <span class="ov-kv__value">{{ item.purchase_date| date:'dd/MM/yyyy' }}</span>
             </div>
-            <div class="ov-kv"><span class="ov-kv__label">Created:</span><span class="ov-kv__value">{{ item.created }}</span></div>
-            <div class="ov-kv"><span class="ov-kv__label">Modified:</span><span class="ov-kv__value">{{ item.modified }}</span></div>
+            <div class="ov-kv"><span class="ov-kv__label">Created:</span><span class="ov-kv__value">{{ item.created_date | date:'dd/MM/yyyy' }}</span></div>
+            <div class="ov-kv"><span class="ov-kv__label">Modified:</span><span class="ov-kv__value">{{ item.modified_date | date:'dd/MM/yyyy' }}</span></div>
           </div>
         </div>
 
@@ -164,31 +164,31 @@
           <div class="idetail__kpi-row">
             <article class="idetail__kpi idetail__kpi--dual">
               <div class="idetail__kpi-cell">
-                <a class="idetail__kpi-value idetail__link" [routerLink]="['/facility/inventory/storerooms', '563']">{{ item.storeroom }}</a>
+                <a class="idetail__kpi-value idetail__link" [routerLink]="['/facility/inventory/storerooms', '563']">{{ item.store_name }}</a>
                 <span class="idetail__kpi-meta">Storeroom</span>
               </div>
               <div class="idetail__kpi-cell">
-                <strong class="idetail__kpi-value">{{ item.lastPurchasedDate }}</strong>
+                <strong class="idetail__kpi-value">{{ item.purchase_date | date:'dd/MM/yyyy' }}</strong>
                 <span class="idetail__kpi-meta">Last Purchased</span>
               </div>
             </article>
             <article class="idetail__kpi idetail__kpi--dual">
               <div class="idetail__kpi-cell">
-                <strong class="idetail__kpi-value">{{ item.availableQty }}</strong>
+                <strong class="idetail__kpi-value">{{ totalQty }}</strong>
                 <span class="idetail__kpi-meta">Available Quantity</span>
               </div>
               <div class="idetail__kpi-cell">
-                <strong class="idetail__kpi-value">{{ item.currentQty }}</strong>
+                <strong class="idetail__kpi-value">{{ totalQty }}</strong>
                 <span class="idetail__kpi-meta">Current Quantity</span>
               </div>
             </article>
             <article class="idetail__kpi idetail__kpi--dual">
               <div class="idetail__kpi-cell">
-                <strong class="idetail__kpi-value">{{ item.reserved }}</strong>
+                <strong class="idetail__kpi-value">0</strong>
                 <span class="idetail__kpi-meta">Reserved Quantity</span>
               </div>
               <div class="idetail__kpi-cell">
-                <strong class="idetail__kpi-value">{{ item.minimum }}</strong>
+                <strong class="idetail__kpi-value">{{ minQty }}</strong>
                 <span class="idetail__kpi-meta">Minimum Quantity</span>
               </div>
             </article>

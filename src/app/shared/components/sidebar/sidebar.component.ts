@@ -210,7 +210,7 @@ export class SidebarComponent {
           //this.menuItems = this.reorderFacilityChildren(this.menuItems);
         }
 
-        this.menuItems = this.ensureInventoryMenu(this.menuItems);
+      //  this.menuItems = this.ensureInventoryMenu(this.menuItems);
         this.menuItems = this.ensureVisitorsMenu(this.menuItems);
        // this.menuItems = this.ensurePropertyListingsMenu(this.menuItems);
         this.menuItems = this.ensureMoreMenuDefaults(this.menuItems);

@@ -209,7 +209,7 @@
         <div class="wo-v3-next">
           <span class="wo-v3-next__label">{{ primaryActionLabel }}</span>
           <!-- Resolved -->
-          <button *ngIf="workOrderDetails.closingStatus === 'Supervisor Approved' && workOrderDetails.statusid === 207" type="button" class="wo-v3-btn wo-v3-btn--primary"   (click)="openStatusUpdateModal(2)">
+          <button *ngIf="workOrderDetails.closingStatus === 'Tenant Approved' && workOrderDetails.statusid === 207" type="button" class="wo-v3-btn wo-v3-btn--primary"   (click)="openStatusUpdateModal(2)">
             <img src="assets/images/work-order-detail/v3/users.svg" alt="" width="18" height="18" />
             Close Work Order
           </button>  
@@ -219,9 +219,9 @@
         <div class="wo-v3-next">
           <span class="wo-v3-next__label">{{ primaryActionLabel }}</span>
           <!-- Resolved -->
-          <button *ngIf="workOrderDetails.closingStatus === 'Closed' && workOrderDetails.statusid === 207" type="button" class="wo-v3-btn wo-v3-btn--primary"   (click)="openFeedbackModal($event)">
+          <button *ngIf="workOrderDetails.closingStatus === 'Supervisor Approved' && workOrderDetails.statusid === 207" type="button" class="wo-v3-btn wo-v3-btn--primary"   (click)="openFeedbackModal($event)">
             <img src="assets/images/work-order-detail/v3/users.svg" alt="" width="18" height="18" />
-           Feedback
+             Close Work Order
           </button>  
         </div> 
       </div>
@@ -801,6 +801,7 @@ class="mt-4"
       <h2 id="wo-assign-modal-title" class="wo-v3-modal__title">{{startWorkForm.currentModel==2 ? 'Closed' :
       startWorkForm.currentModel==3 ? 'Re-Open' :
       startWorkForm.currentModel== 4 ? 'Pause' :
+      startWorkForm.currentModel== 5 ? 'Resume' :
       startWorkForm.currentModel==1 ? 'Approve' : 'Reject'}} Comments</h2>  
     </div>
     <div class="wo-v3-modal__divider"></div>
@@ -952,8 +953,8 @@ class="mt-4"
                   <span class="wo-v3-details-field__value">{{ workOrderDetails.teamKind || teamTypeLabel }}</span>
                 </div>
                 <div class="wo-v3-details-field">
-                  <span class="wo-v3-details-field__label">Watchman</span>
-                  <span class="wo-v3-details-field__value" [class.is-empty]="dash(workOrderDetails.watchman) === '—'">{{ dash(workOrderDetails.watchman) }}</span>
+                  <span class="wo-v3-details-field__label">Current Status</span>
+                  <span class="wo-v3-details-field__value" [class.is-empty]="dash(workOrderDetails.closingStatus) === '—'">{{ workOrderDetails.closingStatus }}</span>
                 </div>
                 <div class="wo-v3-details-field">
                   <span class="wo-v3-details-field__label">Supervisor</span>
@@ -1025,7 +1026,7 @@ class="mt-4"
                 </div>
                 <div class="wo-v3-details-field">
                   <span class="wo-v3-details-field__label">Technician Assign Time</span>
-                  <span class="wo-v3-details-field__value is-empty">—</span>
+                  <span class="wo-v3-details-field__value is-empty">{{gettechnicianassigntime |  date:'hh:mm a'}}</span>
                 </div>
                 <div class="wo-v3-details-field">
                   <span class="wo-v3-details-field__label">Comments</span>
@@ -1101,11 +1102,11 @@ class="mt-4"
                 </div>
                 <div class="wo-v3-details-field">
                   <span class="wo-v3-details-field__label">Due Date</span>
-                  <span class="wo-v3-details-field__value">{{ dash(workOrderDetails.dueExact) }}</span>
+                  <span class="wo-v3-details-field__value">{{ dash(workOrderDetails.due_date) }}</span>
                 </div>
                 <div class="wo-v3-details-field">
                   <span class="wo-v3-details-field__label">Resolved Time</span>
-                  <span class="wo-v3-details-field__value">{{ dash(workOrderDetails.resolvedExact) }}</span>
+                  <span class="wo-v3-details-field__value">{{ getresolvetime | date:'MM-dd-yyyy' }}</span>
                 </div>
                 <div class="wo-v3-details-field">
                   <span class="wo-v3-details-field__label">SLA Policy</span>
@@ -1129,8 +1130,12 @@ class="mt-4"
             <div class="wo-v3-details-section__body">
               <div class="wo-v3-details-grid">
                 <div class="wo-v3-details-field">
+                  <span class="wo-v3-details-field__label">Inventory Request Id</span>
+                  <span class="wo-v3-details-field__value is-empty">{{ir_details?.request_id}}</span>
+                </div>
+                <div class="wo-v3-details-field">
                   <span class="wo-v3-details-field__label">IR Creation Time</span>
-                  <span class="wo-v3-details-field__value is-empty">—</span>
+                  <span class="wo-v3-details-field__value is-empty">{{ir_details?.requested_date | date:'MM-dd-yyyy hh:mm a'}}</span>
                 </div>
                 <div class="wo-v3-details-field">
                   <span class="wo-v3-details-field__label">FM Coordinator Approved Time</span>
@@ -1145,14 +1150,33 @@ class="mt-4"
                   <span class="wo-v3-details-field__value is-empty">—</span>
                 </div>
                 <div class="wo-v3-details-field">
+                  <span class="wo-v3-details-field__label">IR Requred Time</span>
+                  <span class="wo-v3-details-field__value is-empty">{{ir_details?.required_date |  date:'MM-dd-yyyy  hh:mm a'}}</span>
+                </div>
+                <div class="wo-v3-details-field">
                   <span class="wo-v3-details-field__label">IR Issue Time</span>
-                  <span class="wo-v3-details-field__value is-empty">—</span>
+                  <span class="wo-v3-details-field__value is-empty">-</span>
                 </div>
                 <div class="wo-v3-details-field">
                   <span class="wo-v3-details-field__label">Sign &amp; Acknowledge Materials Received</span>
                   <span class="wo-v3-details-chip wo-v3-details-chip--warn">{{ workOrderDetails.materialsAck || 'Not Signed' }}</span>
                 </div>
               </div>
+              <div class="wo-v3-details-grid">
+                <article class="wo-v3-comment" *ngFor="let row of getIRApprovals()">
+                  <span class="wo-avatar">{{ initials(row.approval_user) }}</span>
+                  <div class="wo-v3-comment__body">
+                    <div class="wo-v3-comment__meta">
+                      <strong>{{ row.approval_user }}</strong>
+                      <span>{{ row.status }}</span>   
+                    </div>
+                    <p class="wo-v3-comment__text">Requested on:{{ row.created_date | date:'MM-dd-yyyy hh:mm a' }} </p>
+                      <p class="wo-v3-comment__text"> 
+                        Approved on:{{ row.modified_date | date:'MM-dd-yyyy hh:mm a' }}</p>
+                  </div>
+                </article>
+              </div>
+
             </div>
           </section>
         </div>
@@ -1262,7 +1286,7 @@ class="mt-4"
         <div class="wo-v3-modal__divider"></div>
         <div class="wo-v3-item-toolbar">
           <p class="wo-v3-item-toolbar__count">{{ itemRecordCountLabel }}</p>
-          <div class="wo-v3-item-pager">
+          <!-- <div class="wo-v3-item-pager">
             <button type="button" class="wo-v3-item-pager__btn">‹</button>
             <button type="button" class="wo-v3-item-pager__btn is-active">1</button>
             <button type="button" class="wo-v3-item-pager__btn">2</button>
@@ -1271,7 +1295,7 @@ class="mt-4"
             <span class="wo-v3-item-pager__ellipsis">…</span>
             <button type="button" class="wo-v3-item-pager__btn">771</button>
             <button type="button" class="wo-v3-item-pager__btn">›</button>
-          </div>
+          </div> -->
           <button type="button" class="wo-v3-item-filter" aria-label="Filter">
             <img src="assets/images/work-order-detail/v3/filter.svg" alt="" width="16" height="16" />
           </button>
@@ -1298,7 +1322,7 @@ class="mt-4"
             <span class="wo-v3-item-table__id"><a href="javascript:void(0)">{{ row.code }}</a></span>
             <span class="wo-v3-item-table__name">{{ row.name }}</span>
             <span class="wo-v3-item-table__desc" [class.is-empty]="row.description === '—'">{{ row.description }}</span>
-            <span class="wo-v3-item-table__cat">{{ row.category }}</span>
+            <span class="wo-v3-item-table__cat">{{ row.category_name }}</span>
             <span class="wo-v3-item-table__qty" [class.is-empty]="row.qty === '—'">{{ row.qty }}</span>
           </button>
         </div>
@@ -1352,23 +1376,15 @@ class="mt-4"
           </label>
           <label class="wo-v3-modal__field">
             <span class="wo-v3-modal__label wo-v3-modal__label--sm">Storeroom</span>
-            <div class="wo-v3-modal__select wo-v3-modal__select--task wo-v3-modal__select--grow">
-              <select class="wo-v3-modal__input wo-v3-modal__input--bare" [(ngModel)]="addItemForm.storeroom">
-                <option value="">Select an option</option>
-                <option *ngFor="let room of storeroomOptions" [ngValue]="room">{{ room }}</option>
-              </select>
-              <img src="assets/images/work-order-detail/v3/chevron-down.svg" alt="" width="14" height="14" />
-              <span class="wo-v3-modal__search-slot" aria-hidden="true">
-                <img src="assets/images/work-order-detail/v3/search.svg" alt="" width="15" height="15" />
-              </span>
-            </div>
+            <input class="wo-v3-modal__input wo-v3-modal__input--task" type="text"  
+            placeholder="" [(ngModel)]="addItemForm.storeroom" /> 
           </label>
           <label class="wo-v3-modal__field" *ngIf="planDetailKind === 'Items'">
             <span class="wo-v3-modal__label wo-v3-modal__label--sm">Unit Price</span>
             <div class="wo-v3-modal__select wo-v3-modal__select--task wo-v3-modal__select--grow">
               <input class="wo-v3-modal__input wo-v3-modal__input--bare" type="text" inputmode="decimal"
                 [(ngModel)]="addItemForm.unitPrice" />
-              <span class="wo-v3-modal__suffix">AED</span>
+              <span class="wo-v3-modal__suffix">{{currentUser?.currencyCode}}</span>
             </div>
           </label>
         </div>
@@ -1395,7 +1411,7 @@ class="mt-4"
             <div class="wo-v3-modal__select wo-v3-modal__select--task wo-v3-modal__select--grow">
               <input class="wo-v3-modal__input wo-v3-modal__input--bare" type="text" inputmode="decimal"
                 placeholder="Enter amount" [(ngModel)]="addItemForm.unitPrice" />
-              <span class="wo-v3-modal__suffix">AED</span>
+              <span class="wo-v3-modal__suffix">{{currentUser?.currencyCode}}</span>
             </div>
           </label>
           <div class="wo-v3-modal__field">
@@ -1469,14 +1485,14 @@ class="mt-4"
               <div class="wo-v3-modal__select wo-v3-modal__select--task wo-v3-modal__select--grow wo-v3-modal__select--locked">
                 <input class="wo-v3-modal__input wo-v3-modal__input--bare" type="text" inputmode="decimal"
                   [(ngModel)]="addItemForm.ratePerHour" />
-                <span class="wo-v3-modal__suffix">AED</span>
+                <span class="wo-v3-modal__suffix">{{currentUser?.currencyCode}}</span>
               </div>
             </label>
             <label class="wo-v3-modal__field">
               <span class="wo-v3-modal__label wo-v3-modal__label--sm">Total Amount <em>*</em></span>
               <div class="wo-v3-modal__select wo-v3-modal__select--task wo-v3-modal__select--grow wo-v3-modal__select--locked">
                 <input class="wo-v3-modal__input wo-v3-modal__input--bare" type="text" [value]="laborTotalAmountDisplay" readonly />
-                <span class="wo-v3-modal__suffix">AED</span>
+                <span class="wo-v3-modal__suffix">{{currentUser?.currencyCode}}</span>
               </div>
             </label>
           </div>
@@ -1498,7 +1514,7 @@ class="mt-4"
             <label class="wo-v3-modal__field">
               <span class="wo-v3-modal__label wo-v3-modal__label--sm">Unit Price <em>*</em></span>
               <div class="wo-v3-modal__select wo-v3-modal__select--task wo-v3-modal__select--grow wo-v3-modal__select--prefix">
-                <span class="wo-v3-modal__prefix">AED</span>
+                <span class="wo-v3-modal__prefix">{{currentUser?.currencyCode}}</span>
                 <input class="wo-v3-modal__input wo-v3-modal__input--bare" type="text" inputmode="decimal"
                   [(ngModel)]="addItemForm.unitPrice" />
               </div>
@@ -1523,7 +1539,7 @@ class="mt-4"
             <label class="wo-v3-modal__field">
               <span class="wo-v3-modal__label wo-v3-modal__label--sm">Total Cost</span>
               <div class="wo-v3-modal__select wo-v3-modal__select--task wo-v3-modal__select--grow wo-v3-modal__select--locked wo-v3-modal__select--prefix">
-                <span class="wo-v3-modal__prefix">AED</span>
+                <span class="wo-v3-modal__prefix">{{currentUser?.currencyCode}}</span>
                 <input class="wo-v3-modal__input wo-v3-modal__input--bare" type="text" [value]="miscTotalCostDisplay" readonly />
               </div>
             </label>
@@ -1584,6 +1600,7 @@ class="mt-4"
       <button type="button" *ngFor="let tab of tabs" (click)="setActiveTab(tab)"
         class="wo-v3-tabs__btn" [class.is-active]="activeTab === tab" role="tab"
         [attr.aria-selected]="activeTab === tab">{{ tab }}</button>
+ 
     </div>
 
     <!-- SUMMARY -->
@@ -1637,8 +1654,8 @@ class="mt-4"
                 <span class="wo-v3-field__value">{{ teamTypeLabel }}</span>
               </div>
               <div class="wo-v3-field">
-                <span class="wo-v3-field__label">Watchman</span>
-                <span class="wo-v3-field__value">{{ workOrderDetails.watchman || '—' }}</span>
+                <span class="wo-v3-field__label">Internal Status</span>
+                <span class="wo-v3-field__value">{{ workOrderDetails.closingStatus || '—' }}</span>
               </div>
               <div class="wo-v3-field">
                 <span class="wo-v3-field__label">Work order type</span>
@@ -1927,9 +1944,10 @@ class="mt-4"
             </div>
             <div class="wo-v3-action-card__row">
               <span>Next action</span> 
-              <strong *ngIf="workOrderDetails.closingStatus=='Supervisor Approved'"> Helpdesk Action  -> Work order is resolved waiting for helpdesk team for closure</strong>
+              <strong *ngIf="workOrderDetails.closingStatus=='Tenant Approved'"> Helpdesk Action  -> Work order is resolved waiting for helpdesk team for closure</strong>
+              <strong *ngIf="workOrderDetails.closingStatus=='Supervisor Approved'"> Tenant Action  -> The work order has been resolved and approved by the supervisor. It is now awaiting tenant closure.</strong>
               <strong *ngIf="workOrderDetails.closingStatus=='Resolved'"> Supervisor Action  -> Work order is resolved waiting for supervisor approval</strong>
-              <strong *ngIf="workOrderDetails.closingStatus=='Closed'"> Tenant Action  -> Work order is resolved waiting for Tenant Feedback</strong>
+              <!-- <strong *ngIf="workOrderDetails.closingStatus=='Closed'">  Work order is closed.k</strong> -->
             </div>
             <div class="wo-v3-action-card__row">
               <span>Since</span>
@@ -1940,11 +1958,12 @@ class="mt-4"
               <strong>Due {{ workOrderDetails.due_date || '—' }}</strong>
             </div>
             <div class="wo-v3-action-card__btns"> 
-              <button type="button" *ngIf="workOrderDetails.closingStatus=='Closed' && currentUser?.roleCode=='T'" class="wo-v3-btn wo-v3-btn--primary wo-v3-btn--sm wo-v3-action-card__resolve" (click)="openFeedbackModal($event)">Feedback</button>
+              <!-- <button type="button" *ngIf="workOrderDetails.closingStatus=='Closed' && currentUser?.roleCode=='T'" class="wo-v3-btn wo-v3-btn--primary wo-v3-btn--sm wo-v3-action-card__resolve" (click)="openFeedbackModal($event)">Feedback</button> -->
               <button type="button" *ngIf="workOrderDetails.closingStatus=='Resolved' && currentUser?.roleCode=='M'" class="wo-v3-btn wo-v3-btn--primary wo-v3-btn--sm wo-v3-action-card__resolve" (click)="openStatusUpdateModal(1)">Approve</button>
               <button type="button" *ngIf="workOrderDetails.closingStatus=='Resolved' && currentUser?.roleCode=='M'" class="wo-v3-btn wo-v3-btn--sm" (click)="openStatusUpdateModal(0)">Reject</button>
-              <button type="button" *ngIf="currentUser?.roleCode=='H' && workOrderDetails.closingStatus === 'Supervisor Approved'" class="wo-v3-btn wo-v3-btn--primary wo-v3-btn--sm wo-v3-action-card__resolve" (click)="openStatusUpdateModal(2)">Close</button>
-              <button type="button" *ngIf="workOrderDetails.closingStatus=='Supervisor Approved' && currentUser?.roleCode=='H'" class="wo-v3-btn wo-v3-btn--sm" (click)="openStatusUpdateModal(3)">Re-Open</button>
+              <button type="button" *ngIf="currentUser?.roleCode=='H' && workOrderDetails.closingStatus === 'Tenant Approved'" class="wo-v3-btn wo-v3-btn--primary wo-v3-btn--sm wo-v3-action-card__resolve" (click)="openStatusUpdateModal(2)">Close</button>
+              <button type="button" *ngIf="workOrderDetails.closingStatus=='Tenant Approved' && currentUser?.roleCode=='H'" class="wo-v3-btn wo-v3-btn--sm" (click)="openStatusUpdateModal(3)">Re-Open</button>
+              <button type="button" *ngIf="workOrderDetails.closingStatus=='Supervisor Approved' && currentUser?.roleCode=='T'" class="wo-v3-btn wo-v3-btn--primary wo-v3-btn--sm wo-v3-action-card__resolve" (click)="openFeedbackModal($event)">Close Work Order</button>
             </div>
           </section>
 
@@ -2107,20 +2126,20 @@ class="mt-4"
             <div class="wo-v3-card__head">
               <div class="wo-v3-card__title-row">
                 <img src="assets/images/work-order-detail/v3/wallet.svg" alt="" width="18" height="18" />
-                <h2 class="wo-v3-card__title">Cost (AED)</h2>
+                <h2 class="wo-v3-card__title">Cost ({{currentUser?.currencyCode}})</h2>
               </div>
             </div>
             <div class="wo-v3-cost-row">
               <div>
                 <span class="wo-v3-field__label">Maintenance cost</span>
-                <strong>{{ formatMoney(costTotals.total) }}</strong>
+                <strong>{{ wo_total_amount }}</strong>
               </div>
               <button type="button" class="wo-v3-link" (click)="setActiveTab('Financial')">View details</button>
             </div>
             <div class="wo-v3-cost-row">
               <div>
                 <span class="wo-v3-field__label">Estimated cost</span>
-                <strong>0.00</strong>
+                <strong>{{wo_total_amount}}</strong>
               </div>
               <button type="button" class="wo-v3-link" (click)="setActiveTab('Financial')">View details</button>
             </div>
@@ -2202,8 +2221,14 @@ class="mt-4"
             <button type="button" class="wo-v3-plans-tabs__btn" *ngFor="let sub of plansSubTabs"
               [class.is-active]="plansSubTab === sub" (click)="setPlansSubTab(sub)">{{ sub }}</button>
           </div>
-          <div class="wo-v3-plans__ir" (click)="$event.stopPropagation()">
-            <button type="button" class="wo-v3-btn wo-v3-btn--sm" (click)="showInventoryMenu = !showInventoryMenu">
+          <div class="wo-v3-actuals__actions" (click)="$event.stopPropagation()">
+            <button type="button" class="wo-v3-btn wo-v3-btn--primary wo-v3-btn--sm" (click)="onPlansEmptyCta($event)">
+              + {{ plansEmptyCta }}
+            </button>
+            
+            <button type="button" class="wo-v3-btn wo-v3-btn--sm  wo-v3-btn--ghost" (click)="updatelineItems()">Update Line Items</button>
+       
+            <button type="button" class="wo-v3-btn wo-v3-btn--sm  wo-v3-btn--sm" (click)="showInventoryMenu = !showInventoryMenu">
               Inventory Request
               <img src="assets/images/work-order-detail/v3/chevron-down.svg" alt="" width="14" height="14" />
             </button>
@@ -2224,6 +2249,7 @@ class="mt-4"
                 <th>Description</th>
                 <th>Category</th>
                 <th class="is-right">Qty</th>
+                <th class="is-right">Total Cost {{currentUser?.currencyCode}}</th>
               </tr>
             </thead>
             <tbody>
@@ -2231,11 +2257,16 @@ class="mt-4"
                 <td><a href="javascript:void(0)">{{ row.id }}</a></td>
                 <td>{{ row.name }}</td>
                 <td [class.is-empty]="row.description === '—'">{{ row.description }}</td>
-                <td>{{ row.category }}</td>
+                <td>{{ row.category_name }}</td>
                 <td class="is-right" [class.is-empty]="row.qty === '—'">{{ row.qty }}</td>
+                <td class="is-right" [class.is-empty]="row.totalCost === '—'">{{ row.totalCost }}</td>
               </tr>
             </tbody>
           </table>
+        </div>
+        <div class="wo-v3-actuals__total">
+          <span>{{ plansSubTab }}</span>
+          <strong>{{currentUser?.currencyCode}} {{ plansTotalAmount }}</strong>
         </div>
         <ng-template #plansEmpty>
           <div class="wo-v3-empty wo-v3-empty--tall">
@@ -2271,6 +2302,10 @@ class="mt-4"
                 <button type="button" (click)="onInventoryMenu('create', $event, 'Actuals')">Create Inventory Request</button>
               </div>
             </div>
+            
+              
+            <button type="button" class="wo-v3-btn wo-v3-btn--sm wo-v3-btn--primary" (click)="updatelineItems()">Update Line Items</button>
+       
             <button type="button" class="wo-v3-btn wo-v3-btn--sm" *ngIf="actualsSubTab === 'Items'" (click)="onReturnItems($event)">
               <img src="assets/images/work-order-detail/v3/arrow-back.svg" alt="" width="15" height="15" />
               Return Items
@@ -2321,8 +2356,8 @@ class="mt-4"
                     </span>
                   </td>
                   <td>{{ row.qty }}</td>
-                  <td>AED {{ row.unitPrice }}</td>
-                  <td>AED {{ row.total }}</td>
+                  <td>{{currentUser?.currencyCode}} {{ row.unitPrice }}</td>
+                  <td>{{currentUser?.currencyCode}} {{ row.total }}</td>
                 </tr>
               </tbody>
             </table>
@@ -2330,7 +2365,7 @@ class="mt-4"
 
           <div class="wo-v3-actuals__total">
             <span>{{ actualsTotalLabel }}</span>
-            <strong>AED {{ actualsTotalAmount }}</strong>
+            <strong>{{currentUser?.currencyCode}} {{ actualsTotalAmount }}</strong>
           </div>
         </div>
 
@@ -2773,19 +2808,20 @@ class="mt-4"
               [class.is-active]="historyFilter === f" (click)="setHistoryFilter(f)">{{ f }}</button>
           </div>
           <button type="button" class="wo-v3-history__select">
-            <img src="assets/images/work-order-detail/v3/user.svg" alt="" width="14" height="14" />
-            All users
-            <img src="assets/images/work-order-detail/v3/chevron-down.svg" alt="" width="12" height="12" />
+            <img src="assets/images/work-order-detail/v3/user.svg" alt="" width="14" height="14" /> 
+            <ng-select [items]="activities_users" bindValue="createdby" bindLabel="createdby" [(ngModel)]="activity_filter_user"
+            [placeholder]="'web.common.lblSelect' | translate" class="ov-select w-full" appendTo="body">
+          </ng-select> 
           </button>
           <button type="button" class="wo-v3-history__select">
             <img src="assets/images/work-order-detail/v3/calendar.svg" alt="" width="14" height="14" />
-            17 Nov 2026
+            {{workOrderDetails.original_date}}
             <img src="assets/images/work-order-detail/v3/chevron-down.svg" alt="" width="12" height="12" />
           </button>
         </div>
 
         <div class="wo-v3-history__day">
-          <span class="wo-v3-history__day-label">TUESDAY, 17 NOV 2026</span>
+          <span class="wo-v3-history__day-label">{{workOrderDetails.original_date}}</span>
           <span class="wo-v3-history__day-line"></span>
           <span class="wo-v3-history__day-tz">Dubai time (UTC+4)</span>
         </div>
@@ -2802,7 +2838,7 @@ class="mt-4"
             </div>
             <div class="wo-v3-audit__event">
               <span class="wo-v3-audit__avatar">{{ initials(ev.createdby) }}</span>
-              <span class="wo-v3-audit__who">{{ ev.createdby }}</span>
+              <span class="wo-v3-audit__who">{{ ev.createdby }} - {{ev.role_name}}</span>
               <span class="wo-v3-audit__action">{{ ev.action }}</span>
               <span class="wo-v3-audit__colon" *ngIf="ev.from_status || ev.to || ev.new_status">:</span>
               <span class="wo-v3-audit__value" *ngIf="ev.from_status">{{ ev.from_status }}</span>

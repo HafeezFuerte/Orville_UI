@@ -62,8 +62,7 @@ export enum ScreenId {
   WorkOrders = 29,
   Quotations = 13,
   PreventiveMaintenance = 35,
-  Assets = 69,
-  Inventory = 80,
+  Assets = 69, 
   PurchaseOrders = 41,
 
   // Helpdesk & Tickets
@@ -84,6 +83,19 @@ export enum ScreenId {
   Inspection = 22,
   InspectionList = 22,
   TemplateList = 18,
+
+   // Inventory
+   Inventory = 45,
+   StoreRooms = 45,
+   ItemTypes = 46,
+   items = 40,
+   ToolTypes = 47,
+   Tools = 48,
+   InventoryRequests = 49,
+   Services = 50,
+   Itemtransactions = 51,
+   Tooltransactions = 53,
+   Stocktransfer = 55,
 
   // Centers & Logs
   Reports = 11,

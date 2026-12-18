@@ -40,11 +40,12 @@
         type="button"
         class="ir-tab"
         *ngFor="let tab of tabs"
-        [class.is-active]="activeTab === tab.key"
-        (click)="activeTab = tab.key">
-        {{ tab.label }}
-        <span class="ir-tab__count">{{ tab.count }}</span>
-      </button>
+        [class.is-active]="activeTab === tab.id"
+        (click)="onTabChange(tab)">
+        {{ tab.name }}
+        <span class="ir-tab__count">{{ tab.cnt }}</span>
+      </button> 
+
     </div>
 
     <div class="ir-filters">
@@ -97,38 +98,37 @@
 
       <div
         class="ir-table__row ir-table__row--clickable"
-        *ngFor="let row of filteredRows"
-        [class.is-selected]="isSelected(row.id)"
-        (click)="openDetail(row.id)">
+        *ngFor="let row of rows"
+        [class.is-selected]="isSelected(row.code)" >
         <div class="ir-col ir-col--check">
           <input
             type="checkbox"
             class="form-checkbox h-4 w-4 rounded border-defaultborder text-primary"
-            [checked]="isSelected(row.id)"
+            [checked]="isSelected(row.code)"
             (click)="$event.stopPropagation()"
-            (change)="toggleRow(row.id)"
-            [attr.aria-label]="'Select ' + row.id" />
+            (change)="toggleRow(row.code)"
+            [attr.aria-label]="'Select ' + row.code" />
         </div>
         <div class="ir-col ir-col--id">
-          <a href="javascript:void(0)" (click)="$event.stopPropagation(); openDetail(row.id)">{{ row.id }}</a>
+          <a href="javascript:void(0)" (click)="$event.stopPropagation(); openDetail(row.code)">{{ row.request_id }}</a>
         </div>
         <div class="ir-col ir-col--name">
-          <strong role="link" tabindex="0" (click)="$event.stopPropagation(); openDetail(row.id)">{{ row.name }}</strong>
-          <span>{{ row.subtitle }}</span>
+          <strong role="link" tabindex="0" (click)="$event.stopPropagation(); openDetail(row.code)">{{ row.name }}</strong>
+          <span>{{ row.title }}</span>
         </div>
         <div class="ir-col ir-col--wo">
-          <a href="javascript:void(0)">{{ row.workOrder }}</a>
+          <a href="javascript:void(0)" [routerLink]="['/facility/work-orders', row.workorder_code]">#{{ row.workorder_code }}</a>
         </div>
-        <div class="ir-col ir-col--store">{{ row.storeroom }}</div>
+        <div class="ir-col ir-col--store">{{ row.store_name }}</div>
         <div class="ir-col ir-col--by">
-          <span class="ir-avatar">{{ row.initials }}</span>
-          {{ row.requestedBy }}
+          <span class="ir-avatar">{{ getInitials(row.requestedby) }}</span>
+          {{ row.requestedby }}
         </div>
         <div class="ir-col ir-col--dates">
-          <strong>{{ row.requestedOn }}</strong>
-          <span [class.is-urgent]="row.neededUrgent">{{ row.neededOn }}</span>
+          <strong>{{ row.created_date|  date:'MM-dd-yyyy' }}</strong>
+          <span [class.is-urgent]="row.neededUrgent">{{ row.required_date|  date:'MM-dd-yyyy' }}</span>
         </div>
-        <div class="ir-col ir-col--items">{{ row.itemsLabel }}</div>
+        <div class="ir-col ir-col--items">{{ row.items_cnt }}</div>
         <div class="ir-col ir-col--status">
           <span class="ir-status" [ngClass]="statusClass(row.status)">
             <i></i>{{ row.status }}
@@ -143,12 +143,21 @@
     </div>
 
     <div class="ir-foot">
+      
+    <app-ov-paginator
+    [totalRecords]="totalRecords"
+    [pageSize]="pageSize"
+    [pageIndex]="pageNo"
+    [pageSizeOptions]="pageSizeOptions"
+    (pageChange)="onPaginatorChange($event)">
+  </app-ov-paginator>
+<!--   
       <p>Showing 1-{{ filteredRows.length }} of 24 requests</p>
       <div class="ir-pager">
         <button type="button" class="ir-page is-active">1</button>
         <button type="button" class="ir-page">2</button>
         <button type="button" class="ir-page">3</button>
-      </div>
+      </div> -->
     </div>
   </section>
 </div>

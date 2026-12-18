@@ -37,14 +37,26 @@
               <input type="text" class="ov-input" [(ngModel)]="partNumber" name="partNumber" placeholder="Enter part number" />
             </div>
             <div>
+              <label class="ov-label">Item Type <span class="text-danger">*</span></label>
+              <ng-select [items]="itemTypeOptions" bindValue="code" bindLabel="name"  [(ngModel)]="item_type" name="selectedCategory"
+                placeholder="Select Item type" class="ov-select w-full" appendTo="body">
+              </ng-select>
+            </div>
+            <div>
+              <label class="ov-label">Store Room<span class="text-danger">*</span></label>
+              <ng-select [items]="storeRoomOptions" bindValue="code" bindLabel="name"  [(ngModel)]="store_room" name="selectedSubcategory"
+                placeholder="Select Store Room" class="ov-select w-full" appendTo="body">
+              </ng-select>
+            </div>
+            <div>
               <label class="ov-label">Category <span class="text-danger">*</span></label>
-              <ng-select [items]="categories" [(ngModel)]="selectedCategory" name="selectedCategory"
+              <ng-select [items]="categories" bindValue="id" bindLabel="name" (change)="onCategoryChanged($event)" [(ngModel)]="selectedCategory" name="selectedCategory"
                 placeholder="Select category" class="ov-select w-full" appendTo="body">
               </ng-select>
             </div>
             <div>
               <label class="ov-label">Subcategory</label>
-              <ng-select [items]="subcategories" [(ngModel)]="selectedSubcategory" name="selectedSubcategory"
+              <ng-select [items]="subcategories" bindValue="id" bindLabel="name"  [(ngModel)]="selectedSubcategory" name="selectedSubcategory"
                 placeholder="Select subcategory" class="ov-select w-full" appendTo="body">
               </ng-select>
             </div>
@@ -68,14 +80,14 @@
               <label class="ov-label">Placed Date <span class="text-danger">*</span></label>
               <div class="inv-date">
                 <img src="assets/images/work-orders/calendar-week.svg" alt="" width="14" height="14" class="inv-date__icon" />
-                <input type="text" class="ov-input inv-date__input" [(ngModel)]="placedDate" name="placedDate" placeholder="DD/MM/YYYY" />
+                <input type="text" appFlowbiteDatepicker class="ov-input inv-date__input" [(ngModel)]="placedDate" name="placedDate" placeholder="DD/MM/YYYY" />
               </div>
             </div>
             <div>
               <label class="ov-label">Expiration Date</label>
               <div class="inv-date">
                 <img src="assets/images/work-orders/calendar-week.svg" alt="" width="14" height="14" class="inv-date__icon" />
-                <input type="text" class="ov-input inv-date__input" [(ngModel)]="expirationDate" name="expirationDate" placeholder="DD/MM/YYYY" />
+                <input type="text" appFlowbiteDatepicker class="ov-input inv-date__input" [(ngModel)]="expirationDate" name="expirationDate" placeholder="DD/MM/YYYY" />
               </div>
             </div>
           </div>
@@ -126,19 +138,13 @@
             </div>
             <div class="grid grid-cols-1 gap-4 sm:grid-cols-2">
               <div>
-                <label class="ov-label">Location</label>
-                <ng-select [items]="properties" [(ngModel)]="line.location" name="location_{{i}}"
-                  bindLabel="name" bindValue="code" (change)="onPropertyChange(i)"
-                  placeholder="Select Property" class="ov-select w-full" appendTo="body">
-                </ng-select>
+                <label class="ov-label">Location</label> 
+                <input type="text" class="ov-input" [(ngModel)]="line.location" name="location_{{i}}" [placeholder]="'web.common.lblEnter' | translate" />
               </div>
               <div>
                 <label class="ov-label">Area</label>
-                <ng-select [items]="units" [(ngModel)]="line.area" name="area_{{i}}"
-                  bindLabel="name" bindValue="code"
-                  placeholder="Select Unit" class="ov-select w-full" appendTo="body">
-                </ng-select>
-              </div>
+                <input type="text" class="ov-input" [(ngModel)]="line.area" name="area_{{i}}" [placeholder]="'web.common.lblEnter' | translate" />
+                 </div>
               <div>
                 <label class="ov-label">Barcode</label>
                 <input type="text" class="ov-input" [(ngModel)]="line.barcode" name="barcode_{{i}}" [placeholder]="'web.common.lblEnter' | translate" />
@@ -152,11 +158,11 @@
               </div>
               <div>
                 <label class="ov-label">Available Quantity</label>
-                <input type="text" class="ov-input" [(ngModel)]="line.availableQty" name="availableQty_{{i}}" [placeholder]="'web.common.lblEnter' | translate" />
+                <input type="text" class="ov-input" [(ngModel)]="line.available_qty" name="availableQty_{{i}}" [placeholder]="'web.common.lblEnter' | translate" />
               </div>
               <div>
                 <label class="ov-label">Minimum Quantity</label>
-                <input type="text" class="ov-input" [(ngModel)]="line.minimumQty" name="minimumQty_{{i}}" [placeholder]="'web.common.lblEnter' | translate" />
+                <input type="text" class="ov-input" [(ngModel)]="line.min_qty" name="minimumQty_{{i}}" [placeholder]="'web.common.lblEnter' | translate" />
               </div>
             </div>
           </div>
@@ -197,14 +203,14 @@
             <span class="inv-toggle__label">Same for all inventory lines</span>
           </label>
 
-          <div class="inv-setting">
+          <!-- <div class="inv-setting">
             <label class="inv-toggle">
               <input type="checkbox" [(ngModel)]="costSameForAll" name="costSameForAll" />
               <span class="inv-toggle__track"><span class="inv-toggle__thumb"></span></span>
               <span class="inv-toggle__label">Same for all inventory lines</span>
             </label>
             <p class="inv-setting__hint">Enabling this will apply the cost from the first line to all subsequent lines.</p>
-          </div>
+          </div> -->
         </div>
       </div>
     </div>

@@ -8,7 +8,8 @@ import { ToastrService } from 'ngx-toastr';
 import { FileUploadComponent } from '../../../../shared/components/file-upload/file-upload.component';
 import { PortfolioService } from '../../../portfolio/services/portfolio.service';
 import { CommonService } from '../../../../services/common.service';
-
+import { FlowbiteDatepickerDirective } from '../../../../shared/directives/flowbite-datepicker.directive';
+import { FacilityService } from '../../facility.service';
 interface InventoryLineDraft {
   location: string;
   area: string;
@@ -21,7 +22,7 @@ interface InventoryLineDraft {
 @Component({
   selector: 'app-create-inventory',
   standalone: true,
-  imports: [CommonModule, FormsModule, RouterModule, NgSelectModule, FileUploadComponent, TranslateModule],
+  imports: [CommonModule,FlowbiteDatepickerDirective, FormsModule, RouterModule, NgSelectModule, FileUploadComponent, TranslateModule],
   templateUrl: './create-inventory.component.html',
   styleUrl: './create-inventory.component.scss'
 })
@@ -31,26 +32,30 @@ export class CreateInventoryComponent implements OnInit {
   private portfolioService = inject(PortfolioService);
   private commonService = inject(CommonService);
   private toastr = inject(ToastrService);
-
+  private facilityService=inject(FacilityService);
+  currentUser = this.commonService.getCurrentUser();
   properties: any[] = [];
   units: any[] = [];
   vendors: any[] = [];
-  categories = ['HVAC', 'Appliance', 'Furniture', 'Lighting', 'Plumbing'];
-  subcategories = ['Filter', 'Compressor', 'Bulb', 'Faucet', 'Pipe'];
+  categories :any =[];//= ['HVAC', 'Appliance', 'Furniture', 'Lighting', 'Plumbing'];
+  subcategories:any=[];
+  itemTypeOptions:any=[];
+  storeRoomOptions:any=[];
 
   itemName = '';
   partNumber = '';
   selectedCategory: string | null = null;
   selectedSubcategory: string | null = null;
   detail = '';
-
+  item_type='';
+  store_room='';
   placedDate = '';
   expirationDate = '';
   selectedVendor: string | null = null;
 
   attachments: File[] = [];
-  lines: InventoryLineDraft[] = [
-    { location: '', area: '', barcode: '', cost: '500.00', availableQty: '', minimumQty: '' }
+  lines: any= [
+    { location: '', area: '', barcode: '', cost: '0.00', available_qty: '', min_qty: '' }
   ];
 
   nonStockItem = true;
@@ -62,86 +67,39 @@ export class CreateInventoryComponent implements OnInit {
   isEdit = false;
   inventoryCode = '';
 
-  ngOnInit(): void {
-    this.loadProperties();
-    this.loadVendors();
-
-    this.route.queryParams.subscribe(params => {
-      const code = params['code'] || params['id'];
+  ngOnInit(): void { 
+    this.loadLookup(70,5,'vendors','');
+    this.loadLookup(2,31,'categories','');
+    this.loadLookup(70,11,'storeRoomOptions','');
+    this.loadLookup(70,13,'itemTypeOptions',''); 
+    this.route.paramMap.subscribe(params => {
+      const code = params.get('code');
       if (code) {
         this.isEdit = true;
         this.inventoryCode = code;
         this.loadInventoryDetails();
       }
     });
-  }
+  } 
 
-  loadProperties(): void {
-    const currentUser = this.commonService.getCurrentUser();
-    this.portfolioService.getMasterByType({
-      typeId: 11,
-      filterId: 0,
-      filterText: '',
-      filterText1: '',
-      userId: currentUser?.userId || 1,
-      clientId: currentUser?.clientId || "74BB6922",
-      companyId: currentUser?.companyId || 1
-    }).subscribe({
-      next: (res: any) => {
-        if (res && (res.statusCode == 200 || res.statusCode == '200') && res.objResult && res.objResult.table) {
-          this.properties = res.objResult.table.map((p: any) => ({
-            code: p.code || p.property_code || p.id,
-            name: p.name || p.property || p.code
-          }));
-        }
-      },
-      error: (err) => console.error('Error loading properties:', err)
-    });
+  onCategoryChanged(ev:any){
+    this.selectedSubcategory=null;
+    this.subcategories=[];
+    this.selectedCategory=ev.id;
+    if (this.selectedCategory) {
+      this.loadLookup(2, 59, 'subcategories',this.selectedCategory);
+    }
   }
-
-  loadUnitsForProperty(propertyCode: string): void {
-    const currentUser = this.commonService.getCurrentUser();
+  loadLookup(typeid:number,filterid:number,targetProperty : string,filterText:string ): void { 
     this.portfolioService.getMasterByType({
-      typeId: 3,
-      filterId: 0,
-      filterText: propertyCode,
-      filterText1: '',
-      userId: currentUser?.userId || 1,
-      clientId: currentUser?.clientId || "74BB6922",
-      companyId: currentUser?.companyId || 1
-    }).subscribe({
-      next: (res: any) => {
-        if (res && (res.statusCode == 200 || res.statusCode == '200') && res.objResult && res.objResult.table) {
-          this.units = res.objResult.table.map((u: any) => ({
-            code: u.code || u.unit_code || u.id,
-            name: `${u.unit_code || u.code} - ${u.unit_no || u.name}`
-          }));
-        }
-      },
-      error: (err) => console.error('Error loading units:', err)
-    });
-  }
-
-  loadVendors(): void {
-    const currentUser = this.commonService.getCurrentUser();
-    this.portfolioService.getMasterByType({
-      typeId: 70,
-      filterId: 5,
-      filterText: '',
-      filterText1: '',
-      userId: currentUser?.userId || 1,
-      clientId: currentUser?.clientId || "74BB6922",
-      companyId: currentUser?.companyId || 1
+      typeId: typeid,
+      filterId: filterid,
+      filterText: filterText,
+      filterText1: '', 
     }).subscribe({
       next: (res: any) => {
         if (res && res.objResult) {
-          const list = res.objResult.table || res.objResult.vendors || (Array.isArray(res.objResult) ? res.objResult : null) || Object.values(res.objResult).find((val: any) => Array.isArray(val)) || [];
-          if (Array.isArray(list)) {
-            this.vendors = list.map((v: any) => ({
-              code: v.code || v.id || v.user_code || '',
-              name: v.name || v.company_name || v.contact_name || v.lookup_name || v.full_name || v.user_name || v.code || '-'
-            }));
-          }
+          (this as any)[targetProperty] = res.objResult.table || [];  
         }
       },
       error: (err) => console.error('Error loading vendors:', err)
@@ -165,66 +123,30 @@ export class CreateInventoryComponent implements OnInit {
           
           this.itemName = detail.item_name || detail.itemName || detail.name || '';
           this.partNumber = detail.part_number || detail.part_no || detail.partNumber || '';
-          this.selectedCategory = detail.category || detail.category_name || null;
-          this.selectedSubcategory = detail.subcategory || detail.subcategory_name || null;
+          this.selectedCategory = detail.category_id || detail.category_name || null;
+          this.loadLookup(2, 59, 'subcategories',detail.category_id);
+          setTimeout(() => {
+            this.selectedSubcategory = detail.sub_category_id || detail.subcategory_name || null;
+          }, 500);
           this.detail = detail.notes || detail.detail || detail.description || '';
-          this.placedDate = this.formatDateForInput(detail.placed_date || detail.placedDate);
-          this.expirationDate = this.formatDateForInput(detail.expiry_date || detail.expiration);
+          this.placedDate = this.commonService.formatDateForInput(detail.purchase_date);
+          this.expirationDate = this.commonService.formatDateForInput(detail.expiry_date || detail.expiration);
           this.selectedVendor = detail.vendor_code || detail.vendor || null;
-
-          if (res.objResult.table1 || res.objResult.lines) {
-            const rawLines = res.objResult.table1 || res.objResult.lines || [];
-            this.lines = rawLines.map((l: any) => ({
-              location: l.property_code || l.property || '',
-              area: l.unit_code || l.unit || '',
-              barcode: l.barcode || '',
-              cost: String(l.cost || '0.00'),
-              availableQty: String(l.qty || l.available_qty || ''),
-              minimumQty: String(l.minimum_qty || l.minimumQty || '')
-            }));
-
-            if (this.lines.length > 0 && this.lines[0].location) {
-              this.loadUnitsForProperty(this.lines[0].location);
-            }
+          this.item_type=detail.item_type;
+          this.store_room=detail.store_room;
+          this.nonStockItem=detail.is_non_stock_item;
+          this.barcodeSameForAll=detail.is_same_for_all_items; 
+          if (detail.line_items) {
+            const rawLines = detail.line_items || [];
+            this.lines = JSON.parse(rawLines);
+ 
           }
         }
       },
       error: (err) => console.error('Error loading inventory details:', err)
     });
   }
-
-  formatDateForInput(dateStr: string): string {
-    if (!dateStr) return '';
-    try {
-      const dt = new Date(dateStr);
-      if (isNaN(dt.getTime())) return dateStr;
-      const d = String(dt.getDate()).padStart(2, '0');
-      const m = String(dt.getMonth() + 1).padStart(2, '0');
-      const y = dt.getFullYear();
-      return `${d}-${m}-${y}`;
-    } catch {
-      return dateStr;
-    }
-  }
-
-  parseInputDate(dateStr: string): string {
-    if (!dateStr) return new Date().toISOString();
-    const parts = dateStr.split('/');
-    if (parts.length === 3) {
-      const d = Number(parts[0]);
-      const m = Number(parts[1]) - 1;
-      const y = Number(parts[2]);
-      return new Date(y, m, d).toISOString();
-    }
-    return new Date(dateStr).toISOString();
-  }
-
-  onPropertyChange(index: number): void {
-    const propCode = this.lines[index].location;
-    if (propCode) {
-      this.loadUnitsForProperty(propCode);
-    }
-  }
+ 
 
   onFilesSelected(files: File[]): void {
     this.attachments = files;
@@ -237,8 +159,10 @@ export class CreateInventoryComponent implements OnInit {
   save(): void {
     const errors: string[] = [];
     if (!this.itemName.trim()) errors.push('Item Name is required.');
-    if (!this.lines.length || !this.lines[0].location) errors.push('Property is required.');
-    if (!this.lines[0].area) errors.push('Unit is required.');
+    if (!this.item_type.trim()) errors.push('Item Type is required.');
+    if (!this.store_room.trim()) errors.push('Store Name is required.');
+    if (!this.selectedCategory) errors.push('Category is required.');
+    if (!this.lines.length || !this.lines[0].location) errors.push('Location is required.'); 
 
     if (errors.length > 0) {
       this.toastr.error(errors.join('<br>'), 'Validation', {
@@ -249,35 +173,30 @@ export class CreateInventoryComponent implements OnInit {
       return;
     }
 
-    const firstLine = this.lines[0];
-    const currentUser = this.commonService.getCurrentUser();
+    const firstLine = this.lines[0]; 
     const request = {
-      userid: currentUser?.userId || 1,
-      company_id: currentUser?.companyId || 1,
-      clientId: currentUser?.clientId || '74BB6922',
+      userid: this.currentUser?.userId || 1,
+      company_id: this.currentUser?.companyId || 1,
+      clientId: this.currentUser?.clientId || '74BB6922',
       source: 'web',
       languageid: 1,
       code: this.inventoryCode || '',
-      entity: 'Unit',
-      entity_id: firstLine.area || '',
-      item_name: this.itemName,
-      location: firstLine.location || '',
-      expiry_date: this.expirationDate ? this.parseInputDate(this.expirationDate) : null,
-      qty: Number(firstLine.availableQty) || 1,
-      part_number: this.partNumber || '',
-      category: this.selectedCategory || '',
-      subcategory: this.selectedSubcategory || '',
+      entity: 'Inventory_Items',
+      entity_id: this.inventoryCode|| '',
+      item_type:this.item_type || '',
+      store_room:this.store_room || '',
+      item_name: this.itemName, 
+      part_no: this.partNumber, 
+      place_date:this.commonService.parseInputDate(this.placedDate) ,
+      expiry_date: this.expirationDate ? this.commonService.parseInputDate(this.expirationDate) : null, 
+      category_id: this.selectedCategory || '',
+      subcategory_id: this.selectedSubcategory || '',
+      is_non_stock_item:this.nonStockItem,
+      is_same_all_items:this.barcodeSameForAll,
       vendor_code: this.selectedVendor || '',
-      notes: this.detail || '',
+      details: this.detail || '',
       file_paths: '',
-      lines: this.lines.map(l => ({
-        property_code: l.location,
-        unit_code: l.area,
-        barcode: l.barcode,
-        cost: Number(l.cost) || 0,
-        qty: Number(l.availableQty) || 0,
-        minimum_qty: Number(l.minimumQty) || 0
-      }))
+      line_Items: this.lines 
     };
 
     const formData = new FormData();
@@ -286,34 +205,9 @@ export class CreateInventoryComponent implements OnInit {
       formData.append('file_paths', file);
     });
 
-    this.portfolioService.saveInventoryItem(formData).subscribe({
+    this.facilityService.saveInventoryItem(formData).subscribe({
       next: (res) => {
-        if (res && (res.statusCode === 200 || res.statusCode === '200' || res.isSuccess)) {
-          const codeKey = this.inventoryCode || res.objResult?.table?.[0]?.code || res.objResult?.code || '';
-          if (codeKey) {
-            const selectedProp = this.properties.find(p => p.code === firstLine.location);
-            const propName = selectedProp?.name || firstLine.location || '';
-            try {
-              localStorage.setItem(`inventory_extra_${codeKey}`, JSON.stringify({
-                itemName: this.itemName,
-                partNumber: this.partNumber,
-                category: this.selectedCategory,
-                subcategory: this.selectedSubcategory,
-                detail: this.detail,
-                placedDate: this.placedDate,
-                expirationDate: this.expirationDate,
-                vendor: this.selectedVendor,
-                locationCode: firstLine.location,
-                propertyName: propName,
-                locationName: propName,
-                cost: firstLine.cost,
-                availableQty: firstLine.availableQty,
-                minimumQty: firstLine.minimumQty
-              }));
-            } catch (e) {
-              console.error('Error saving inventory extra local storage:', e);
-            }
-          }
+        if (res && (res.statusCode === 200 || res.statusCode === '200' || res.isSuccess)) { 
 
           let msg = res.message || 'Inventory Item saved successfully';
           if (!msg || msg.trim() === 'LBL_SUCCESS' || msg.toUpperCase().includes('LBL_SUCCESS')) {
@@ -354,7 +248,7 @@ export class CreateInventoryComponent implements OnInit {
       this.lines = [{ location: '', area: '', barcode: '', cost: '', availableQty: '', minimumQty: '' }];
       return;
     }
-    this.lines = this.lines.filter((_, i) => i !== index);
+    this.lines = this.lines.filter((_:any, i:any) => i !== index);
   }
 
   trackByIndex(index: number): number {
