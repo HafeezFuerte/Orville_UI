@@ -31,6 +31,9 @@ export class FacilityService {
    saveInventoryItem(payload: any): Observable<any> { 
     return this.http.post(environment.apiurl+'api/Inventory/save_update_inventoryitem', payload, { headers: this.commonservice.updateHeaders() });
    }
+   saveStockTransfers(payload: any): Observable<any> { 
+      return this.http.post(environment.apiurl+'api/Inventory/save_stock_transfers', payload, { headers: this.commonservice.updateHeaders() });
+     }
    saveInventoryRequest(payload: any): Observable<any> { 
       return this.http.post(environment.apiurl+'api/Inventory/save_inventory_request', payload, { headers: this.commonservice.updateHeaders() });
      }

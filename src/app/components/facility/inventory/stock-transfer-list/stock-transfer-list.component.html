@@ -19,8 +19,8 @@
       </label>
       <div class="st-toolbar__right">
         <div class="st-filter-select">
-          <select [(ngModel)]="statusFilter">
-            <option *ngFor="let opt of statusOptions" [ngValue]="opt">{{ opt }}</option>
+          <select [(ngModel)]="statusFilter" (change)="filterStatus()">
+            <option *ngFor="let opt of statusOptions"  [ngValue]="opt.id">{{ opt.name }}</option>
           </select>
           <img src="assets/images/inventory-request/chevron.svg" alt="" width="14" height="14" />
         </div>
@@ -39,6 +39,7 @@
       <div class="st-table__head">
         <div class="st-col st-col--id">ID</div>
         <div class="st-col st-col--subject">Request Subject</div>
+        <div class="st-col st-col--subject">Status</div>
         <div class="st-col st-col--expected">Expected Completion Date</div>
         <div class="st-col st-col--by">Created By</div>
         <div class="st-col st-col--ctime">Created Time</div>
@@ -50,18 +51,19 @@
 
       <div class="st-table__row" *ngFor="let row of filteredRows">
         <div class="st-col st-col--id">
-          <a class="st-link" href="javascript:void(0)">#{{ row.id }}</a>
+          <a class="st-link" href="javascript:void(0)" [routerLink]="['/facility/inventory/stock-transfer/edit',row.code]">#{{ row.code }}</a>
         </div>
         <div class="st-col st-col--subject">
-          <a class="st-link" href="javascript:void(0)">{{ row.subject }}</a>
+          <a class="st-link" href="javascript:void(0)" [routerLink]="['/facility/inventory/stock-transfer/edit',row.code]">{{ row.request_subject }}</a>
         </div>
-        <div class="st-col st-col--expected">{{ row.expectedCompletion }}</div>
-        <div class="st-col st-col--by">{{ row.createdBy }}</div>
-        <div class="st-col st-col--ctime">{{ row.createdTime }}</div>
-        <div class="st-col st-col--from">{{ row.fromStore }}</div>
-        <div class="st-col st-col--init">{{ row.initiatedOn }}</div>
-        <div class="st-col st-col--xfer">{{ row.transferredBy }}</div>
-        <div class="st-col st-col--to">{{ row.toStore }}</div>
+        <div class="ov-status" [ngClass]="statusClass(row.status)">{{ row.status }}</div>
+        <div class="st-col st-col--expected">{{ row.expected_arrival_date | date:'MM-dd-yyyy' }}</div>
+        <div class="st-col st-col--by">{{ row.created_by }}</div>
+        <div class="st-col st-col--ctime">{{ row.created_date | date:'MM-dd-yyyy' }}</div>
+        <div class="st-col st-col--from">{{ row.transfer_from }}</div>
+        <div class="st-col st-col--init">{{ row.transfer_date | date:'MM-dd-yyyy' }}</div>
+        <div class="st-col st-col--xfer">{{ row.tranferred_by }}</div>
+        <div class="st-col st-col--to">{{ row.transfer_to }}</div>
       </div>
     </div>
 

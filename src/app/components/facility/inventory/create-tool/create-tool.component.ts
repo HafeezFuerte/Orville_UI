@@ -100,53 +100,14 @@ export class CreateToolComponent implements OnInit {
               }))
               .filter((t) => !!t.code);
             return;
-          }
-          this.loadToolTypesFromGrid();
+          } 
         },
         error: () => {
-          this.loadToolTypesFromGrid();
+           
         }
       });
   }
-
-  private loadToolTypesFromGrid(): void {
-    const user = this.commonService.getCurrentUser();
-    this.commonTabsService
-      .getCommonGrid({
-        userid: user?.userId || 1,
-        company_id: user?.companyId || 1,
-        clientId: user?.clientId || '74BB6922',
-        source: 'web',
-        languageid: 1,
-        page_no: 0,
-        seqno: 0,
-        search_keyword: '',
-        pagecount: 200,
-        filter_by: '',
-        filter_list: '[]',
-        featureid: 'INVENTORY_TOOL_TYPES'
-      })
-      .subscribe({
-        next: (res: any) => {
-          const obj = res?.objResult;
-          const list =
-            obj?.inventory_tool_types ||
-            obj?.tool_types ||
-            obj?.table ||
-            (obj && typeof obj === 'object'
-              ? (Object.entries(obj).find(([k, v]) => k !== 'rows_info' && Array.isArray(v))?.[1] as any[])
-              : []) ||
-            [];
-          this.toolTypeOptions = list
-            .map((t: any) => ({
-              code: String(t.code || t.id || '').trim(),
-              name: String(t.tool_name || t.name || t.code || '').trim()
-            }))
-            .filter((t: CodeNameOption) => !!t.code);
-        },
-        error: () => {}
-      });
-  }
+ 
 
   private loadDetail(code: string): void {
     this.commonTabsService

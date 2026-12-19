@@ -275,6 +275,13 @@ export const facilityRoutingModule: Routes = [
           ),
       },
       {
+        path: 'stock-transfer/edit/:code',
+        loadComponent: () =>
+          import('./inventory/create-stock-transfer/create-stock-transfer.component').then(
+            (m) => m.CreateStockTransferComponent
+          ),
+      },
+      {
         path: 'stock-transfer/create',
         loadComponent: () =>
           import('./inventory/create-stock-transfer/create-stock-transfer.component').then(

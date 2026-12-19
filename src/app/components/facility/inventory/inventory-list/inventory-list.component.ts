@@ -161,42 +161,8 @@ export class InventoryListComponent implements OnInit {
     this.commontabservice.getCommonGrid(payload).subscribe({
       next: (res: any) => {
         this.isLoading = false;
-        if (res && (res.statusCode === "200" || res.statusCode == 200) && res.objResult) {
-          const rawItems = res.objResult.inventory_items || res.objResult.inventory || res.objResult.table || [];
-          this.allRows = rawItems.map((item: any) => {
-            const itemCode = String(item.code || item.id || '');
-            let localExtra: any = {};
-            if (itemCode) {
-              try {
-                const saved = localStorage.getItem(`inventory_extra_${itemCode}`);
-                if (saved) localExtra = JSON.parse(saved);
-              } catch (e) {}
-            }
-
-            const expVal = item.expiry_date || item.expiration || localExtra.expirationDate || 'N/A';
-            const placedVal = item.placed_date || item.placedDate || localExtra.placedDate || '-';
-
-            return {
-              id: itemCode,
-              itemName: item.item_name || item.name || item.itemName || localExtra.itemName || '-',
-              partNumber: item.part_no || item.part_number || item.partNumber || localExtra.partNumber || '-',
-              category: item.category_name || item.category || localExtra.category || '-',
-              subcategory: item.subcategory_name || item.subcategory || localExtra.subcategory || 'N/A',
-              cost: (item.item_cost !== undefined || item.cost !== undefined || localExtra.cost !== undefined)
-                ? `AED ${Number(item.item_cost ?? item.cost ?? localExtra.cost ?? 0).toFixed(2)}`
-                : 'AED 0.00',
-              threshold: item.qty_threshold || item.minimum_qty || item.threshold || localExtra.minimumQty || 'N/A',
-              stockType: item.stock_type || item.stockType || item.source || 'Non-Stock',
-              placedDate: this.formatDateString(placedVal),
-              expiration: this.formatDateString(expVal),
-              expiringSoon: !!item.expiring_soon || !!item.expiringSoon || false,
-              vendor: item.vendor_name || item.vendor || item.vendor_code || localExtra.vendor || 'N/A',
-              locations: this.resolveLocation(item)
-            };
-          });
-
-          this.allRows = res.objResult.inventory_items || res.objResult.inventory || res.objResult.table || [];
-         
+        if (res && (res.statusCode === "200" || res.statusCode == 200) && res.objResult) { 
+          this.allRows =  res.objResult.inventory_items
           if (res.objResult.rows_info && res.objResult.rows_info[0]) {
             this.totalRecordsCount = res.objResult.rows_info[0].totalrecords;
             this.totalPagesCount = res.objResult.rows_info[0].noofpages;
