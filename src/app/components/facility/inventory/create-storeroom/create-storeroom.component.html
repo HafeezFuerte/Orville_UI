@@ -48,20 +48,22 @@
         <div class="sr-card__body">
           <label class="sr-field">
             <span class="sr-label">Located Site <em>*</em></span>
-            <div class="sr-combo">
-              <ng-select
-                class="sr-select sr-select--bare"
-                [items]="locatedSiteOptions"
-                bindLabel="name"
-                bindValue="code"
-                [(ngModel)]="locatedSite"
-                name="locatedSite"
-                placeholder="Select Site"
-                appendTo="body">
-              </ng-select>
-              <span class="sr-combo__sep" aria-hidden="true"></span>
-              <img class="sr-combo__search" src="assets/images/inventory-request/search.svg" alt="" width="16" height="16" />
-            </div>
+            <ng-select #propSelect
+            class="sr-select sr-select--bare"
+            [items]="locatedSiteOptions"
+            bindLabel="name"
+            bindValue="code"
+            [(ngModel)]="locatedSite"
+            name="locatedSite"
+            placeholder="Select Site"
+            appendTo="body">
+              <ng-template ng-header-tmp>
+                <div class="p-1.5 border-b border-defaultborder">
+                  <input type="text" class="ov-input !h-8 !min-h-8 !py-1 !text-[12px]" 
+                    (input)="propSelect.filter($any($event.target).value)" (click)="$event.stopPropagation()">
+                </div>
+              </ng-template>
+          </ng-select>
           </label>
 
           <label class="sr-field">
@@ -90,15 +92,22 @@
             </div>
             <div class="sr-combo sr-combo--add">
               <ng-select
-                class="sr-select sr-select--bare"
-                [items]="servingSiteOptions"
-                bindLabel="name"
-                bindValue="code"
-                [(ngModel)]="servingSitePick"
-                name="servingSitePick"
-                placeholder="Add serving site"
-                appendTo="body">
-              </ng-select>
+              #catSelect
+              class="sr-select sr-select--bare"
+              [items]="servingSiteOptions"
+              bindLabel="name"
+              bindValue="code"
+              [(ngModel)]="servingSitePick"
+              name="servingSitePick"
+              placeholder="Add serving site"
+              appendTo="body">
+               <ng-template ng-header-tmp>
+                <div class="p-1.5 border-b border-defaultborder">
+                  <input type="text" class="ov-input !h-8 !min-h-8 !py-1 !text-[12px]" 
+                    (input)="catSelect.filter($any($event.target).value)" (click)="$event.stopPropagation()">
+                </div>
+              </ng-template>
+            </ng-select>
               <span class="sr-combo__sep" aria-hidden="true"></span>
               <button type="button" class="sr-combo__add" (click)="addServingSite()" aria-label="Add serving site" title="Add serving site">
                 <i class="ri-add-line text-[18px] text-defaulttextcolor"></i>

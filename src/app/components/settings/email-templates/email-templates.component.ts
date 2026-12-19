@@ -56,6 +56,7 @@ export class EmailTemplatesComponent implements OnInit {
   columns: EmailTemplateColumnDef[] = [
     { key: 'name', label: 'Name', visible: true },
     { key: 'feature', label: 'Module', visible: true },
+    { key: 'template_type_text', label: 'Template Type', visible: true },
     { key: 'target', label: 'Target', visible: true },
     { key: 'actions', label: 'Actions', visible: true },
   ];
@@ -155,6 +156,7 @@ export class EmailTemplatesComponent implements OnInit {
                 name: r.template_name || r.name || 'Untitled Template',
                 target: r.feature.toUpperCase(),
                 code: r.code || String(r.id || ''),
+                template_type_text:r.template_type_text,
                 feature: r.feature || '',
                 subject: r.subject || '',
                 to_address: r.to_address || '',
@@ -295,6 +297,9 @@ export class EmailTemplatesComponent implements OnInit {
     }
     if (this.isColumnVisible('feature')) {
       parts.push('minmax(140px, 1fr)');
+    }
+    if (this.isColumnVisible('template_type_text')) {
+      parts.push('minmax(160px, 1fr)');
     }
     if (this.isColumnVisible('target')) {
       parts.push('minmax(160px, 1fr)');

@@ -136,6 +136,11 @@ export const facilityRoutingModule: Routes = [
           import('./inventory/inventory-list/inventory-list.component').then((m) => m.InventoryListComponent),
       },
       {
+        path: 'items/create',
+        loadComponent: () =>
+          import('./inventory/create-inventory/create-inventory.component').then((m) => m.CreateInventoryComponent),
+      },
+      {
         path: 'items/:code',
         loadComponent: () =>
           import('./inventory/inventory-detail/inventory-detail.component').then((m) => m.InventoryDetailComponent),
@@ -144,7 +149,7 @@ export const facilityRoutingModule: Routes = [
         path: 'items/edit/:code',
         loadComponent: () =>
           import('./inventory/create-inventory/create-inventory.component').then((m) => m.CreateInventoryComponent),
-      },
+      }, 
       {
         path: 'requests/create',
         loadComponent: () =>

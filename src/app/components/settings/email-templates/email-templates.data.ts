@@ -21,7 +21,7 @@ export interface EmailTemplateRow {
   to_address?: string;
   bcc_address?: string;
   format?: string;
-  template_type?: number;
+  template_type_text?: number;
   format_type?: number;
 }
 
