@@ -1,10 +1,11 @@
 import { CommonModule } from '@angular/common';
 import { Component, HostListener, OnInit, inject } from '@angular/core';
-import { FormsModule } from '@angular/forms';
+import { FormsModule,FormGroup } from '@angular/forms';
 import { ActivatedRoute, Router, RouterModule } from '@angular/router';
 import { ToastrService } from 'ngx-toastr';
 import { Common_TabsService } from '../../../portfolio/services/common_tabs.service';
-
+import { AttachmentsComponent } from '../../../child-tables/attachments/attachments.component';
+import { NotesComponent } from '../../../child-tables/notes/notes.component'; 
 type DetailTab = 'summary' | 'inventory' | 'transactions' | 'related';
 type NotesSubTab = 'notes' | 'documents';
 interface ServingSiteRow {
@@ -68,7 +69,7 @@ type StorePopup = 'bulkAdjust' | 'bulkAdd' | 'selectItem' | null;
 @Component({
   selector: 'app-storeroom-detail',
   standalone: true,
-  imports: [CommonModule, FormsModule, RouterModule],
+  imports: [CommonModule,NotesComponent,AttachmentsComponent, FormsModule, RouterModule],
   templateUrl: './storeroom-detail.component.html',
   styleUrl: './storeroom-detail.component.scss'
 })
@@ -80,8 +81,38 @@ export class StoreroomDetailComponent implements OnInit {
 
   activeTab: DetailTab = 'summary';
   notesSubTab: NotesSubTab = 'notes';
-
+  notesForm!: FormGroup;
+  attachmentsForm!: FormGroup;
+  noteData:any=[]; 
+  attachmentData:any=[];
   storeroomId = '563';
+  AttachmentTab={ 
+    key: 'Attachments',
+      label: 'Attachments',
+      entity: 'STORE_ROOMS',
+      entity_id: this.storeroomId,
+      data: this.attachmentData || [],
+      totalRecords: (this.attachmentData || []).length,
+      loading: false,
+      hasActions: true,
+      addButtonText: 'Attachments',
+      form: this.attachmentsForm,
+      popupType: 'attachment'
+  }
+  NoteTab={ 
+    key: 'Notes',
+      label: 'Notes',
+      entity: 'STORE_ROOMS',
+      entity_id: this.storeroomId,
+      data: this.noteData || [],
+      totalRecords: (this.noteData || []).length,
+      loading: false,
+      hasActions: true,
+      addButtonText: 'Notes',
+      form: this.notesForm,
+      popupType: 'notes'
+  }
+ 
   name = 'Al Barsha Store';
   locatedSite = 'Al Barsha 1';
   storekeeper = '-';
@@ -329,7 +360,19 @@ export class StoreroomDetailComponent implements OnInit {
       }
     });
   }
-
+  get selectedNotesTab(): any {
+    return  this.NoteTab;
+  }
+  get selectedAttachmentTab(): any {
+    return  this.AttachmentTab;
+  }
+  loadTabs(){
+    this.notesSubTab="notes";
+    this.selectedAttachmentTab.entity_id= this.storeroomId;
+    this.selectedAttachmentTab.data= this.attachmentData;
+    this.selectedNotesTab.entity_id= this.storeroomId;
+    this.selectedNotesTab.data= this.noteData; 
+  }
   private loadDetail(code: string): void {
     this.commonTabsService
       .getMasterByType({
@@ -340,8 +383,10 @@ export class StoreroomDetailComponent implements OnInit {
       })
       .subscribe({
         next: (res: any) => {
-          const row = res?.objResult?.table?.[0] || res?.objResult?.store_room?.[0] || null;
+          const row = res?.objResult?.table?.[0] || res?.objResult?.store_rooms?.[0] || null;
           if (!row) return;
+          this.noteData=res.objResult.notes || [];
+          this.attachmentData=res.objResult.documents || [];
           this.storeroomId = String(row.code || code);
           this.name = row.store_name || row.name || '-';
           this.description = row.description || row.desc || '-';
@@ -381,7 +426,8 @@ export class StoreroomDetailComponent implements OnInit {
           this.servingSites = parsedSites;
           this.servingSitesCount = parsedSites.length;
           this.itemTypesCount = Number(row.item_types_count ?? 0) || 0;
-          this.toolTypesCount = Number(row.tool_types_count ?? 0) || 0;
+          this.toolTypesCount = Number(row.tool_types_count ?? 0) || 0; 
+          this.loadTabs();
         },
         error: () => {}
       });

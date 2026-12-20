@@ -87,8 +87,8 @@
           <h6 class="sr-sub-card__title">Dates</h6>
         </div>
         <div class="sr-sub-card__body">
-          <div class="ov-kv"><span class="ov-kv__label">Created:</span><span class="ov-kv__value">{{ created }}</span></div>
-          <div class="ov-kv"><span class="ov-kv__label">Last Updated:</span><span class="ov-kv__value">{{ lastUpdated }}</span></div>
+          <div class="ov-kv"><span class="ov-kv__label">Created:</span><span class="ov-kv__value">{{ created | date:'MM-dd-yyyy hh:mm a' }}</span></div>
+          <div class="ov-kv"><span class="ov-kv__label">Last Updated:</span><span class="ov-kv__value">{{ lastUpdated | date:'MM-dd-yyyy hh:mm a'}}</span></div>
         </div>
       </div>
 
@@ -104,6 +104,8 @@
   </aside>
 
   <div class="ov-detail-layout__right sr-detail-layout__right flex flex-col gap-5 min-w-0">
+    <div class="box ov-card overflow-visible shadow-none !mb-0 idetail__main-card">
+     
     <div class="sr-tabs">
       <button type="button" class="sr-tabs__btn" [class.is-active]="activeTab === 'summary'"
         (click)="setTab('summary')">Summary</button>
@@ -178,31 +180,11 @@
           </div>
 
           <div *ngIf="notesSubTab === 'notes'" class="sr-notes-empty">
-            <span class="sr-notes-empty__icon" aria-hidden="true">
-              <img src="assets/images/work-order-detail/v3/chat.svg" alt="" width="26" height="26" />
-            </span>
-            <div>
-              <p class="sr-notes-empty__title">No notes added yet</p>
-              <p class="sr-notes-empty__sub">Start jotting down your notes here.</p>
-              <button type="button" class="sr-outline-btn sr-outline-btn--note mt-1">
-                <img src="assets/images/work-order-detail/v3/chat.svg" alt="" width="14" height="14" />
-                Add Note
-              </button>
-            </div>
+            <app-notes-table [selectedTab]="selectedNotesTab"></app-notes-table>
           </div>
 
           <div *ngIf="notesSubTab === 'documents'" class="sr-notes-empty">
-            <span class="sr-notes-empty__icon" aria-hidden="true">
-              <img src="assets/images/inventory-request/kpi-package.svg" alt="" width="26" height="26" />
-            </span>
-            <div>
-              <p class="sr-notes-empty__title">No documents added yet</p>
-              <p class="sr-notes-empty__sub">Upload files related to this storeroom.</p>
-              <button type="button" class="sr-outline-btn sr-outline-btn--note mt-1">
-                <img src="assets/images/inventory-request/plus.svg" alt="" width="14" height="14" />
-                Add Document
-              </button>
-            </div>
+            <app-attachments-table [selectedTab]="selectedAttachmentTab"></app-attachments-table>
           </div>
         </div>
       </div>
@@ -420,6 +402,7 @@
           </article>
         </div>
       </div>
+    </div>
   </div>
 </div>
 

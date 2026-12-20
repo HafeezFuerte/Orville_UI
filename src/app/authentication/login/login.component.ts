@@ -111,7 +111,7 @@ export class LoginComponent {
       },
       error: (err) => {
         this.error = err.error?.message || 'Login failed';
-        this.toastr.error(this.error, 'ynex', {
+        this.toastr.error(this.error, 'Login Error', {
           timeOut: 3000,
           positionClass: 'toast-top-right',
         });
