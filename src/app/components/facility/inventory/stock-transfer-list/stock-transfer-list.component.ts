@@ -5,6 +5,7 @@ import { Router, RouterModule } from '@angular/router';
 import { Common_TabsService } from '../../../portfolio/services/common_tabs.service';
 import { CommonService } from '../../../../services/common.service';
 import { ToastrService } from 'ngx-toastr';
+import { TranslateModule } from '@ngx-translate/core';
 
 interface StockTransferRow {
   id: string;
@@ -21,7 +22,7 @@ interface StockTransferRow {
 @Component({
   selector: 'app-stock-transfer-list',
   standalone: true,
-  imports: [CommonModule, FormsModule, RouterModule],
+  imports: [CommonModule, FormsModule, RouterModule, TranslateModule],
   templateUrl: './stock-transfer-list.component.html',
   styleUrl: './stock-transfer-list.component.scss'
 })

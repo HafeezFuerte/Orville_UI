@@ -3,8 +3,10 @@ import { CommonModule } from '@angular/common';
 import { FormsModule } from '@angular/forms';
 import { ActivatedRoute, Router, RouterModule } from '@angular/router';
 import { NgSelectModule } from '@ng-select/ng-select';
+import { TranslateModule, TranslateService } from '@ngx-translate/core';
 import { ToastrService } from 'ngx-toastr';
 import { Common_TabsService } from '../../../portfolio/services/common_tabs.service';
+import { FacilityService } from '../../facility.service';
 import { CommonService } from '../../../../services/common.service';
 
 interface CodeNameOption {
@@ -15,7 +17,7 @@ interface CodeNameOption {
 @Component({
   selector: 'app-create-tool',
   standalone: true,
-  imports: [CommonModule, FormsModule, RouterModule, NgSelectModule],
+  imports: [CommonModule, FormsModule, RouterModule, NgSelectModule, TranslateModule],
   templateUrl: './create-tool.component.html',
   styleUrl: './create-tool.component.scss'
 })
@@ -23,8 +25,10 @@ export class CreateToolComponent implements OnInit {
   private router = inject(Router);
   private route = inject(ActivatedRoute);
   private commonTabsService = inject(Common_TabsService);
+  private facilityService = inject(FacilityService);
   private commonService = inject(CommonService);
   private toastr = inject(ToastrService);
+  private translate = inject(TranslateService);
 
   editCode = '';
   name = '';
@@ -165,7 +169,7 @@ export class CreateToolComponent implements OnInit {
 
   save(): void {
     if (!this.name.trim()) {
-      this.toastr.error('Tool Name is required', 'Validation');
+      this.toastr.error(this.translate.instant('web.inventory.tools.msgNameRequired'));
       return;
     }
     if (this.saving) return;
@@ -196,17 +200,18 @@ export class CreateToolComponent implements OnInit {
     }
 
     this.saving = true;
-    this.commonTabsService.saveInventoryTool(formData).subscribe({
+    this.facilityService.saveInventoryTool(formData).subscribe({
       next: (res: any) => {
         this.saving = false;
         if (res?.statusCode == 200 || res?.statusCode === '200') {
           this.toastr.success(
-            this.editCode ? 'Tool updated successfully' : 'Tool created successfully',
-            'Success'
+            this.translate.instant(
+              this.editCode ? 'web.inventory.tools.msgUpdated' : 'web.inventory.tools.msgCreated'
+            )
           );
           void this.router.navigate(['/facility/inventory/tools']);
         } else {
-          this.toastr.error(res?.message || 'Failed to save tool', 'Error');
+          this.toastr.error(res?.message || this.translate.instant('web.inventory.tools.msgSaveFailed'));
         }
       },
       error: () => {

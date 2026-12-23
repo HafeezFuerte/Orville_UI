@@ -7,8 +7,8 @@
     <div class="min-w-0">
       <h3 class="ov-page-title">{{  request_dtls?.request_id }}</h3>
       <p class="ov-page-sub mt-1">
-        Home / Inventory / Inventory Requests /
-        <span class="ov-page-sub__current">Details</span>
+        {{ 'web.inventory.requests.lblHome' | translate }} / {{ 'web.inventory.common.lblInventory' | translate }} / {{ 'web.inventory.requests.lblTitle' | translate }} /
+        <span class="ov-page-sub__current">{{ 'web.inventory.requests.lblDetailsCrumb' | translate }}</span>
       </p>
     </div>
   </div>
@@ -35,20 +35,20 @@
 
     <div class="ird-action relative">
       <button type="button" class="ird-action-btn" [class.is-open]="showActionMenu" (click)="showActionMenu = !showActionMenu">
-        Action
+        {{ 'web.inventory.requests.lblAction' | translate }}
         <img src="assets/images/inventory-request/chevron.svg" alt="" width="13" height="13" />
       </button>
       <div *ngIf="showActionMenu" class="ov-action-menu ird-action-menu" role="menu">
         <div class="ov-action-menu__list">
-          <button type="button" role="menuitem" class="ov-action-menu__item">Export PDF</button>
-          <button type="button" role="menuitem" *ngIf="request_dtls?.status==408 || request_dtls?.status==407" (click)="openDuplicate()" class="ov-action-menu__item">Duplicate request</button>
+          <button type="button" role="menuitem" class="ov-action-menu__item">{{ 'web.inventory.requests.lblExportPdf' | translate }}</button>
+          <button type="button" role="menuitem" *ngIf="request_dtls?.status==408 || request_dtls?.status==407" (click)="openDuplicate()" class="ov-action-menu__item">{{ 'web.inventory.requests.lblDuplicateRequest' | translate }}</button>
         </div>
       </div>
     </div>
 
     <ng-container *ngIf="request_dtls?.status==408 || request_dtls?.status==409">
       <ng-container *ngIf="showApproveReject && approvalUser && approvalUser.user_code==currentUser?.userCode ">
-        <button type="button" class="ird-header-reject" (click)="openReject()">Reject</button>
+        <button type="button" class="ird-header-reject" (click)="openReject()">{{ 'web.inventory.requests.lblReject' | translate }}</button>
         <button type="button" class="ov-btn ov-btn-primary !h-[35px] gap-2" (click)="onPrimaryCta()">
           <img src="assets/images/inventory-request/kpi-approve.svg" alt="" width="15" height="15" />
           {{ primaryCtaLabel }}
@@ -61,12 +61,12 @@
     </ng-container>
     <div class="ird-banner__actions" *ngIf="request_dtls?.status==410">
       <button type="button" class="ov-btn ov-btn-primary !h-[35px] gap-2" (click)="onIssueItems()">
-        Issue Available Items
+        {{ 'web.inventory.requests.lblIssueAvailableItems' | translate }}
       </button>
     </div>
     <div class="ird-banner__actions" *ngIf="request_dtls?.status==407">
       <button type="button" class="ov-btn ov-btn-primary !h-[35px] gap-2" (click)="onPrimaryCta()">
-        Send For Approval
+        {{ 'web.inventory.requests.lblSendForApproval' | translate }}
       </button>
     </div>
   </div>
@@ -82,14 +82,14 @@
   </div>
   <div class="ird-banner__actions" >
     <ng-container *ngIf="showApproveReject && approvalUser && approvalUser.user_code==currentUser?.userCode ">
-      <button type="button" class="ird-banner-btn ird-banner-btn--ghost" (click)="openReject()">Reject</button>
+      <button type="button" class="ird-banner-btn ird-banner-btn--ghost" (click)="openReject()">{{ 'web.inventory.requests.lblReject' | translate }}</button>
       <button type="button" class="ird-banner-btn ird-banner-btn--solid" (click)="onPrimaryCta()">{{ primaryCtaLabel }}</button>
     </ng-container>
     <button *ngIf="!showApproveReject" type="button" class="ird-banner-btn ird-banner-btn--solid" (click)="onPrimaryCta()">
       {{ primaryCtaLabel }}
     </button>
     <button *ngIf="request_dtls?.status==410" type="button" class="ird-banner-btn ird-banner-btn--solid" (click)="onIssueItems()">
-      Issue Available Items
+      {{ 'web.inventory.requests.lblIssueAvailableItems' | translate }}
     </button>
   </div> 
 </div>
@@ -111,19 +111,19 @@
             {{ statusLabel }}
           </span>
         </div>
-        <span class="ird-tag-wo">From WO</span>
+        <span class="ird-tag-wo">{{ 'web.inventory.requests.lblFromWo' | translate }}</span>
       </div>
 
       <div class="sr-hero-actions">
-        <button type="button" class="sr-hero-actions__btn">View Activity</button>
+        <button type="button" class="sr-hero-actions__btn">{{ 'web.inventory.detail.lblViewActivity' | translate }}</button>
         <button type="button" [routerLink]="['/facility/inventory/requests/edit', request_dtls.code]" class="sr-hero-actions__btn sr-hero-actions__btn--arrow">
-          Edit Request
+          {{ 'web.inventory.requests.lblEditRequest' | translate }}
           <img src="assets/images/inventory-detail/arrow-right.svg" alt="" width="13" height="13" />
         </button>
       </div>
 
       <div class="ov-detail-side__rule"></div>
-      <h6 class="ov-detail-side__section-title" *ngIf="request_dtls?.status!=407">Information</h6>
+      <h6 class="ov-detail-side__section-title" *ngIf="request_dtls?.status!=407">{{ 'web.inventory.requests.lblInformation' | translate }}</h6>
 
       <div class="ird-alert" *ngIf="request_dtls?.status!=407">
         <img src="assets/images/inventory-request/kpi-alert.svg" alt="" width="14" height="14" class="flex-shrink-0" />
@@ -134,77 +134,77 @@
       </div>
 
       <div class="sr-sub-card">
-        <div class="sr-sub-card__head"><h6 class="sr-sub-card__title">Request Information</h6></div>
+        <div class="sr-sub-card__head"><h6 class="sr-sub-card__title">{{ 'web.inventory.requests.lblRequestInfo' | translate }}</h6></div>
         <div class="sr-sub-card__body">
-          <div class="ov-kv"><span class="ov-kv__label">Request ID:</span><span class="ov-kv__value">{{ request_dtls?.request_id }}</span></div>
+          <div class="ov-kv"><span class="ov-kv__label">{{ 'web.inventory.requests.colRequestId' | translate }}:</span><span class="ov-kv__value">{{ request_dtls?.request_id }}</span></div>
           <div class="ov-kv">
-            <span class="ov-kv__label">Work Order:</span>
+            <span class="ov-kv__label">{{ 'web.inventory.requests.lblWorkOrder' | translate }}:</span>
             <a href="javascript:void(0)" [routerLink]="['/facility/work-orders', linkedWo.id]" class="ov-link font-semibold">{{linkedWo.title}} #{{linkedWo.id}}</a>
           </div>
-          <div class="ov-kv"><span class="ov-kv__label">Store Room:</span><span class="ov-kv__value">{{request_dtls.store_name}}</span></div>
-          <div class="ov-kv"><span class="ov-kv__label">Site:</span><span class="ov-kv__value">{{linkedWo.site}}</span></div>
-          <div class="ov-kv"><span class="ov-kv__label">Requested By:</span><span class="ov-kv__value">{{request_dtls.requestedby}}</span></div>
-          <div class="ov-kv"><span class="ov-kv__label">Requested For:</span><span class="ov-kv__value">{{request_dtls.requested_for}}</span></div>
+          <div class="ov-kv"><span class="ov-kv__label">{{ 'web.inventory.requests.colStoreroom' | translate }}:</span><span class="ov-kv__value">{{request_dtls.store_name}}</span></div>
+          <div class="ov-kv"><span class="ov-kv__label">{{ 'web.inventory.requests.lblSite' | translate }}:</span><span class="ov-kv__value">{{linkedWo.site}}</span></div>
+          <div class="ov-kv"><span class="ov-kv__label">{{ 'web.inventory.requests.colRequestedBy' | translate }}:</span><span class="ov-kv__value">{{request_dtls.requestedby}}</span></div>
+          <div class="ov-kv"><span class="ov-kv__label">{{ 'web.inventory.requests.lblRequestedFor' | translate }}:</span><span class="ov-kv__value">{{request_dtls.requested_for}}</span></div>
           <div class="ov-kv ov-kv--stack">
-            <span class="ov-kv__label">Workorder Category:</span>
+            <span class="ov-kv__label">{{ 'web.inventory.requests.lblWoCategory' | translate }}:</span>
             <span class="ov-kv__value">{{linkedWo.category}}</span>
           </div>
-          <div class="ov-kv"><span class="ov-kv__label">Space:</span><span class="ov-kv__value">—</span></div>
-          <div class="ov-kv"><span class="ov-kv__label">Floor:</span><span class="ov-kv__value">—</span></div>
+          <div class="ov-kv"><span class="ov-kv__label">{{ 'web.inventory.requests.lblSpace' | translate }}:</span><span class="ov-kv__value">—</span></div>
+          <div class="ov-kv"><span class="ov-kv__label">{{ 'web.inventory.requests.lblFloor' | translate }}:</span><span class="ov-kv__value">—</span></div>
           <div class="ov-kv ov-kv--wrap">
-            <span class="ov-kv__label">Is Revised:</span>
-            <span class="ird-tag-no">{{request_dtls.is_revised ? 'Yes' : 'No'}}</span>
+            <span class="ov-kv__label">{{ 'web.inventory.requests.lblIsRevised' | translate }}:</span>
+            <span class="ird-tag-no">{{ (request_dtls.is_revised ? 'web.inventory.common.lblYes' : 'web.inventory.common.lblNo') | translate }}</span>
           </div>
           <div class="ov-kv ov-kv--wrap">
-            <span class="ov-kv__label">Is Issued:</span>
-            <span class="ird-tag-no">{{request_dtls.is_issued ? 'Yes':'No'}}</span>
+            <span class="ov-kv__label">{{ 'web.inventory.requests.lblIsIssued' | translate }}:</span>
+            <span class="ird-tag-no">{{ (request_dtls.is_issued ? 'web.inventory.common.lblYes' : 'web.inventory.common.lblNo') | translate }}</span>
           </div>
           <button type="button" class="ird-view-more" [routerLink]="['/facility/work-orders', linkedWo.id]">
-            View more details
+            {{ 'web.inventory.requests.lblViewMoreDetails' | translate }}
             <img src="assets/images/inventory-request/chevron.svg" alt="" width="12" height="12" />
           </button>
           <div class="ov-kv ov-kv--stack">
-            <span class="ov-kv__label">Description:</span>
+            <span class="ov-kv__label">{{ 'web.inventory.common.lblDescription' | translate }}:</span>
             <span class="ov-kv__value">{{request_dtls.description}}</span>
           </div>
-          <div class="ov-kv"><span class="ov-kv__label">Required Time:</span><span class="ov-kv__value">{{request_dtls.requested_date |  date:'hh:mm a'}}</span></div>
-          <div class="ov-kv"><span class="ov-kv__label">Created:</span><span class="ov-kv__value">{{request_dtls.requested_date |  date:'MM-dd-yyyy'}}</span></div>
-          <div class="ov-kv"><span class="ov-kv__label">Modified:</span><span class="ov-kv__value">{{request_dtls.modifed_date |  date:'MM-dd-yyyy'}}</span></div>
+          <div class="ov-kv"><span class="ov-kv__label">{{ 'web.inventory.requests.lblRequiredTime' | translate }}:</span><span class="ov-kv__value">{{request_dtls.requested_date |  date:'hh:mm a'}}</span></div>
+          <div class="ov-kv"><span class="ov-kv__label">{{ 'web.inventory.detail.lblCreated' | translate }}:</span><span class="ov-kv__value">{{request_dtls.requested_date |  date:'MM-dd-yyyy'}}</span></div>
+          <div class="ov-kv"><span class="ov-kv__label">{{ 'web.inventory.detail.lblModified' | translate }}:</span><span class="ov-kv__value">{{request_dtls.modifed_date |  date:'MM-dd-yyyy'}}</span></div>
         </div>
       </div>
 
       <div class="sr-sub-card">
-        <div class="sr-sub-card__head"><h6 class="sr-sub-card__title">Approval Information</h6></div>
+        <div class="sr-sub-card__head"><h6 class="sr-sub-card__title">{{ 'web.inventory.requests.lblApprovalInfo' | translate }}</h6></div>
         <div class="sr-sub-card__body" *ngFor="let item of approvalSteps">
-          <div class="ov-kv"><span class="ov-kv__label">Approval:</span><span class="ov-kv__value">{{item.description}}</span></div>
+          <div class="ov-kv"><span class="ov-kv__label">{{ 'web.inventory.requests.lblApproval' | translate }}:</span><span class="ov-kv__value">{{item.description}}</span></div>
           <div class="ov-kv">
-            <span class="ov-kv__label">Status:</span>
+            <span class="ov-kv__label">{{ 'web.inventory.common.lblStatus' | translate }}:</span>
             <span class="ov-kv__value">{{ item.status }}</span>
           </div>
-          <div class="ov-kv"><span class="ov-kv__label">Approval Order</span><span class="ov-kv__value">{{item.step}}</span></div>
-          <div class="ov-kv"><span class="ov-kv__label">Requested Date Time:</span><span class="ov-kv__value">{{item.created_date  | date:'MM-dd-yyyy hh:mm a'}}</span></div>
-          <div class="ov-kv"><span class="ov-kv__label">Approved Date Time:</span><span class="ov-kv__value">{{item.date | date:'MM-dd-yyyy hh:mm a'}}</span></div>
+          <div class="ov-kv"><span class="ov-kv__label">{{ 'web.inventory.requests.lblApprovalOrder' | translate }}</span><span class="ov-kv__value">{{item.step}}</span></div>
+          <div class="ov-kv"><span class="ov-kv__label">{{ 'web.inventory.requests.lblRequestedDateTime' | translate }}:</span><span class="ov-kv__value">{{item.created_date  | date:'MM-dd-yyyy hh:mm a'}}</span></div>
+          <div class="ov-kv"><span class="ov-kv__label">{{ 'web.inventory.requests.lblApprovedDateTime' | translate }}:</span><span class="ov-kv__value">{{item.date | date:'MM-dd-yyyy hh:mm a'}}</span></div>
           <div class="ov-detail-side__rule"></div>
         </div>
 
       </div>
 
       <div class="sr-sub-card">
-        <div class="sr-sub-card__head"><h6 class="sr-sub-card__title">Linked Work Order</h6></div>
+        <div class="sr-sub-card__head"><h6 class="sr-sub-card__title">{{ 'web.inventory.requests.lblLinkedWo' | translate }}</h6></div>
         <div class="sr-sub-card__body">
           <div class="ov-kv">
-            <span class="ov-kv__label">Work Order:</span>
+            <span class="ov-kv__label">{{ 'web.inventory.requests.lblWorkOrder' | translate }}:</span>
             <a href="javascript:void(0)" class="ov-link font-semibold">{{linkedWo.title}} #{{linkedWo.id}}</a>
           </div>
           <div class="ov-kv ov-kv--wrap">
-            <span class="ov-kv__label">Status:</span>
+            <span class="ov-kv__label">{{ 'web.inventory.common.lblStatus' | translate }}:</span>
             <span class="ird-tag-mr">{{linkedWo.internal_status}}</span>
           </div>
-          <div class="ov-kv"><span class="ov-kv__label">Space / Asset:</span><span class="ov-kv__value">{{linkedWo.asset}}</span></div>
-          <div class="ov-kv"><span class="ov-kv__label">Technician:</span><span class="ov-kv__value">{{linkedWo.technician}}</span></div>
-          <div class="ov-kv"><span class="ov-kv__label">Pause Comments:</span><span class="ov-kv__value">{{linkedWo.pauseComment}}</span></div>
+          <div class="ov-kv"><span class="ov-kv__label">{{ 'web.inventory.requests.lblSpaceAsset' | translate }}:</span><span class="ov-kv__value">{{linkedWo.asset}}</span></div>
+          <div class="ov-kv"><span class="ov-kv__label">{{ 'web.inventory.requests.lblTechnician' | translate }}:</span><span class="ov-kv__value">{{linkedWo.technician}}</span></div>
+          <div class="ov-kv"><span class="ov-kv__label">{{ 'web.inventory.requests.lblPauseComments' | translate }}:</span><span class="ov-kv__value">{{linkedWo.pauseComment}}</span></div>
           <button type="button" class="ird-link-row">
-            View Work Order
+            {{ 'web.inventory.requests.lblViewWo' | translate }}
             <img src="assets/images/inventory-request/chevron.svg" alt="" width="13" height="13" />
           </button>
         </div>
@@ -213,13 +213,13 @@
   </aside>
 
   <div class="ov-detail-layout__right flex flex-col gap-4 min-w-0">
-    <h5 class="ird-section-title m-0">Request Overview</h5>
+    <h5 class="ird-section-title m-0">{{ 'web.inventory.requests.lblRequestOverview' | translate }}</h5>
 
     <section class="ird-card bg-white dark:bg-bodybg">
       <div class="ird-card__head">
         <div>
-          <h6 class="ird-card__title">Stock Summary</h6>
-          <p class="ird-card__hint">Quantities are grouped first, so the storeroom can see the request position quickly.</p>
+          <h6 class="ird-card__title">{{ 'web.inventory.requests.lblStockSummary' | translate }}</h6>
+          <p class="ird-card__hint">{{ 'web.inventory.requests.lblStockSummaryHint' | translate }}</p>
         </div>
         <div class="ird-stock-badge" [class.ird-stock-badge--success]="statusVariant === 'ready'">
           <span class="ird-stock-badge__dot"></span>
@@ -231,42 +231,42 @@
       </div>
       <div class="ird-stock-grid">
         <div class="ird-stock-dark">
-          <p class="ird-stock-dark__label">Total requested</p>
+          <p class="ird-stock-dark__label">{{ 'web.inventory.requests.lblTotalRequested' | translate }}</p>
           <p class="ird-stock-dark__value">{{lineItems.length}} lines · {{totalAvailableQty}} pcs</p>
           <div class="ird-stock-dark__rule" aria-hidden="true"></div>
           <div class="ird-stock-dark__split">
             <div>
-              <p class="ird-stock-dark__sub">Available now</p>
+              <p class="ird-stock-dark__sub">{{ 'web.inventory.requests.lblAvailableNow' | translate }}</p>
               <p class="ird-stock-dark__num">{{totalAvailableQty}} pcs</p>
             </div>
             <div>
-              <p class="ird-stock-dark__sub">Out of stock</p>
+              <p class="ird-stock-dark__sub">{{ 'web.inventory.requests.lblOutOfStock' | translate }}</p>
               <p class="ird-stock-dark__num">0 pcs</p>
             </div>
           </div>
         </div>
         <div class="ird-stats-grid">
-          <article class="ird-stat"><span>Approved</span><strong>{{ statsApproved }}</strong></article>
-          <article class="ird-stat"><span>Issued</span><strong>0</strong></article>
+          <article class="ird-stat"><span>{{ 'web.inventory.requests.lblApproved' | translate }}</span><strong>{{ statsApproved }}</strong></article>
+          <article class="ird-stat"><span>{{ 'web.inventory.requests.lblIssued' | translate }}</span><strong>0</strong></article>
           <article class="ird-stat"><span>{{ pendingStatLabel }}</span><strong>{{ statsPendingApproval }}</strong></article>
-          <article class="ird-stat"><span>Tools to return</span><strong>0</strong></article>
+          <article class="ird-stat"><span>{{ 'web.inventory.requests.lblToolsToReturn' | translate }}</span><strong>0</strong></article>
         </div>
       </div>
     </section>
 
     <div class="ird-lines-head">
-      <h5 class="ird-section-title m-0">Line Items ({{lineItems.length}})</h5>
+      <h5 class="ird-section-title m-0">{{ 'web.inventory.requests.lblLineItems' | translate }} ({{lineItems.length}})</h5>
       <div class="ird-lines-actions">
         <button type="button" class="ird-icon-btn" aria-label="Filter">
           <img src="assets/images/inventory-request/filter.svg" alt="" width="15" height="15" />
         </button>
         <button type="button" class="ird-outline-btn">
           <img src="assets/images/inventory-request/plus.svg" alt="" width="15" height="15" />
-          Select Item
+          {{ 'web.inventory.requests.lblSelectItem' | translate }}
         </button>
         <button type="button" class="ird-outline-btn">
           <img src="assets/images/inventory-request/plus.svg" alt="" width="15" height="15" />
-          Select Tool
+          {{ 'web.inventory.requests.lblSelectTool' | translate }}
         </button>
       </div>
     </div>
@@ -274,14 +274,14 @@
     <section class="ird-table-card bg-white dark:bg-bodybg">
       <div class="ird-data-table ird-data-table--lines">
         <div class="ird-data-table__head">
-          <span>Item ID</span>
-          <span>Name</span>
-          <span>UoM</span>
-          <span>Requested</span>
-          <span>Available</span>
-          <span>Issued</span>
-          <span>Status</span>
-          <span>Action</span>
+          <span>{{ 'web.inventory.requests.colItemId' | translate }}</span>
+          <span>{{ 'web.inventory.common.lblName' | translate }}</span>
+          <span>{{ 'web.inventory.requests.colUom' | translate }}</span>
+          <span>{{ 'web.inventory.requests.colRequested' | translate }}</span>
+          <span>{{ 'web.inventory.requests.colAvailable' | translate }}</span>
+          <span>{{ 'web.inventory.requests.colIssued' | translate }}</span>
+          <span>{{ 'web.inventory.common.lblStatus' | translate }}</span>
+          <span>{{ 'web.inventory.requests.lblAction' | translate }}</span>
         </div>
         <div class="ird-data-table__row" *ngFor="let row of lineItems">
           <span class="font-semibold text-defaulttextcolor">{{ row.entity_code }}</span>
@@ -305,16 +305,16 @@
 
     <section class="ird-card bg-white dark:bg-bodybg">
       <div class="ird-card__head ird-card__head--compact">
-        <h6 class="ird-card__title">Approval &amp; Activity</h6>
-        <span class="ird-entries-pill">{{activityRows.length}} entries</span>
+        <h6 class="ird-card__title">{{ 'web.inventory.requests.lblApprovalActivity' | translate }}</h6>
+        <span class="ird-entries-pill">{{activityRows.length}} {{ 'web.inventory.requests.lblEntries' | translate }}</span>
       </div>
       <div class="ird-data-table ird-data-table--activity">
         <div class="ird-data-table__head">
-          <span>Date</span>
+          <span>{{ 'web.inventory.requests.colDate' | translate }}</span>
           <!-- <span>Action</span> -->
-          <span>By</span>
-          <span>Comment</span>
-          <span>Status</span>
+          <span>{{ 'web.inventory.requests.colBy' | translate }}</span>
+          <span>{{ 'web.inventory.requests.colComment' | translate }}</span>
+          <span>{{ 'web.inventory.common.lblStatus' | translate }}</span>
         </div>
         <div class="ird-data-table__row" *ngFor="let row of activityRows">
           <span>{{ row.created_date }}</span>
@@ -327,20 +327,20 @@
     </section>
 
     <div class="ird-lines-head">
-      <h5 class="ird-section-title m-0">Notes &amp; Attachments</h5>
+      <h5 class="ird-section-title m-0">{{ 'web.inventory.requests.lblNotesAttachments' | translate }}</h5>
       <button type="button" class="ird-outline-btn">
         <img src="assets/images/inventory-request/plus.svg" alt="" width="15" height="15" />
-        Add Attachment
+        {{ 'web.inventory.requests.lblAddAttachment' | translate }}
       </button>
     </div>
 
     <section class="ird-card bg-white dark:bg-bodybg">
       <div class="ird-notes-tabs">
         <button type="button" class="ird-notes-tabs__btn" [class.is-active]="notesSubTab === 'notes'" (click)="notesSubTab = 'notes'">
-          Notes <span class="ird-notes-tabs__count">{{noteData.length}}</span>
+          {{ 'web.inventory.detail.lblNotes' | translate }} <span class="ird-notes-tabs__count">{{noteData.length}}</span>
         </button>
         <button type="button" class="ird-notes-tabs__btn" [class.is-active]="notesSubTab === 'attachments'" (click)="notesSubTab = 'attachments'">
-          Attachments <span class="ird-notes-tabs__count">{{attachmentData.length}}</span>
+          {{ 'web.inventory.items.lblAttachments' | translate }} <span class="ird-notes-tabs__count">{{attachmentData.length}}</span>
         </button>
       </div>
 
@@ -362,14 +362,14 @@
       <img src="assets/images/common/close-plus.svg" alt="" width="20" height="20" class="ov-ico-x" />
     </button>
     <div class="ov-modal">
-      <div class="ov-modal__header"><h4 class="ov-modal__title">{{request_dtls?.status==407 ? 'Approval' : 'Approve'}} Request</h4></div>
+      <div class="ov-modal__header"><h4 class="ov-modal__title">{{ (request_dtls?.status==407 ? 'web.inventory.requests.lblApprovalRequest' : 'web.inventory.requests.lblApproveRequest') | translate }}</h4></div>
       <div class="ov-modal__body flex flex-col gap-3">
-        <label class="ov-label">Comment<em>*</em></label>
-        <textarea class="ov-input" rows="4" [(ngModel)]="approveComment" name="approveComment" placeholder="comments"></textarea>
+        <label class="ov-label">{{ 'web.inventory.requests.lblComment' | translate }}<em>*</em></label>
+        <textarea class="ov-input" rows="4" [(ngModel)]="approveComment" name="approveComment" [placeholder]="'web.inventory.requests.phComments' | translate"></textarea>
       </div>
       <div class="ov-modal__footer flex justify-end gap-2">
-        <button type="button" class="ov-btn ov-btn-ghost" (click)="closeModals()">Cancel</button>
-        <button type="button" class="ov-btn ov-btn-primary" (click)="confirmApprove()">Confirm</button>
+        <button type="button" class="ov-btn ov-btn-ghost" (click)="closeModals()">{{ 'web.inventory.common.lblCancel' | translate }}</button>
+        <button type="button" class="ov-btn ov-btn-primary" (click)="confirmApprove()">{{ 'web.inventory.requests.lblConfirm' | translate }}</button>
       </div>
     </div>
   </div>
@@ -382,14 +382,14 @@
       <img src="assets/images/common/close-plus.svg" alt="" width="20" height="20" class="ov-ico-x" />
     </button>
     <div class="ov-modal">
-      <div class="ov-modal__header"><h4 class="ov-modal__title">Reject Request</h4></div>
+      <div class="ov-modal__header"><h4 class="ov-modal__title">{{ 'web.inventory.requests.lblRejectRequest' | translate }}</h4></div>
       <div class="ov-modal__body flex flex-col gap-3">
-        <label class="ov-label">Reason <span class="text-danger">*</span></label>
-        <textarea class="ov-input" rows="4" [(ngModel)]="rejectReason" name="rejectReason" placeholder="Enter rejection reason"></textarea>
+        <label class="ov-label">{{ 'web.inventory.requests.lblReason' | translate }} <span class="text-danger">*</span></label>
+        <textarea class="ov-input" rows="4" [(ngModel)]="rejectReason" name="rejectReason" [placeholder]="'web.inventory.requests.phRejectionReason' | translate"></textarea>
       </div>
       <div class="ov-modal__footer flex justify-end gap-2">
-        <button type="button" class="ov-btn ov-btn-ghost" (click)="closeModals()">Cancel</button>
-        <button type="button" class="ov-btn ov-btn-primary" [disabled]="!rejectReason.trim()" (click)="confirmReject()">Confirm</button>
+        <button type="button" class="ov-btn ov-btn-ghost" (click)="closeModals()">{{ 'web.inventory.common.lblCancel' | translate }}</button>
+        <button type="button" class="ov-btn ov-btn-primary" [disabled]="!rejectReason.trim()" (click)="confirmReject()">{{ 'web.inventory.requests.lblConfirm' | translate }}</button>
       </div>
     </div>
   </div>
@@ -402,14 +402,14 @@
       <img src="assets/images/common/close-plus.svg" alt="" width="20" height="20" class="ov-ico-x" />
     </button>
     <div class="ov-modal">
-      <div class="ov-modal__header"><h4 class="ov-modal__title"> Duplicate Request</h4></div>
+      <div class="ov-modal__header"><h4 class="ov-modal__title">{{ 'web.inventory.requests.lblDuplicateRequest' | translate }}</h4></div>
       <div class="ov-modal__body flex flex-col gap-3">
-        <label class="ov-label">Comment<em>*</em></label>
-        <textarea class="ov-input" rows="4" [(ngModel)]="duplicateComment" name="duplicateComment" placeholder="comments"></textarea>
+        <label class="ov-label">{{ 'web.inventory.requests.lblComment' | translate }}<em>*</em></label>
+        <textarea class="ov-input" rows="4" [(ngModel)]="duplicateComment" name="duplicateComment" [placeholder]="'web.inventory.requests.phComments' | translate"></textarea>
       </div>
       <div class="ov-modal__footer flex justify-end gap-2">
-        <button type="button" class="ov-btn ov-btn-ghost" (click)="closeModals()">Cancel</button>
-        <button type="button" class="ov-btn ov-btn-primary" (click)="duplicateRequest()">Confirm</button>
+        <button type="button" class="ov-btn ov-btn-ghost" (click)="closeModals()">{{ 'web.inventory.common.lblCancel' | translate }}</button>
+        <button type="button" class="ov-btn ov-btn-primary" (click)="duplicateRequest()">{{ 'web.inventory.requests.lblConfirm' | translate }}</button>
       </div>
     </div>
   </div>
@@ -428,14 +428,14 @@
       </div>
       <div class="ov-modal__body flex flex-col gap-3">
         <p class="m-0 text-textmuted text-[13px]">{{ selectedLine.subline }}</p>
-        <div class="ov-kv"><span class="ov-kv__label">UoM:</span><span class="ov-kv__value">{{ selectedLine.uom }}</span></div>
-        <div class="ov-kv"><span class="ov-kv__label">Requested:</span><span class="ov-kv__value">{{ selectedLine.requested }}</span></div>
-        <div class="ov-kv"><span class="ov-kv__label">Available:</span><span class="ov-kv__value" [class.text-danger]="selectedLine.lowAvailable">{{ selectedLine.available }}</span></div>
-        <div class="ov-kv"><span class="ov-kv__label">Issued:</span><span class="ov-kv__value">{{ selectedLine.issued }}</span></div>
-        <div class="ov-kv"><span class="ov-kv__label">Status:</span><span class="ov-kv__value">{{ selectedLine.status }}</span></div>
+        <div class="ov-kv"><span class="ov-kv__label">{{ 'web.inventory.requests.colUom' | translate }}:</span><span class="ov-kv__value">{{ selectedLine.uom }}</span></div>
+        <div class="ov-kv"><span class="ov-kv__label">{{ 'web.inventory.requests.colRequested' | translate }}:</span><span class="ov-kv__value">{{ selectedLine.requested }}</span></div>
+        <div class="ov-kv"><span class="ov-kv__label">{{ 'web.inventory.requests.colAvailable' | translate }}:</span><span class="ov-kv__value" [class.text-danger]="selectedLine.lowAvailable">{{ selectedLine.available }}</span></div>
+        <div class="ov-kv"><span class="ov-kv__label">{{ 'web.inventory.requests.colIssued' | translate }}:</span><span class="ov-kv__value">{{ selectedLine.issued }}</span></div>
+        <div class="ov-kv"><span class="ov-kv__label">{{ 'web.inventory.common.lblStatus' | translate }}:</span><span class="ov-kv__value">{{ selectedLine.status }}</span></div>
       </div>
       <div class="ov-modal__footer flex justify-end">
-        <button type="button" class="ov-btn ov-btn-primary" (click)="closeModals()">Close</button>
+        <button type="button" class="ov-btn ov-btn-primary" (click)="closeModals()">{{ 'web.inventory.requests.lblClose' | translate }}</button>
       </div>
     </div>
   </div>
@@ -448,7 +448,7 @@
     </button>
     <div class="ov-modal">
       <div class="ov-modal__header">
-        <h4 class="ov-modal__title">Issue Available Items</h4> 
+        <h4 class="ov-modal__title">{{ 'web.inventory.requests.lblIssueAvailableItems' | translate }}</h4> 
       </div>
       <div class="ov-modal__body flex flex-col gap-3">
         <section class="ird-table-card bg-white dark:bg-bodybg" style="overflow:auto;">
@@ -456,13 +456,13 @@
           <table class="inv-add__table">
           <thead>
             <tr>
-              <th>Item ID</th>
-              <th>Name</th>
-              <th>UoM</th>
-              <th>Requested</th>
-              <th>Available</th>
-              <th>Issuing Qty</th>
-              <th>Status</th> 
+              <th>{{ 'web.inventory.requests.colItemId' | translate }}</th>
+              <th>{{ 'web.inventory.common.lblName' | translate }}</th>
+              <th>{{ 'web.inventory.requests.colUom' | translate }}</th>
+              <th>{{ 'web.inventory.requests.colRequested' | translate }}</th>
+              <th>{{ 'web.inventory.requests.colAvailable' | translate }}</th>
+              <th>{{ 'web.inventory.requests.colIssuingQty' | translate }}</th>
+              <th>{{ 'web.inventory.common.lblStatus' | translate }}</th> 
               <th></th>
             </tr>
           </thead>
@@ -478,7 +478,7 @@
               <td>  <span [class.ird-num-danger]="row.available_qty<=0" [class.ird-num-success]="row.available_qty>0">{{ row.available_qty }}</span></td>
               <td><input type="number"   class="ov-input" name="lineDescription" [(ngModel)]="row.issued"></td> 
               <td>{{ row.status }}</td>
-              <td><span [class.ird-num-danger]="row.available_qty<=0">{{row.available_qty<=0 ?"Item not available in store":''}}</span></td> 
+              <td><span [class.ird-num-danger]="row.available_qty<=0">{{row.available_qty<=0 ? ('web.inventory.requests.msgNotAvailableInStore' | translate) : ''}}</span></td> 
               <td></td>
             </tr>
           </tbody>
@@ -487,7 +487,7 @@
         </section>  
       </div>
       <div class="ov-modal__footer flex justify-end">
-        <button type="button" class="ov-btn ov-btn-ghost" (click)="closeModals()">Close</button>
+        <button type="button" class="ov-btn ov-btn-ghost" (click)="closeModals()">{{ 'web.inventory.requests.lblClose' | translate }}</button>
         <button type="button" class="ov-btn ov-btn-primary"  (click)="confirmIssuing()">{{IssuingButtonText}}</button>
       </div>
     </div>

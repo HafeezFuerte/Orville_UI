@@ -2,6 +2,7 @@ import { Component, OnInit, inject } from '@angular/core';
 import { CommonModule } from '@angular/common';
 import { FormsModule } from '@angular/forms';
 import { Router, RouterModule } from '@angular/router';
+import { TranslateModule, TranslateService } from '@ngx-translate/core';
 import { ToastrService } from 'ngx-toastr';
 import Swal from 'sweetalert2';
 import { Common_TabsService } from '../../../portfolio/services/common_tabs.service';
@@ -21,7 +22,7 @@ interface ItemTypeRow {
 @Component({
   selector: 'app-item-type-list',
   standalone: true,
-  imports: [CommonModule, FormsModule, RouterModule],
+  imports: [CommonModule, FormsModule, RouterModule, TranslateModule],
   templateUrl: './item-type-list.component.html',
   styleUrl: './item-type-list.component.scss'
 })
@@ -30,6 +31,7 @@ export class ItemTypeListComponent implements OnInit {
   private commonTabsService = inject(Common_TabsService);
   private commonService = inject(CommonService);
   private toastr = inject(ToastrService);
+  private translate = inject(TranslateService);
 
   searchQuery = '';
   pageSize = 10;
@@ -163,12 +165,12 @@ export class ItemTypeListComponent implements OnInit {
   deleteItemType(row: ItemTypeRow, event: Event): void {
     event.stopPropagation();
     void Swal.fire({
-      title: 'Delete Item Type?',
-      text: `Are you sure you want to delete "${row.itemName}"?`,
+      title: this.translate.instant('web.inventory.itemTypes.msgDeleteTitle'),
+      text: `${this.translate.instant('web.inventory.storerooms.msgDeleteText')} "${row.itemName}"?`,
       icon: 'warning',
       showCancelButton: true,
-      confirmButtonText: 'Delete',
-      cancelButtonText: 'Cancel'
+      confirmButtonText: this.translate.instant('web.inventory.common.lblDelete'),
+      cancelButtonText: this.translate.instant('web.inventory.common.lblCancel')
     }).then((result) => {
       if (!result.isConfirmed) return;
       this.commonTabsService
@@ -181,10 +183,12 @@ export class ItemTypeListComponent implements OnInit {
         .subscribe({
           next: (res: any) => {
             if (res?.statusCode == 200 || res?.statusCode === '200') {
-              this.toastr.success('Item type deleted successfully', 'Success');
+              this.toastr.success(this.translate.instant('web.inventory.itemTypes.msgDeleted'));
               this.loadItemTypes();
             } else {
-              this.toastr.error(res?.message || 'Failed to delete item type', 'Error');
+              this.toastr.error(
+                res?.message || this.translate.instant('web.inventory.itemTypes.msgDeleteFailed')
+              );
             }
           },
           error: () => {}

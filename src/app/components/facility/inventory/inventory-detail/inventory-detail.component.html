@@ -6,15 +6,15 @@
         <img src="assets/images/inventory-request/arrow-left.svg" alt="" width="24" height="24" />
       </button>
       <div>
-        <h3 class="ov-page-title">Item Details</h3>
+        <h3 class="ov-page-title">{{ 'web.inventory.items.lblDetailTitle' | translate }}</h3>
         <p class="ov-page-sub mt-1">
-          Inventory / Items /
-          <span class="ov-page-sub__current">Item Details</span>
+          {{ 'web.inventory.common.lblInventory' | translate }} / {{ 'web.inventory.items.lblItemsCrumb' | translate }} /
+          <span class="ov-page-sub__current">{{ 'web.inventory.items.lblDetailTitle' | translate }}</span>
         </p>
       </div>
     </div>
     <div class="idetail__header-actions" data-idetail-header-menu>
-      <button type="button" class="idetail__stock-btn">Stock</button>
+      <button type="button" class="idetail__stock-btn">{{ 'web.inventory.detail.lblStock' | translate }}</button>
       <button
         type="button"
         class="idetail__dots-btn"
@@ -37,36 +37,36 @@
             </span>
             <div class="min-w-0">
               <h4 class="idetail__item-name">{{ item.item_name }}</h4>
-              <p class="idetail__item-id">Item #{{ item.code }}</p>
+              <p class="idetail__item-id">{{ 'web.inventory.items.lblItemPrefix' | translate }}{{ item.code }}</p>
             </div>
           </div>
           <button type="button" class="idetail__edit-btn" (click)="goEdit()">
-            <span>Edit Item</span>
+            <span>{{ 'web.inventory.items.lblEditBtn' | translate }}</span>
             <img src="assets/images/inventory-detail/arrow-right.svg" alt="" width="16" height="16" />
           </button>
         </div>
 
         <div class="ov-detail-side__rule"></div>
-        <h6 class="ov-detail-side__section-title">Item Information</h6>
+        <h6 class="ov-detail-side__section-title">{{ 'web.inventory.items.lblInfo' | translate }}</h6>
 
         <div class="ov-detail-panel">
           <div class="ov-detail-panel__head">
-            <h6 class="ov-detail-panel__title">Basic Information</h6>
+            <h6 class="ov-detail-panel__title">{{ 'web.inventory.detail.lblBasicInfo' | translate }}</h6>
           </div>
           <div class="ov-detail-panel__body">
-            <div class="ov-kv"><span class="ov-kv__label">ID:</span><span class="ov-kv__value">{{ item.code }}</span></div>
-            <div class="ov-kv"><span class="ov-kv__label">Item Name:</span><span class="ov-kv__value">{{ item.item_name }}</span></div>
+            <div class="ov-kv"><span class="ov-kv__label">{{ 'web.inventory.common.lblId' | translate }}:</span><span class="ov-kv__value">{{ item.code }}</span></div>
+            <div class="ov-kv"><span class="ov-kv__label">{{ 'web.inventory.items.lblItemName' | translate }}:</span><span class="ov-kv__value">{{ item.item_name }}</span></div>
             <div class="ov-kv">
-              <span class="ov-kv__label">Item Type:</span>
+              <span class="ov-kv__label">{{ 'web.inventory.items.lblItemType' | translate }}:</span>
               <a href="javascript:void(0)" class="idetail__link">{{ item.item_type_text }}</a>
             </div>
             <div class="ov-kv">
-              <span class="ov-kv__label">Storeroom:</span>
+              <span class="ov-kv__label">{{ 'web.inventory.items.lblStoreroom' | translate }}:</span>
               <a class="idetail__link" [routerLink]="['/facility/inventory/storerooms', '563']">{{ item.store_name }}</a>
             </div>
-            <div class="ov-kv"><span class="ov-kv__label">Status:</span><span class="ov-kv__value">{{ item.status }}</span></div>
+            <div class="ov-kv"><span class="ov-kv__label">{{ 'web.inventory.common.lblStatus' | translate }}:</span><span class="ov-kv__value">{{ item.status }}</span></div>
             <div class="ov-kv">
-              <span class="ov-kv__label">Description:</span>
+              <span class="ov-kv__label">{{ 'web.inventory.common.lblDescription' | translate }}:</span>
               <span class="ov-kv__value">{{ item.description }}</span>
             </div>
           </div>
@@ -74,42 +74,42 @@
 
         <div class="ov-detail-panel">
           <div class="ov-detail-panel__head">
-            <h6 class="ov-detail-panel__title">Quantity &amp; Cost</h6>
+            <h6 class="ov-detail-panel__title">{{ 'web.inventory.detail.lblQuantityCost' | translate }}</h6>
           </div>
           <div class="ov-detail-panel__body">
             <div class="ov-kv">
-              <span class="ov-kv__label">Available Quantity:</span>
+              <span class="ov-kv__label">{{ 'web.inventory.detail.lblAvailableQty' | translate }}:</span>
               <span class="ov-kv__value">{{ totalQty }}</span>
             </div>
             <div class="ov-kv">
-              <span class="ov-kv__label">Current Quantity:</span>
+              <span class="ov-kv__label">{{ 'web.inventory.detail.lblCurrentQty' | translate }}:</span>
               <span class="ov-kv__value">{{ totalQty }}</span>
             </div>
-            <div class="ov-kv"><span class="ov-kv__label">Reserved Quantity:</span><span class="ov-kv__value">0</span></div>
-            <div class="ov-kv"><span class="ov-kv__label">Minimum Quantity:</span><span class="ov-kv__value">{{ minQty }}</span></div>
+            <div class="ov-kv"><span class="ov-kv__label">{{ 'web.inventory.detail.lblReservedQty' | translate }}:</span><span class="ov-kv__value">0</span></div>
+            <div class="ov-kv"><span class="ov-kv__label">{{ 'web.inventory.common.lblMinimumQuantity' | translate }}:</span><span class="ov-kv__value">{{ minQty }}</span></div>
             <div class="ov-kv">
-              <span class="ov-kv__label">Issuance Cost:</span>
+              <span class="ov-kv__label">{{ 'web.inventory.detail.lblIssuanceCost' | translate }}:</span>
               <span class="ov-kv__value">{{ totalCost }}</span>
             </div>
             <div class="ov-kv">
-              <span class="ov-kv__label">Last Purchased Price:</span>
+              <span class="ov-kv__label">{{ 'web.inventory.detail.lblLastPurchasedPrice' | translate }}:</span>
               <span class="ov-kv__value">{{ item.purchase_date | date:'dd/MM/yyyy'  }}</span>
             </div>
-            <div class="ov-kv"><span class="ov-kv__label">Cost Type:</span><span class="ov-kv__value">{{ item.costType }}</span></div>
+            <div class="ov-kv"><span class="ov-kv__label">{{ 'web.inventory.common.lblCostType' | translate }}:</span><span class="ov-kv__value">{{ item.costType }}</span></div>
           </div>
         </div>
 
         <div class="ov-detail-panel">
           <div class="ov-detail-panel__head">
-            <h6 class="ov-detail-panel__title">Settings</h6>
+            <h6 class="ov-detail-panel__title">{{ 'web.inventory.detail.lblSettings' | translate }}</h6>
           </div>
           <div class="ov-detail-panel__body">
             <div class="ov-kv ov-kv--wrap">
-              <span class="ov-kv__label">Understocked:</span>
+              <span class="ov-kv__label">{{ 'web.inventory.detail.lblUnderstocked' | translate }}:</span>
               <span class="idetail__pill">{{ yesNoPill(item.understocked) }}</span>
             </div>
             <div class="ov-kv ov-kv--wrap">
-              <span class="ov-kv__label">Individually Tracked:</span>
+              <span class="ov-kv__label">{{ 'web.inventory.common.lblIndividuallyTracked' | translate }}:</span>
               <span class="idetail__pill">{{ yesNoPill(item.individuallyTracked) }}</span>
             </div>
           </div>
@@ -117,24 +117,24 @@
 
         <div class="ov-detail-panel">
           <div class="ov-detail-panel__head">
-            <h6 class="ov-detail-panel__title">Dates</h6>
+            <h6 class="ov-detail-panel__title">{{ 'web.inventory.detail.lblDates' | translate }}</h6>
           </div>
           <div class="ov-detail-panel__body">
             <div class="ov-kv">
-              <span class="ov-kv__label">Last Purchased Date:</span>
+              <span class="ov-kv__label">{{ 'web.inventory.detail.lblLastPurchasedDate' | translate }}:</span>
               <span class="ov-kv__value">{{ item.purchase_date| date:'dd/MM/yyyy' }}</span>
             </div>
-            <div class="ov-kv"><span class="ov-kv__label">Created:</span><span class="ov-kv__value">{{ item.created_date | date:'dd/MM/yyyy' }}</span></div>
-            <div class="ov-kv"><span class="ov-kv__label">Modified:</span><span class="ov-kv__value">{{ item.modified_date | date:'dd/MM/yyyy' }}</span></div>
+            <div class="ov-kv"><span class="ov-kv__label">{{ 'web.inventory.detail.lblCreated' | translate }}:</span><span class="ov-kv__value">{{ item.created_date | date:'dd/MM/yyyy' }}</span></div>
+            <div class="ov-kv"><span class="ov-kv__label">{{ 'web.inventory.detail.lblModified' | translate }}:</span><span class="ov-kv__value">{{ item.modified_date | date:'dd/MM/yyyy' }}</span></div>
           </div>
         </div>
 
         <div class="ov-detail-panel">
           <div class="ov-detail-panel__head">
-            <h6 class="ov-detail-panel__title">Custom Fields</h6>
+            <h6 class="ov-detail-panel__title">{{ 'web.inventory.detail.lblCustomFields' | translate }}</h6>
           </div>
           <div class="ov-detail-panel__body">
-            <p class="ov-detail-panel__empty idetail__custom-empty">No value set</p>
+            <p class="ov-detail-panel__empty idetail__custom-empty">{{ 'web.inventory.detail.lblNoValueSet' | translate }}</p>
           </div>
         </div>
       </div>
@@ -148,14 +148,14 @@
             class="ov-detail-tabs__btn"
             [class.is-active]="activeTab === 'summary'"
             (click)="setTab('summary')">
-            Summary
+            {{ 'web.inventory.detail.lblSummary' | translate }}
           </button>
           <button
             type="button"
             class="ov-detail-tabs__btn"
             [class.is-active]="activeTab === 'transactions'"
             (click)="setTab('transactions')">
-            Transactions
+            {{ 'web.inventory.detail.lblTransactions' | translate }}
           </button>
         </div>
 
@@ -165,31 +165,31 @@
             <article class="idetail__kpi idetail__kpi--dual">
               <div class="idetail__kpi-cell">
                 <a class="idetail__kpi-value idetail__link" [routerLink]="['/facility/inventory/storerooms', '563']">{{ item.store_name }}</a>
-                <span class="idetail__kpi-meta">Storeroom</span>
+                <span class="idetail__kpi-meta">{{ 'web.inventory.items.lblStoreroom' | translate }}</span>
               </div>
               <div class="idetail__kpi-cell">
                 <strong class="idetail__kpi-value">{{ item.purchase_date | date:'dd/MM/yyyy' }}</strong>
-                <span class="idetail__kpi-meta">Last Purchased</span>
+                <span class="idetail__kpi-meta">{{ 'web.inventory.detail.lblLastPurchased' | translate }}</span>
               </div>
             </article>
             <article class="idetail__kpi idetail__kpi--dual">
               <div class="idetail__kpi-cell">
                 <strong class="idetail__kpi-value">{{ totalQty }}</strong>
-                <span class="idetail__kpi-meta">Available Quantity</span>
+                <span class="idetail__kpi-meta">{{ 'web.inventory.detail.lblAvailableQty' | translate }}</span>
               </div>
               <div class="idetail__kpi-cell">
                 <strong class="idetail__kpi-value">{{ totalQty }}</strong>
-                <span class="idetail__kpi-meta">Current Quantity</span>
+                <span class="idetail__kpi-meta">{{ 'web.inventory.detail.lblCurrentQty' | translate }}</span>
               </div>
             </article>
             <article class="idetail__kpi idetail__kpi--dual">
               <div class="idetail__kpi-cell">
                 <strong class="idetail__kpi-value">0</strong>
-                <span class="idetail__kpi-meta">Reserved Quantity</span>
+                <span class="idetail__kpi-meta">{{ 'web.inventory.detail.lblReservedQty' | translate }}</span>
               </div>
               <div class="idetail__kpi-cell">
                 <strong class="idetail__kpi-value">{{ minQty }}</strong>
-                <span class="idetail__kpi-meta">Minimum Quantity</span>
+                <span class="idetail__kpi-meta">{{ 'web.inventory.common.lblMinimumQuantity' | translate }}</span>
               </div>
             </article>
           </div>
@@ -197,7 +197,7 @@
           <!-- Bin -->
           <section class="idetail__section">
             <div class="idetail__section-head">
-              <h5 class="idetail__section-title">Bin</h5>
+              <h5 class="idetail__section-title">{{ 'web.inventory.detail.lblBin' | translate }}</h5>
             </div>
             <div class="idetail__section-card bg-white dark:bg-bodybg">
               <div class="idetail__toolbar">
@@ -205,25 +205,25 @@
                   <img src="assets/images/inventory-request/search.svg" alt="" width="16" height="16" />
                   <input
                     type="search"
-                    placeholder="Search bins"
+                    [placeholder]="'web.inventory.detail.phSearchBins' | translate"
                     [(ngModel)]="binSearch"
                     (ngModelChange)="onBinSearch()" />
                 </label>
                 <div class="idetail__toolbar-actions">
                   <button type="button" class="idetail__ghost-btn">
                     <img src="assets/images/inventory-detail/filter.svg" alt="" width="16" height="16" />
-                    Filter
+                    {{ 'web.inventory.common.lblFilter' | translate }}
                   </button>
-                  <button type="button" class="idetail__ghost-btn">Column</button>
+                  <button type="button" class="idetail__ghost-btn">{{ 'web.inventory.common.lblColumn' | translate }}</button>
                 </div>
               </div>
               <div class="idetail__table-wrap" *ngIf="filteredBins() as binRows">
                 <table class="idetail__table">
                   <thead>
                     <tr>
-                      <th>Name</th>
-                      <th>Quantity</th>
-                      <th>Status</th>
+                      <th>{{ 'web.inventory.common.lblName' | translate }}</th>
+                      <th>{{ 'web.inventory.detail.lblQuantity' | translate }}</th>
+                      <th>{{ 'web.inventory.common.lblStatus' | translate }}</th>
                       <th class="idetail__th-menu"></th>
                     </tr>
                   </thead>
@@ -242,7 +242,7 @@
                 </table>
                 <div class="idetail__pager">
                   <div class="idetail__pager-left">
-                    <span>Show</span>
+                    <span>{{ 'web.inventory.common.lblShow' | translate }}</span>
                     <select
                       class="idetail__pager-select bg-white dark:bg-bodybg"
                       [(ngModel)]="binPager.pageSize"
@@ -251,8 +251,8 @@
                       <option [ngValue]="10">10</option>
                     </select>
                     <span>
-                      Showing {{ startRecord(binRows.length, binPager) }} to
-                      {{ endRecord(binRows.length, binPager) }} of {{ binRows.length }} records
+                      {{ 'web.inventory.common.lblShowing' | translate }} {{ startRecord(binRows.length, binPager) }} {{ 'web.inventory.common.lblTo' | translate }}
+                      {{ endRecord(binRows.length, binPager) }} {{ 'web.inventory.common.lblOf' | translate }} {{ binRows.length }} {{ 'web.inventory.common.lblRecords' | translate }}
                     </span>
                   </div>
                   <div class="idetail__pager-nav">
@@ -280,7 +280,7 @@
           <!-- Purchased Items -->
           <section class="idetail__section">
             <div class="idetail__section-head">
-              <h5 class="idetail__section-title">Purchased Items</h5>
+              <h5 class="idetail__section-title">{{ 'web.inventory.items.lblPurchasedItems' | translate }}</h5>
             </div>
             <div class="idetail__section-card bg-white dark:bg-bodybg">
               <div class="idetail__toolbar">
@@ -288,26 +288,26 @@
                   <img src="assets/images/inventory-request/search.svg" alt="" width="16" height="16" />
                   <input
                     type="search"
-                    placeholder="Search purchased items"
+                    [placeholder]="'web.inventory.items.phSearchPurchased' | translate"
                     [(ngModel)]="purchasedSearch"
                     (ngModelChange)="onPurchasedSearch()" />
                 </label>
                 <div class="idetail__toolbar-actions">
                   <button type="button" class="idetail__ghost-btn">
                     <img src="assets/images/inventory-detail/filter.svg" alt="" width="16" height="16" />
-                    Filter
+                    {{ 'web.inventory.common.lblFilter' | translate }}
                   </button>
-                  <button type="button" class="idetail__ghost-btn">Column</button>
+                  <button type="button" class="idetail__ghost-btn">{{ 'web.inventory.common.lblColumn' | translate }}</button>
                 </div>
               </div>
               <div class="idetail__table-wrap" *ngIf="filteredPurchased() as purchasedRows">
                 <table class="idetail__table">
                   <thead>
                     <tr>
-                      <th>Purchased Quantity</th>
-                      <th>Current Balance</th>
-                      <th>Unit Price</th>
-                      <th>Purchased Date</th>
+                      <th>{{ 'web.inventory.items.lblPurchasedQty' | translate }}</th>
+                      <th>{{ 'web.inventory.detail.lblCurrentBalance' | translate }}</th>
+                      <th>{{ 'web.inventory.detail.lblUnitPrice' | translate }}</th>
+                      <th>{{ 'web.inventory.items.lblPurchasedDate' | translate }}</th>
                     </tr>
                   </thead>
                   <tbody>
@@ -321,7 +321,7 @@
                 </table>
                 <div class="idetail__pager">
                   <div class="idetail__pager-left">
-                    <span>Show</span>
+                    <span>{{ 'web.inventory.common.lblShow' | translate }}</span>
                     <select
                       class="idetail__pager-select bg-white dark:bg-bodybg"
                       [(ngModel)]="purchasedPager.pageSize"
@@ -330,8 +330,8 @@
                       <option [ngValue]="10">10</option>
                     </select>
                     <span>
-                      Showing {{ startRecord(purchasedRows.length, purchasedPager) }} to
-                      {{ endRecord(purchasedRows.length, purchasedPager) }} of {{ purchasedRows.length }} records
+                      {{ 'web.inventory.common.lblShowing' | translate }} {{ startRecord(purchasedRows.length, purchasedPager) }} {{ 'web.inventory.common.lblTo' | translate }}
+                      {{ endRecord(purchasedRows.length, purchasedPager) }} {{ 'web.inventory.common.lblOf' | translate }} {{ purchasedRows.length }} {{ 'web.inventory.common.lblRecords' | translate }}
                     </span>
                   </div>
                   <div class="idetail__pager-nav">
@@ -359,7 +359,7 @@
           <!-- Purchase Orders -->
           <section class="idetail__section">
             <div class="idetail__section-head">
-              <h5 class="idetail__section-title">Purchase Orders</h5>
+              <h5 class="idetail__section-title">{{ 'web.inventory.items.lblPurchaseOrders' | translate }}</h5>
             </div>
             <div class="idetail__section-card bg-white dark:bg-bodybg">
               <div class="idetail__toolbar">
@@ -367,27 +367,27 @@
                   <img src="assets/images/inventory-request/search.svg" alt="" width="16" height="16" />
                   <input
                     type="search"
-                    placeholder="Search purchase orders"
+                    [placeholder]="'web.inventory.items.phSearchPO' | translate"
                     [(ngModel)]="poSearch"
                     (ngModelChange)="onPoSearch()" />
                 </label>
                 <div class="idetail__toolbar-actions">
                   <button type="button" class="idetail__ghost-btn">
                     <img src="assets/images/inventory-detail/filter.svg" alt="" width="16" height="16" />
-                    Filter
+                    {{ 'web.inventory.common.lblFilter' | translate }}
                   </button>
-                  <button type="button" class="idetail__ghost-btn">Column</button>
+                  <button type="button" class="idetail__ghost-btn">{{ 'web.inventory.common.lblColumn' | translate }}</button>
                 </div>
               </div>
               <div class="idetail__table-wrap" *ngIf="filteredPurchaseOrders() as poRows">
                 <table class="idetail__table">
                   <thead>
                     <tr>
-                      <th>Name</th>
-                      <th>Description</th>
-                      <th>Status</th>
-                      <th>Total Cost</th>
-                      <th>Purchased Date</th>
+                      <th>{{ 'web.inventory.common.lblName' | translate }}</th>
+                      <th>{{ 'web.inventory.common.lblDescription' | translate }}</th>
+                      <th>{{ 'web.inventory.common.lblStatus' | translate }}</th>
+                      <th>{{ 'web.inventory.detail.lblTotalCost' | translate }}</th>
+                      <th>{{ 'web.inventory.items.lblPurchasedDate' | translate }}</th>
                       <th class="idetail__th-menu"></th>
                     </tr>
                   </thead>
@@ -411,7 +411,7 @@
                 </table>
                 <div class="idetail__pager">
                   <div class="idetail__pager-left">
-                    <span>Show</span>
+                    <span>{{ 'web.inventory.common.lblShow' | translate }}</span>
                     <select
                       class="idetail__pager-select bg-white dark:bg-bodybg"
                       [(ngModel)]="poPager.pageSize"
@@ -420,8 +420,8 @@
                       <option [ngValue]="10">10</option>
                     </select>
                     <span>
-                      Showing {{ startRecord(poRows.length, poPager) }} to
-                      {{ endRecord(poRows.length, poPager) }} of {{ poRows.length }} records
+                      {{ 'web.inventory.common.lblShowing' | translate }} {{ startRecord(poRows.length, poPager) }} {{ 'web.inventory.common.lblTo' | translate }}
+                      {{ endRecord(poRows.length, poPager) }} {{ 'web.inventory.common.lblOf' | translate }} {{ poRows.length }} {{ 'web.inventory.common.lblRecords' | translate }}
                     </span>
                   </div>
                   <div class="idetail__pager-nav">
@@ -449,37 +449,37 @@
           <!-- Notes & Documents -->
           <section class="idetail__section">
             <div class="idetail__section-head idetail__section-head--tabs">
-              <h5 class="idetail__section-title">Notes &amp; Documents</h5>
+              <h5 class="idetail__section-title">{{ 'web.inventory.detail.lblNotesDocuments' | translate }}</h5>
               <div class="idetail__subtabs">
                 <button
                   type="button"
                   class="idetail__subtab"
                   [class.is-active]="notesTab === 'notes'"
                   (click)="setNotesTab('notes')">
-                  Notes
+                  {{ 'web.inventory.detail.lblNotes' | translate }}
                 </button>
                 <button
                   type="button"
                   class="idetail__subtab"
                   [class.is-active]="notesTab === 'documents'"
                   (click)="setNotesTab('documents')">
-                  Documents
+                  {{ 'web.inventory.detail.lblDocuments' | translate }}
                 </button>
               </div>
             </div>
             <div class="idetail__section-card bg-white dark:bg-bodybg idetail__notes-card">
               <div *ngIf="notesTab === 'notes'" class="idetail__notes-empty">
                 <div class="idetail__notes-illus" aria-hidden="true"></div>
-                <p class="idetail__notes-title">No notes added yet</p>
-                <p class="idetail__notes-hint">Start jotting down your notes here.</p>
+                <p class="idetail__notes-title">{{ 'web.inventory.detail.lblNoNotes' | translate }}</p>
+                <p class="idetail__notes-hint">{{ 'web.inventory.detail.lblNoNotesHint' | translate }}</p>
                 <button type="button" class="idetail__add-note">
                   <img src="assets/images/inventory-request/plus.svg" alt="" width="16" height="16" />
-                  Add Note
+                  {{ 'web.inventory.detail.lblAddNote' | translate }}
                 </button>
               </div>
               <div *ngIf="notesTab === 'documents'" class="idetail__notes-empty">
-                <p class="idetail__notes-title">No documents uploaded</p>
-                <p class="idetail__notes-hint">Attachments linked to this item will appear here.</p>
+                <p class="idetail__notes-title">{{ 'web.inventory.detail.lblNoDocuments' | translate }}</p>
+                <p class="idetail__notes-hint">{{ 'web.inventory.items.lblNoItemDocsHint' | translate }}</p>
               </div>
             </div>
           </section>
@@ -494,28 +494,28 @@
                   <img src="assets/images/inventory-request/search.svg" alt="" width="16" height="16" />
                   <input
                     type="search"
-                    placeholder="Search by store room"
+                    [placeholder]="'web.inventory.items.phSearchByStoreroom' | translate"
                     [(ngModel)]="txnSearch"
                     (ngModelChange)="onTxnSearch()" />
                 </label>
                 <div class="idetail__toolbar-actions">
                   <button type="button" class="idetail__ghost-btn">
                     <img src="assets/images/inventory-detail/filter.svg" alt="" width="16" height="16" />
-                    Filter
+                    {{ 'web.inventory.common.lblFilter' | translate }}
                   </button>
-                  <button type="button" class="idetail__ghost-btn">Column</button>
+                  <button type="button" class="idetail__ghost-btn">{{ 'web.inventory.common.lblColumn' | translate }}</button>
                 </div>
               </div>
               <div class="idetail__table-wrap" *ngIf="filteredTransactions() as txnRows">
                 <table class="idetail__table">
                   <thead>
                     <tr>
-                      <th>Transaction Time</th>
-                      <th>Store Room</th>
-                      <th>Type</th>
-                      <th>Bin</th>
-                      <th>Quantity</th>
-                      <th>Remarks</th>
+                      <th>{{ 'web.inventory.detail.lblTransactionTime' | translate }}</th>
+                      <th>{{ 'web.inventory.items.lblStoreroom' | translate }}</th>
+                      <th>{{ 'web.inventory.detail.lblType' | translate }}</th>
+                      <th>{{ 'web.inventory.detail.lblBin' | translate }}</th>
+                      <th>{{ 'web.inventory.detail.lblQuantity' | translate }}</th>
+                      <th>{{ 'web.inventory.detail.lblRemarks' | translate }}</th>
                       <th class="idetail__th-menu"></th>
                     </tr>
                   </thead>
@@ -537,7 +537,7 @@
                 </table>
                 <div class="idetail__pager">
                   <div class="idetail__pager-left">
-                    <span>Show</span>
+                    <span>{{ 'web.inventory.common.lblShow' | translate }}</span>
                     <select
                       class="idetail__pager-select bg-white dark:bg-bodybg"
                       [(ngModel)]="txnPager.pageSize"
@@ -545,10 +545,10 @@
                       <option [ngValue]="10">10</option>
                       <option [ngValue]="25">25</option>
                     </select>
-                    <span>records</span>
+                    <span>{{ 'web.inventory.common.lblRecords' | translate }}</span>
                     <span>
-                      Showing {{ startRecord(txnRows.length, txnPager) }} to
-                      {{ endRecord(txnRows.length, txnPager) }} of {{ txnRows.length }} records
+                      {{ 'web.inventory.common.lblShowing' | translate }} {{ startRecord(txnRows.length, txnPager) }} {{ 'web.inventory.common.lblTo' | translate }}
+                      {{ endRecord(txnRows.length, txnPager) }} {{ 'web.inventory.common.lblOf' | translate }} {{ txnRows.length }} {{ 'web.inventory.common.lblRecords' | translate }}
                     </span>
                   </div>
                   <div class="idetail__pager-nav idetail__pager-nav--wide">
@@ -570,7 +570,7 @@
                       ›
                     </button>
                     <span class="idetail__page-of">
-                      Page {{ displayPage(txnPager) }} of {{ totalPages(txnRows.length, txnPager.pageSize) }}
+                      {{ 'web.inventory.common.lblPage' | translate }} {{ displayPage(txnPager) }} {{ 'web.inventory.common.lblOf' | translate }} {{ totalPages(txnRows.length, txnPager.pageSize) }}
                     </span>
                   </div>
                 </div>
@@ -590,11 +590,11 @@
   data-idetail-header-menu
   role="menu">
   <button
-    *ngFor="let label of headerMenuItems"
+    *ngFor="let item of headerMenuItems"
     type="button"
     role="menuitem"
     class="idetail__menu-item"
-    (click)="onHeaderMenuAction(label)">
-    {{ label }}
+    (click)="onHeaderMenuAction(item.key)">
+    {{ item.labelKey | translate }}
   </button>
 </div>

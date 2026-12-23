@@ -6,19 +6,19 @@
         <img src="assets/images/inventory-request/arrow-left.svg" alt="" width="18" height="18" />
       </button>
       <div class="ir-form__titles">
-        <h1 class="ir-form__title">Create Inventory Request</h1>
+        <h1 class="ir-form__title">{{ 'web.inventory.requests.lblCreateTitle' | translate }}</h1>
         <p class="ir-form__crumb">
-          Inventory/Inventory Requests/<span> New Inventory Request</span>
+          {{ 'web.inventory.common.lblInventory' | translate }} / {{ 'web.inventory.requests.lblTitle' | translate }} /<span> {{ 'web.inventory.requests.lblNewCrumb' | translate }}</span>
         </p>
       </div>
     </div>
     <div class="ir-form__header-actions">
       <button type="button" class="ir-type-pill" aria-label="Form type">
-        INVENTORY REQUEST
+        {{ 'web.inventory.requests.lblFormType' | translate }}
         <img src="assets/images/inventory-request/chevron.svg" alt="" width="14" height="14" />
       </button>
-      <button type="button" class="ir-btn" (click)="goBack()">Cancel</button>
-      <button type="button" class="ir-btn ir-btn--primary" (click)="submit()" *ngIf="!hide_submit_button">Submit Request</button>
+      <button type="button" class="ir-btn" (click)="goBack()">{{ 'web.inventory.common.lblCancel' | translate }}</button>
+      <button type="button" class="ir-btn ir-btn--primary" (click)="submit()" *ngIf="!hide_submit_button">{{ 'web.inventory.requests.lblSubmitRequest' | translate }}</button>
     </div>
   </div>
 
@@ -27,8 +27,8 @@
       <!-- Request Information -->
       <section class="ir-card">
         <div class="ir-card__head">
-          <h2 class="ir-card__title">Request Information</h2>
-          <span class="ir-status__is-success">Request Id: {{requestId}}</span>
+          <h2 class="ir-card__title">{{ 'web.inventory.requests.lblRequestInfo' | translate }}</h2>
+          <span class="ir-status__is-success">{{ 'web.inventory.requests.lblRequestId' | translate }}: {{requestId}}</span>
           <span class="ir-status" *ngIf="this.requestCode!=null && this.requestCode!=''">
             <span class="ir-status__dot"></span>
             {{ this.request_dtls?.status_text }}
@@ -36,26 +36,26 @@
         </div>
         <div class="ir-card__body">
           <label class="ir-field">
-            <span class="ir-label">Name <em>*</em></span>
+            <span class="ir-label">{{ 'web.inventory.common.lblName' | translate }} <em>*</em></span>
             <input class="ir-input" type="text" [(ngModel)]="requestName" name="requestName" />
           </label>
 
           <label class="ir-field">
-            <span class="ir-label">Description</span>
+            <span class="ir-label">{{ 'web.inventory.common.lblDescription' | translate }}</span>
             <textarea class="ir-input ir-input--area" rows="3" [(ngModel)]="description" name="description"
-              placeholder="Type your description here"></textarea>
+              [placeholder]="'web.inventory.requests.phDescription' | translate"></textarea>
           </label>
 
           <div class="ir-row">
             <label class="ir-field">
-              <span class="ir-label">Requested Date</span>
+              <span class="ir-label">{{ 'web.inventory.requests.lblRequestedDate' | translate }}</span>
               <span class="ir-input ir-input--readonly ir-input--icon">
                 <img src="assets/images/inventory-request/calendar.svg" alt="" width="16" height="16" />
                 <input type="text" [(ngModel)]="requestedDate" name="requestedDate" readonly />
               </span>
             </label>
             <label class="ir-field">
-              <span class="ir-label">Required Date</span>
+              <span class="ir-label">{{ 'web.inventory.requests.lblRequiredDate' | translate }}</span>
               <span class="ir-input ir-input--icon">
                 <img src="assets/images/inventory-request/calendar.svg" alt="" width="16" height="16" />
                 <input appFlowbiteDatepicker type="text" [(ngModel)]="requiredDate" name="requiredDate" placeholder="DD-MMM-YYYY" />
@@ -65,15 +65,15 @@
 
           <div class="ir-row">
             <label class="ir-field">
-              <span class="ir-label">Requested By</span>
+              <span class="ir-label">{{ 'web.inventory.requests.colRequestedBy' | translate }}</span>
               <ng-select class="ir-select ir-select--muted"  bindValue="code" bindLabel="name" [items]="requestedByOptions"
                 [(ngModel)]="requestedBy" name="requestedBy" [clearable]="false" appendTo="body">
               </ng-select>
             </label>
             <label class="ir-field">
-              <span class="ir-label">Requested For <em>*</em></span>
+              <span class="ir-label">{{ 'web.inventory.requests.lblRequestedFor' | translate }} <em>*</em></span>
               <ng-select class="ir-select" [items]="requestedForOptions"
-                [(ngModel)]="requestedFor" name="requestedFor" placeholder="Select an option" appendTo="body">
+                [(ngModel)]="requestedFor" name="requestedFor" [placeholder]="'web.inventory.requests.phSelectOption' | translate" appendTo="body">
               </ng-select>
             </label>
           </div>
@@ -83,15 +83,15 @@
       <!-- Location & Work Order -->
       <section class="ir-card">
         <div class="ir-card__head">
-          <h2 class="ir-card__title">Location &amp; Work Order</h2>
+          <h2 class="ir-card__title">{{ 'web.inventory.requests.lblLocationWo' | translate }}</h2>
         </div>
         <div class="ir-card__body">
           
           <div class="ir-row">
             <label class="ir-field">
-              <span class="ir-label">Work Order<em>*</em></span>
+              <span class="ir-label">{{ 'web.inventory.requests.lblWorkOrder' | translate }}<em>*</em></span>
               <ng-select #PropSelect bindValue="code" (change)="workorderchange($event)" bindLabel="title" class="ir-select ir-select--bare" [items]="workOrderOptions"
-              [(ngModel)]="workOrderId" name="storeroom" placeholder="Select an option" appendTo="body">
+              [(ngModel)]="workOrderId" name="storeroom" [placeholder]="'web.inventory.requests.phSelectOption' | translate" appendTo="body">
               <ng-template ng-header-tmp>
                 <div class="p-1.5 border-b border-gray-100">
                   <input type="text" class="form-control form-control-sm !text-xs !bg-gray-50" [placeholder]="'web.common.lblSearch' | translate" (input)="PropSelect.filter($any($event.target).value)" (click)="$event.stopPropagation()">
@@ -102,21 +102,21 @@
              </ng-select>
             </label>
             <label class="ir-field">
-              <span class="ir-label">Storeroom <em>*</em></span>
+              <span class="ir-label">{{ 'web.inventory.requests.colStoreroom' | translate }} <em>*</em></span>
               <ng-select class="ir-select ir-select--bare" bindValue="code" bindLabel="name"  [items]="storeroomOptions"
-              [(ngModel)]="storeroom" name="storeroom" placeholder="Select an option" appendTo="body">
+              [(ngModel)]="storeroom" name="storeroom" [placeholder]="'web.inventory.requests.phSelectOption' | translate" appendTo="body">
             </ng-select> 
             </label> 
           </div> 
           <div class="ir-row">
             <label class="ir-field">
-              <span class="ir-label">Site <em>*</em></span> 
+              <span class="ir-label">{{ 'web.inventory.requests.lblSite' | translate }} <em>*</em></span> 
             <input class="ir-input ir-input--readonly" type="text" [ngModel]="site" name="workorderCategory" readonly />
             </label>
             <label class="ir-field">
-              <span class="ir-label">Workorder Category</span>
+              <span class="ir-label">{{ 'web.inventory.requests.lblWoCategory' | translate }}</span>
               <input class="ir-input ir-input--readonly" type="text" [ngModel]="workorderCategory" name="workorderCategory" readonly />
-              <span class="ir-hint">Filled from the work order.</span>
+              <span class="ir-hint">{{ 'web.inventory.requests.lblWoCategoryHint' | translate }}</span>
             </label>
           </div>
         </div>
@@ -125,20 +125,20 @@
       <!-- Line Items -->
       <section class="ir-card">
         <div class="ir-card__head">
-          <h2 class="ir-card__title">Line Items</h2>
+          <h2 class="ir-card__title">{{ 'web.inventory.requests.lblLineItems' | translate }}</h2>
           <button type="button" class="ir-link" (click)="addLine()">
             <img src="assets/images/inventory-request/plus.svg" alt="" width="14" height="14" />
-            Add New
+            {{ 'web.inventory.requests.lblAddNew' | translate }}
           </button>
         </div>
         <div class="ir-card__body ir-card__body--table">
           <div class="ir-table">
             <div class="ir-table__head">
-              <div class="ir-col ir-col--select">Select</div>
-              <div class="ir-col ir-col--name">Name and Description</div>
-              <div class="ir-col ir-col--avail">Available Qty</div>
-              <div class="ir-col ir-col--qty">Qty</div>
-              <div class="ir-col ir-col--uom">UoM</div>
+              <div class="ir-col ir-col--select">{{ 'web.inventory.requests.colSelect' | translate }}</div>
+              <div class="ir-col ir-col--name">{{ 'web.inventory.requests.colNameDesc' | translate }}</div>
+              <div class="ir-col ir-col--avail">{{ 'web.inventory.requests.colAvailableQty' | translate }}</div>
+              <div class="ir-col ir-col--qty">{{ 'web.inventory.requests.colQty' | translate }}</div>
+              <div class="ir-col ir-col--uom">{{ 'web.inventory.requests.colUom' | translate }}</div>
               <div class="ir-col ir-col--remove"></div>
             </div>
 
@@ -151,7 +151,7 @@
               <div class="ir-col ir-col--name">
                 <div class="ir-col w-100">
                   <ng-select class="ir-select ir-select--bare w-100" bindValue="code" bindLabel="name"  [items]="line.kind=='Item' ? items : tools"
-                    [(ngModel)]="line.name" name="name_{{i}}" (change)="getAvailableQty($event,line)" placeholder="Select item" appendTo="body">
+                    [(ngModel)]="line.name" name="name_{{i}}" (change)="getAvailableQty($event,line)" [placeholder]="'web.inventory.requests.phSelectItem' | translate" appendTo="body">
                   </ng-select> 
                 </div>
               </div>
@@ -166,7 +166,7 @@
               </div>
               <div class="ir-col ir-col--uom">
                 <ng-select class="ir-select ir-select--cell w-100" [items]="uomOptions"
-                  [(ngModel)]="line.uom" name="uom_{{i}}" placeholder="UoM" appendTo="body">
+                  [(ngModel)]="line.uom" name="uom_{{i}}" [placeholder]="'web.inventory.requests.colUom' | translate" appendTo="body">
                 </ng-select>
               </div>
               <div class="ir-col ir-col--remove">
@@ -177,7 +177,7 @@
             </div>
           </div>
           <p class="ir-table__note">
-            UoM = unit of measurement (pcs, m, kg, L, box). Items with 0 available are sent to procurement automatically. Tools are returned to the storeroom when the work order is resolved.
+            {{ 'web.inventory.requests.lblTableNote' | translate }}
           </p>
         </div>
       </section>
@@ -185,19 +185,19 @@
       <!-- Attachments -->
       <section class="ir-card">
         <div class="ir-card__head">
-          <h2 class="ir-card__title">Attachments</h2>
+          <h2 class="ir-card__title">{{ 'web.inventory.items.lblAttachments' | translate }}</h2>
           <button type="button" class="ir-link">
             <img src="assets/images/inventory-request/plus.svg" alt="" width="14" height="14" />
-            Add Attachment
+            {{ 'web.inventory.requests.lblAddAttachment' | translate }}
           </button>
         </div>
         <div class="ir-card__body"> 
           <app-file-upload
           [accept]="'image/*,application/pdf'"
           [multiple]="true"
-          [buttonText]="'Upload'"
-          [dropText]="'Drop files here or'"
-          [browseText]="'Browse'"
+          [buttonText]="'web.inventory.items.lblUpload' | translate"
+          [dropText]="'web.inventory.items.lblDropFiles' | translate"
+          [browseText]="'web.inventory.items.lblBrowse' | translate"
           [buttonClass]="'ov-btn ov-btn-primary ir-upload'"
           (filesChanged)="onFilesSelected($event)">
         </app-file-upload>
@@ -210,7 +210,7 @@
       <!-- Linked Work Order -->
       <section class="ir-card">
         <div class="ir-card__head">
-          <h2 class="ir-card__title">Linked Work Order</h2>
+          <h2 class="ir-card__title">{{ 'web.inventory.requests.lblLinkedWo' | translate }}</h2>
         </div>
         <div class="ir-card__body ir-card__body--side">
           <div class="ir-wo-top">
@@ -223,24 +223,24 @@
               {{ linkedWo.status }}
             </span>
           </div>
-          <div class="ir-kv"><span>Site</span><strong>{{ linkedWo.site }}</strong></div>
-          <div class="ir-kv"><span>Space / Asset</span><strong>{{ linkedWo.asset }}</strong></div>
-          <div class="ir-kv"><span>Category</span><strong>{{ linkedWo.category }}</strong></div>
-          <div class="ir-kv"><span>Sub-category</span><strong>{{ linkedWo.subcategory }}</strong></div>
-          <div class="ir-kv"><span>Technician</span><strong>{{ linkedWo.technician }}</strong></div>
-          <div class="ir-kv"><span>Pause comment</span><strong>{{ linkedWo.pauseComment }}</strong></div>
+          <div class="ir-kv"><span>{{ 'web.inventory.requests.lblSite' | translate }}</span><strong>{{ linkedWo.site }}</strong></div>
+          <div class="ir-kv"><span>{{ 'web.inventory.requests.lblSpaceAsset' | translate }}</span><strong>{{ linkedWo.asset }}</strong></div>
+          <div class="ir-kv"><span>{{ 'web.inventory.common.lblCategory' | translate }}</span><strong>{{ linkedWo.category }}</strong></div>
+          <div class="ir-kv"><span>{{ 'web.inventory.requests.lblSubCategory' | translate }}</span><strong>{{ linkedWo.subcategory }}</strong></div>
+          <div class="ir-kv"><span>{{ 'web.inventory.requests.lblTechnician' | translate }}</span><strong>{{ linkedWo.technician }}</strong></div>
+          <div class="ir-kv"><span>{{ 'web.inventory.requests.lblPauseComment' | translate }}</span><strong>{{ linkedWo.pauseComment }}</strong></div>
         </div>
       </section>
 
       <!-- Request Settings -->
       <section class="ir-card">
         <div class="ir-card__head">
-          <h2 class="ir-card__title">Request Settings</h2>
+          <h2 class="ir-card__title">{{ 'web.inventory.requests.lblRequestSettings' | translate }}</h2>
         </div>
         <div class="ir-card__body ir-card__body--side">
           <label class="ir-setting">
             <span class="ir-setting__copy">
-              <strong>Update work order status</strong>
+              <strong>{{ 'web.inventory.requests.lblUpdateWoStatus' | translate }}</strong>
               <small>Changes #{{ linkedWo.id }} from {{ linkedWo.status }} to Material Request Raised when submitted.</small>
             </span>
             <span class="ir-toggle">
@@ -250,8 +250,8 @@
           </label>
           <label class="ir-setting">
             <span class="ir-setting__copy">
-              <strong>Notify storeroom keeper</strong>
-              <small>Sends the request to the selected storeroom.</small>
+              <strong>{{ 'web.inventory.requests.lblNotifyStoreroom' | translate }}</strong>
+              <small>{{ 'web.inventory.requests.lblNotifyStoreroomHint' | translate }}</small>
             </span>
             <span class="ir-toggle">
               <input type="checkbox" [(ngModel)]="notifyStoreroom" name="notifyStoreroom" />
@@ -260,8 +260,8 @@
           </label>
           <label class="ir-setting">
             <span class="ir-setting__copy">
-              <strong>Urgent request</strong>
-              <small>Highlights the request for same-day issue.</small>
+              <strong>{{ 'web.inventory.requests.lblUrgentRequest' | translate }}</strong>
+              <small>{{ 'web.inventory.requests.lblUrgentRequestHint' | translate }}</small>
             </span>
             <span class="ir-toggle">
               <input type="checkbox" [(ngModel)]="urgentRequest" name="urgentRequest" />
@@ -274,7 +274,7 @@
   </div>
 
   <div class="ir-form__footer">
-    <button type="button" class="ir-btn" (click)="goBack()">Cancel</button>
-    <button type="button" class="ir-btn ir-btn--primary" (click)="submit()" *ngIf="!hide_submit_button">Submit Request</button>
+    <button type="button" class="ir-btn" (click)="goBack()">{{ 'web.inventory.common.lblCancel' | translate }}</button>
+    <button type="button" class="ir-btn ir-btn--primary" (click)="submit()" *ngIf="!hide_submit_button">{{ 'web.inventory.requests.lblSubmitRequest' | translate }}</button>
   </div>
 </div>

@@ -2,6 +2,7 @@ import { Component } from '@angular/core';
 import { CommonModule } from '@angular/common';
 import { FormsModule } from '@angular/forms';
 import { RouterModule } from '@angular/router';
+import { TranslateModule } from '@ngx-translate/core';
 
 interface ToolTxRow {
   id: string;
@@ -17,7 +18,7 @@ interface ToolTxRow {
 @Component({
   selector: 'app-tool-transaction-list',
   standalone: true,
-  imports: [CommonModule, FormsModule, RouterModule],
+  imports: [CommonModule, FormsModule, RouterModule, TranslateModule],
   templateUrl: './tool-transaction-list.component.html',
   styleUrl: './tool-transaction-list.component.scss'
 })
@@ -26,6 +27,17 @@ export class ToolTransactionListComponent {
   pageSize = 50;
   typeFilter = 'All Transactions';
   typeOptions = ['All Transactions', 'Use', 'Issue', 'Addition', 'Return'];
+
+  getTypeLabelKey(opt: string): string {
+    const map: Record<string, string> = {
+      'All Transactions': 'web.inventory.toolTransactions.optAllTransactions',
+      'Use': 'web.inventory.toolTransactions.optUse',
+      'Issue': 'web.inventory.toolTransactions.optIssue',
+      'Addition': 'web.inventory.toolTransactions.optAddition',
+      'Return': 'web.inventory.toolTransactions.optReturn'
+    };
+    return map[opt] || opt;
+  }
 
   readonly demoTotalRecords = 1525;
   readonly demoTotalPages = 31;

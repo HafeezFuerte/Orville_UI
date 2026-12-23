@@ -6,14 +6,14 @@
         <img src="assets/images/inventory-request/arrow-left.svg" alt="" width="18" height="18" />
       </button>
       <div class="st-form__titles">
-        <h1 class="st-form__title">{{editCode=='' ? 'New' : 'Edit'}} Transfer Request</h1>
-        <p class="st-form__crumb">Inventory / Stock Transfer / <span>{{editCode=='' ? 'New' : 'Edit'}}  Transfer Request</span></p>
+        <h1 class="st-form__title">{{ (editCode=='' ? 'web.inventory.stockTransfers.lblNewTitle' : 'web.inventory.stockTransfers.lblEditTitle') | translate }}</h1>
+        <p class="st-form__crumb">{{ 'web.inventory.common.lblInventory' | translate }} / {{ 'web.inventory.stockTransfers.lblTitle' | translate }} / <span>{{ (editCode=='' ? 'web.inventory.stockTransfers.lblNewTitle' : 'web.inventory.stockTransfers.lblEditTitle') | translate }}</span></p>
       </div>
     </div>
     <div class="st-form__header-actions">
-      <button type="button" class="st-btn" (click)="goBack()">Cancel</button>
-      <button type="button" class="st-btn st-btn--ghost" *ngIf="editCode!=''" (click)="showStatusModal()">Update Status</button>
-      <button type="button" class="st-btn st-btn--primary" (click)="save()">Submit Request</button>
+      <button type="button" class="st-btn" (click)="goBack()">{{ 'web.inventory.common.lblCancel' | translate }}</button>
+      <button type="button" class="st-btn st-btn--ghost" *ngIf="editCode!=''" (click)="showStatusModal()">{{ 'web.inventory.stockTransfers.lblUpdateStatus' | translate }}</button>
+      <button type="button" class="st-btn st-btn--primary" (click)="save()">{{ 'web.inventory.stockTransfers.lblSubmitRequest' | translate }}</button>
     </div>
   </div>
 
@@ -21,25 +21,25 @@
     <div class="st-form__main">
       <section class="st-card">
         <div class="st-card__head">
-          <h2 class="st-card__title">Transfer Request</h2>
+          <h2 class="st-card__title">{{ 'web.inventory.stockTransfers.lblTransferRequest' | translate }}</h2>
         </div>
         <div class="st-card__body">
           <label class="st-field">
-            <span class="st-label">Request Subject <em>*</em></span>
-            <input class="st-input" type="text" [(ngModel)]="subject" name="subject" placeholder="Enter your text here" />
+            <span class="st-label">{{ 'web.inventory.stockTransfers.colSubject' | translate }} <em>*</em></span>
+            <input class="st-input" type="text" [(ngModel)]="subject" name="subject" [placeholder]="'web.inventory.stockTransfers.phEnterText' | translate" />
           </label>
           <label class="st-field">
-            <span class="st-label">Description</span>
+            <span class="st-label">{{ 'web.inventory.common.lblDescription' | translate }}</span>
             <textarea
               class="st-input st-input--area"
               rows="3"
               [(ngModel)]="description"
               name="description"
-              placeholder="Type your description here"></textarea>
+              [placeholder]="'web.inventory.stockTransfers.phDescription' | translate"></textarea>
           </label>
           <div class="st-field-row">
             <label class="st-field">
-              <span class="st-label">Transfer from Store <em>*</em></span>
+              <span class="st-label">{{ 'web.inventory.stockTransfers.colFromStore' | translate }} <em>*</em></span>
               <ng-select
                 class="st-select"
                 bindValue="code"
@@ -47,12 +47,12 @@
                 [items]="storeOptions"
                 [(ngModel)]="fromStore"
                 name="fromStore"
-                placeholder="Select an option"
+                [placeholder]="'web.inventory.stockTransfers.phSelectOption' | translate"
                 appendTo="body">
               </ng-select>
             </label>
             <label class="st-field">
-              <span class="st-label">Transfer to Store <em>*</em></span>
+              <span class="st-label">{{ 'web.inventory.stockTransfers.colToStore' | translate }} <em>*</em></span>
               <ng-select
                 class="st-select"
                 [items]="storeOptions"
@@ -60,14 +60,14 @@
                 bindValue="code"
                 bindLabel="name"
                 name="toStore"
-                placeholder="Select an option"
+                [placeholder]="'web.inventory.stockTransfers.phSelectOption' | translate"
                 appendTo="body">
               </ng-select>
             </label>
           </div>
           <div class="st-field-row">
             <label class="st-field">
-              <span class="st-label">Transfer Date</span>
+              <span class="st-label">{{ 'web.inventory.stockTransfers.lblTransferDate' | translate }}</span>
               <div class="st-input-suffix">
                 <input
                   class="st-input"
@@ -83,7 +83,7 @@
               </div>
             </label>
             <label class="st-field">
-              <span class="st-label">Expected Arrival Date</span>
+              <span class="st-label">{{ 'web.inventory.stockTransfers.lblExpectedArrival' | translate }}</span>
               <div class="st-input-suffix">
                 <input
                   class="st-input"
@@ -100,7 +100,7 @@
             </label>
           </div>
           <label class="st-field">
-            <span class="st-label">Transferred By</span>
+            <span class="st-label">{{ 'web.inventory.stockTransfers.colTransferredBy' | translate }}</span>
             <ng-select
               class="st-select"
               [items]="transferredByOptions"
@@ -108,7 +108,7 @@
               bindValue="code"
               bindLabel="name"
               name="transferredBy"
-              placeholder="Select an option"
+              [placeholder]="'web.inventory.stockTransfers.phSelectOption' | translate"
               appendTo="body">
             </ng-select>
           </label>
@@ -117,14 +117,14 @@
 
       <section class="st-card st-card--lines">
         <div class="st-card__head">
-          <h2 class="st-card__title">Line Items</h2>
+          <h2 class="st-card__title">{{ 'web.inventory.stockTransfers.lblLineItems' | translate }}</h2>
         </div>
         <div class="st-card__body st-card__body--lines">
           <div class="st-lines">
             <div class="st-lines__head" aria-hidden="true">
-              <span>Type</span>
-              <span>Name and Description</span>
-              <span>Qty</span>
+              <span>{{ 'web.inventory.detail.lblType' | translate }}</span>
+              <span>{{ 'web.inventory.requests.colNameDesc' | translate }}</span>
+              <span>{{ 'web.inventory.detail.lblQty' | translate }}</span>
               <span></span>
             </div>
 
@@ -137,7 +137,7 @@
                 (ngModelChange)="onTypeChange(line)"
                 [clearable]="false"
                 [searchable]="false"
-                placeholder="Type"
+                [placeholder]="'web.inventory.detail.lblType' | translate"
                 appendTo="body">
               </ng-select>
 
@@ -158,7 +158,7 @@
                 type="text"
                 [(ngModel)]="line.qty"
                 [name]="'qty_' + i"
-                placeholder="Enter Qty" />
+                [placeholder]="'web.inventory.stockTransfers.phEnterQty' | translate" />
 
               <button type="button" class="st-remove-btn" (click)="removeLine(i)" aria-label="Remove line">
                 <img src="assets/images/common/close-plus.svg" alt="" width="16" height="16" />
@@ -166,15 +166,15 @@
             </div>
           </div>
 
-          <button type="button" class="st-add-line" (click)="addLine()">Add New</button>
+          <button type="button" class="st-add-line" (click)="addLine()">{{ 'web.inventory.stockTransfers.lblAddNew' | translate }}</button>
         </div>
       </section>
     </div>
   </div>
 
   <div class="st-form__footer">
-    <button type="button" class="st-btn" (click)="goBack()">Cancel</button>
-    <button type="button" class="st-btn st-btn--primary" (click)="save()">Submit Request</button>
+    <button type="button" class="st-btn" (click)="goBack()">{{ 'web.inventory.common.lblCancel' | translate }}</button>
+    <button type="button" class="st-btn st-btn--primary" (click)="save()">{{ 'web.inventory.stockTransfers.lblSubmitRequest' | translate }}</button>
   </div>
 </div>
 <div *ngIf="showUpdateModal" class="ov-modal-backdrop" role="dialog" aria-modal="true" (click)="showUpdateModal=!showUpdateModal">
@@ -183,9 +183,9 @@
       <img src="assets/images/common/close-plus.svg" alt="" width="20" height="20" class="ov-ico-x" />
     </button>
     <div class="ov-modal">
-      <div class="ov-modal__header"><h4 class="ov-modal__title"> Update Request Status</h4></div>  
+      <div class="ov-modal__header"><h4 class="ov-modal__title">{{ 'web.inventory.stockTransfers.lblUpdateRequestStatus' | translate }}</h4></div>  
        <div class="ov-modal__body flex flex-col gap-3">
-        <label class="ov-label">Status<em>*</em></label>
+        <label class="ov-label">{{ 'web.inventory.common.lblStatus' | translate }}<em>*</em></label>
         <div class="st-filter-select">
           <ng-select
           class="st-select st-select--line st-select--name" 
@@ -197,12 +197,12 @@
         </div>
       </div>
       <div class="ov-modal__body flex flex-col gap-3">
-        <label class="ov-label">Comment<em>*</em></label>
-        <textarea class="ov-input" rows="4" [(ngModel)]="Comments" name="duplicateComment" placeholder="comments"></textarea>
+        <label class="ov-label">{{ 'web.inventory.requests.lblComment' | translate }}<em>*</em></label>
+        <textarea class="ov-input" rows="4" [(ngModel)]="Comments" name="duplicateComment" [placeholder]="'web.inventory.stockTransfers.phComments' | translate"></textarea>
       </div>
       <div class="ov-modal__footer flex justify-end gap-2">
-        <button type="button" class="ov-btn ov-btn-ghost" (click)="showUpdateModal=!showUpdateModal">Cancel</button>
-        <button type="button" class="ov-btn ov-btn-primary" (click)="updateStatus()">Confirm</button>
+        <button type="button" class="ov-btn ov-btn-ghost" (click)="showUpdateModal=!showUpdateModal">{{ 'web.inventory.common.lblCancel' | translate }}</button>
+        <button type="button" class="ov-btn ov-btn-primary" (click)="updateStatus()">{{ 'web.inventory.stockTransfers.lblConfirm' | translate }}</button>
       </div>
     </div>
   </div>

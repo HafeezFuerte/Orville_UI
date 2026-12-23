@@ -2,6 +2,7 @@ import { CommonModule } from '@angular/common';
 import { Component, HostListener, OnInit, inject } from '@angular/core';
 import { FormsModule,FormGroup } from '@angular/forms';
 import { ActivatedRoute, Router, RouterModule } from '@angular/router';
+import { TranslateModule, TranslateService } from '@ngx-translate/core';
 import { ToastrService } from 'ngx-toastr';
 import { Common_TabsService } from '../../../portfolio/services/common_tabs.service';
 import { AttachmentsComponent } from '../../../child-tables/attachments/attachments.component';
@@ -69,7 +70,7 @@ type StorePopup = 'bulkAdjust' | 'bulkAdd' | 'selectItem' | null;
 @Component({
   selector: 'app-storeroom-detail',
   standalone: true,
-  imports: [CommonModule,NotesComponent,AttachmentsComponent, FormsModule, RouterModule],
+  imports: [CommonModule,NotesComponent,AttachmentsComponent, FormsModule, RouterModule, TranslateModule],
   templateUrl: './storeroom-detail.component.html',
   styleUrl: './storeroom-detail.component.scss'
 })
@@ -78,6 +79,7 @@ export class StoreroomDetailComponent implements OnInit {
   private route = inject(ActivatedRoute);
   private commonTabsService = inject(Common_TabsService);
   private toastr = inject(ToastrService);
+  private translate = inject(TranslateService);
 
   activeTab: DetailTab = 'summary';
   notesSubTab: NotesSubTab = 'notes';
@@ -220,10 +222,10 @@ export class StoreroomDetailComponent implements OnInit {
   itemIssuanceOpen = false;
   toolIssuanceOpen = false;
   readonly issuanceOptions = [
-    'Issue Available Item',
-    'Issue Reserved Item',
-    'Issue To Person',
-    'Return Items'
+    'web.inventory.storerooms.optIssueAvailableItem',
+    'web.inventory.storerooms.optIssueReservedItem',
+    'web.inventory.storerooms.optIssueToPerson',
+    'web.inventory.storerooms.optReturnItems'
   ];
 
   itemTransactions: TransactionRow[] = [

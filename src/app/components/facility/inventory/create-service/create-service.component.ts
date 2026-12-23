@@ -3,14 +3,16 @@ import { CommonModule } from '@angular/common';
 import { FormsModule } from '@angular/forms';
 import { ActivatedRoute, Router, RouterModule } from '@angular/router';
 import { NgSelectModule } from '@ng-select/ng-select';
+import { TranslateModule, TranslateService } from '@ngx-translate/core';
 import { ToastrService } from 'ngx-toastr';
 import { Common_TabsService } from '../../../portfolio/services/common_tabs.service';
+import { FacilityService } from '../../facility.service';
 import { CommonService } from '../../../../services/common.service';
 
 @Component({
   selector: 'app-create-service',
   standalone: true,
-  imports: [CommonModule, FormsModule, RouterModule, NgSelectModule],
+  imports: [CommonModule, FormsModule, RouterModule, NgSelectModule, TranslateModule],
   templateUrl: './create-service.component.html',
   styleUrl: './create-service.component.scss'
 })
@@ -18,8 +20,10 @@ export class CreateServiceComponent implements OnInit {
   private router = inject(Router);
   private route = inject(ActivatedRoute);
   private commonTabsService = inject(Common_TabsService);
+  private facilityService = inject(FacilityService);
   private commonService = inject(CommonService);
   private toastr = inject(ToastrService);
+  private translate = inject(TranslateService);
 
   editCode = '';
   name = '';
@@ -89,12 +93,12 @@ export class CreateServiceComponent implements OnInit {
 
   save(): void {
     if (!this.name.trim()) {
-      this.toastr.error('Service Name is required', 'Validation');
+      this.toastr.error(this.translate.instant('web.inventory.services.msgNameRequired'));
       return;
     }
     const durationNum = Number(this.durationHr);
     if (!durationNum || durationNum <= 0) {
-      this.toastr.error('Please enter a valid numeric Duration (Hr)', 'Validation');
+      this.toastr.error(this.translate.instant('web.inventory.services.msgDurationRequired'));
       return;
     }
     if (this.saving) return;
@@ -116,17 +120,18 @@ export class CreateServiceComponent implements OnInit {
     };
 
     this.saving = true;
-    this.commonTabsService.saveInventoryService(payload).subscribe({
+    this.facilityService.saveInventoryService(payload).subscribe({
       next: (res: any) => {
         this.saving = false;
         if (res?.statusCode == 200 || res?.statusCode === '200') {
           this.toastr.success(
-            this.editCode ? 'Service updated successfully' : 'Service created successfully',
-            'Success'
+            this.translate.instant(
+              this.editCode ? 'web.inventory.services.msgUpdated' : 'web.inventory.services.msgCreated'
+            )
           );
           void this.router.navigate(['/facility/inventory/services']);
         } else {
-          this.toastr.error(res?.message || 'Failed to save service', 'Error');
+          this.toastr.error(res?.message || this.translate.instant('web.inventory.services.msgSaveFailed'));
         }
       },
       error: () => {

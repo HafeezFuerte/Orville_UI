@@ -1,5 +1,5 @@
  
-import { TranslateModule } from '@ngx-translate/core';
+import { TranslateModule, TranslateService } from '@ngx-translate/core';
 import { Component, HostListener, OnInit, inject } from '@angular/core';
 import { CommonModule } from '@angular/common';
 import { FormsModule } from '@angular/forms';
@@ -28,6 +28,7 @@ export class InventoryListComponent implements OnInit {
   private commontabservice = inject(Common_TabsService);
   private portfolioService = inject(PortfolioService);
   private commonService = inject(CommonService);
+  private translate = inject(TranslateService);
   public pagePermissionService = inject(PagePermissionService);
 
   searchQuery = '';
@@ -60,9 +61,30 @@ export class InventoryListComponent implements OnInit {
   ];
 
   ngOnInit(): void {
+    this.updateColumnLabels();
+    this.translate.onLangChange.subscribe(() => this.updateColumnLabels());
     this.pagePermissionService.loadPagePermissions(ScreenId.Inventory).subscribe();
     this.loadProperties();
     this.loadInventory();
+  }
+
+  private updateColumnLabels(): void {
+    const keyMap: Record<string, string> = {
+      code: 'web.inventory.common.lblId',
+      item_name: 'web.inventory.items.lblItemName',
+      part_no: 'web.inventory.items.lblPartNumber',
+      category: 'web.inventory.common.lblCategory',
+      sub_category: 'web.inventory.items.lblSubcategory',
+      cost: 'web.inventory.detail.lblCost',
+      purchase_date: 'web.inventory.items.lblPlacedDate',
+      expiry_date: 'web.inventory.items.lblExpiration',
+      vendor: 'web.inventory.items.lblVendor',
+      action: 'web.inventory.common.lblActions'
+    };
+    this.tableColumns = this.tableColumns.map((col) => ({
+      ...col,
+      label: keyMap[col.key] ? this.translate.instant(keyMap[col.key]) : col.label
+    }));
   }
 
   loadProperties(): void {

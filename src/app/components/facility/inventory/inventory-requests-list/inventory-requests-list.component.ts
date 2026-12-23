@@ -5,7 +5,7 @@ import { Router, RouterModule } from '@angular/router';
 import { CommonService } from '../../../../services/common.service';
 import { Common_TabsService } from '../../../portfolio/services/common_tabs.service';
 import { ToastrService } from 'ngx-toastr';
-import { TranslateService } from '@ngx-translate/core';
+import { TranslateModule, TranslateService } from '@ngx-translate/core';
 import { OvPaginatorComponent } from '../../../../shared/components/ov-paginator/ov-paginator.component';
 import { PageEvent } from '@angular/material/paginator';
 type RequestStatus =
@@ -35,7 +35,7 @@ interface InventoryRequestRow {
 @Component({
   selector: 'app-inventory-requests-list',
   standalone: true,
-  imports: [CommonModule, FormsModule,OvPaginatorComponent, RouterModule],
+  imports: [CommonModule, FormsModule,OvPaginatorComponent, RouterModule, TranslateModule],
   templateUrl: './inventory-requests-list.component.html',
   styleUrl: './inventory-requests-list.component.scss'
 })
@@ -58,27 +58,27 @@ export class InventoryRequestsListComponent {
 
   kpis = [
     {
-      label: 'Awaiting approval',
+      label: 'web.inventory.requests.lblKpiAwaiting',
       value: '4',
-      hint: 'Submitted · oldest 2 days',
+      hint: 'web.inventory.requests.lblKpiAwaitingHint',
       icon: 'assets/images/inventory-request/kpi-clock.svg'
     },
     {
-      label: 'Approved · to issue',
+      label: 'web.inventory.requests.lblKpiApproved',
       value: '3',
-      hint: 'Waiting at storeroom',
+      hint: 'web.inventory.requests.lblKpiApprovedHint',
       icon: 'assets/images/inventory-request/kpi-approve.svg'
     },
     {
-      label: 'Partially issued',
+      label: 'web.inventory.requests.lblKpiPartially',
       value: '2',
-      hint: 'Out-of-stock items to procure',
+      hint: 'web.inventory.requests.lblKpiPartiallyHint',
       icon: 'assets/images/inventory-request/kpi-alert.svg'
     },
     {
-      label: 'Issued this month',
+      label: 'web.inventory.requests.lblKpiIssuedMonth',
       value: '18',
-      hint: 'AED 6,420 of stock issued',
+      hint: 'web.inventory.requests.lblKpiIssuedMonthHint',
       icon: 'assets/images/inventory-request/kpi-package.svg'
     }
   ];

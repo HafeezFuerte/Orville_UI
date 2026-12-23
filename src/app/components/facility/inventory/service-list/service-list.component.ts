@@ -2,6 +2,7 @@ import { Component, OnInit, inject } from '@angular/core';
 import { CommonModule } from '@angular/common';
 import { FormsModule } from '@angular/forms';
 import { Router, RouterModule } from '@angular/router';
+import { TranslateModule, TranslateService } from '@ngx-translate/core';
 import { ToastrService } from 'ngx-toastr';
 import Swal from 'sweetalert2';
 import { Common_TabsService } from '../../../portfolio/services/common_tabs.service';
@@ -20,7 +21,7 @@ interface ServiceRow {
 @Component({
   selector: 'app-service-list',
   standalone: true,
-  imports: [CommonModule, FormsModule, RouterModule],
+  imports: [CommonModule, FormsModule, RouterModule, TranslateModule],
   templateUrl: './service-list.component.html',
   styleUrl: './service-list.component.scss'
 })
@@ -29,6 +30,7 @@ export class ServiceListComponent implements OnInit {
   private commonTabsService = inject(Common_TabsService);
   private commonService = inject(CommonService);
   private toastr = inject(ToastrService);
+  private translate = inject(TranslateService);
 
   searchQuery = '';
   pageSize = 10;
@@ -171,12 +173,12 @@ export class ServiceListComponent implements OnInit {
   deleteService(row: ServiceRow, event: Event): void {
     event.stopPropagation();
     void Swal.fire({
-      title: 'Delete Service?',
-      text: `Are you sure you want to delete "${row.name}"?`,
+      title: this.translate.instant('web.inventory.services.msgDeleteTitle'),
+      text: `${this.translate.instant('web.inventory.storerooms.msgDeleteText')} "${row.name}"?`,
       icon: 'warning',
       showCancelButton: true,
-      confirmButtonText: 'Delete',
-      cancelButtonText: 'Cancel'
+      confirmButtonText: this.translate.instant('web.inventory.common.lblDelete'),
+      cancelButtonText: this.translate.instant('web.inventory.common.lblCancel')
     }).then((result) => {
       if (!result.isConfirmed) return;
       this.commonTabsService
@@ -189,10 +191,12 @@ export class ServiceListComponent implements OnInit {
         .subscribe({
           next: (res: any) => {
             if (res?.statusCode == 200 || res?.statusCode === '200') {
-              this.toastr.success('Service deleted successfully', 'Success');
+              this.toastr.success(this.translate.instant('web.inventory.services.msgDeleted'));
               this.loadServices();
             } else {
-              this.toastr.error(res?.message || 'Failed to delete service', 'Error');
+              this.toastr.error(
+                res?.message || this.translate.instant('web.inventory.services.msgDeleteFailed')
+              );
             }
           },
           error: () => {}

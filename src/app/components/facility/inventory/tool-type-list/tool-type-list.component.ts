@@ -2,6 +2,7 @@ import { Component, OnInit, inject } from '@angular/core';
 import { CommonModule } from '@angular/common';
 import { FormsModule } from '@angular/forms';
 import { Router, RouterModule } from '@angular/router';
+import { TranslateModule, TranslateService } from '@ngx-translate/core';
 import { ToastrService } from 'ngx-toastr';
 import Swal from 'sweetalert2';
 import { Common_TabsService } from '../../../portfolio/services/common_tabs.service';
@@ -21,7 +22,7 @@ interface ToolTypeRow {
 @Component({
   selector: 'app-tool-type-list',
   standalone: true,
-  imports: [CommonModule, FormsModule, RouterModule],
+  imports: [CommonModule, FormsModule, RouterModule, TranslateModule],
   templateUrl: './tool-type-list.component.html',
   styleUrl: './tool-type-list.component.scss'
 })
@@ -30,6 +31,7 @@ export class ToolTypeListComponent implements OnInit {
   private commonTabsService = inject(Common_TabsService);
   private commonService = inject(CommonService);
   private toastr = inject(ToastrService);
+  private translate = inject(TranslateService);
 
   searchQuery = '';
   pageSize = 10;
@@ -163,12 +165,12 @@ export class ToolTypeListComponent implements OnInit {
   deleteToolType(row: ToolTypeRow, event: Event): void {
     event.stopPropagation();
     void Swal.fire({
-      title: 'Delete Tool Type?',
-      text: `Are you sure you want to delete "${row.toolName}"?`,
+      title: this.translate.instant('web.inventory.toolTypes.msgDeleteTitle'),
+      text: `${this.translate.instant('web.inventory.storerooms.msgDeleteText')} "${row.toolName}"?`,
       icon: 'warning',
       showCancelButton: true,
-      confirmButtonText: 'Delete',
-      cancelButtonText: 'Cancel'
+      confirmButtonText: this.translate.instant('web.inventory.common.lblDelete'),
+      cancelButtonText: this.translate.instant('web.inventory.common.lblCancel')
     }).then((result) => {
       if (!result.isConfirmed) return;
       this.commonTabsService
@@ -181,10 +183,12 @@ export class ToolTypeListComponent implements OnInit {
         .subscribe({
           next: (res: any) => {
             if (res?.statusCode == 200 || res?.statusCode === '200') {
-              this.toastr.success('Tool type deleted successfully', 'Success');
+              this.toastr.success(this.translate.instant('web.inventory.toolTypes.msgDeleted'));
               this.loadToolTypes();
             } else {
-              this.toastr.error(res?.message || 'Failed to delete tool type', 'Error');
+              this.toastr.error(
+                res?.message || this.translate.instant('web.inventory.toolTypes.msgDeleteFailed')
+              );
             }
           },
           error: () => {}

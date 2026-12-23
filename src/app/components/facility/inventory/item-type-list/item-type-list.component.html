@@ -2,14 +2,14 @@
 <div class="it-list">
   <div class="it-list__header">
     <div class="it-list__titles">
-      <h1>Item Types</h1>
+      <h1>{{ 'web.inventory.itemTypes.lblTitle' | translate }}</h1>
       <p class="it-list__subtitle">
-        Categorize and specify inventory items to maintain an item master
+        {{ 'web.inventory.itemTypes.lblSubtitle' | translate }}
       </p>
     </div>
     <button type="button" class="it-btn it-btn--primary" (click)="createItemType()">
       <img src="assets/images/inventory-request/plus.svg" alt="" width="16" height="16" />
-      Add Item Type
+      {{ 'web.inventory.itemTypes.lblAdd' | translate }}
     </button>
   </div>
 
@@ -17,24 +17,24 @@
     <div class="it-toolbar">
       <label class="it-search">
         <img src="assets/images/inventory-request/search.svg" alt="" width="16" height="16" />
-        <input type="text" [(ngModel)]="searchQuery" (keyup.enter)="onSearchChange()" placeholder="Search" />
+        <input type="text" [(ngModel)]="searchQuery" (keyup.enter)="onSearchChange()" [placeholder]="'web.inventory.common.lblSearch' | translate" />
       </label>
       <button type="button" class="it-column-btn">
         <img src="assets/images/inventory-detail/filter.svg" alt="" width="16" height="16" />
-        Column
+        {{ 'web.inventory.common.lblColumn' | translate }}
       </button>
     </div>
 
     <div class="it-table">
       <div class="it-table__head">
-        <div class="it-col it-col--id">ID</div>
-        <div class="it-col it-col--name">Item Name</div>
-        <div class="it-col it-col--code">Item Code</div>
-        <div class="it-col it-col--uom">UoM</div>
-        <div class="it-col it-col--price">Selling Price</div>
-        <div class="it-col it-col--min">Minimum Quantity</div>
-        <div class="it-col it-col--cat">Category</div>
-        <div class="it-col it-col--actions">Actions</div>
+        <div class="it-col it-col--id">{{ 'web.inventory.common.lblId' | translate }}</div>
+        <div class="it-col it-col--name">{{ 'web.inventory.itemTypes.colItemName' | translate }}</div>
+        <div class="it-col it-col--code">{{ 'web.inventory.itemTypes.colItemCode' | translate }}</div>
+        <div class="it-col it-col--uom">{{ 'web.inventory.itemTypes.colUom' | translate }}</div>
+        <div class="it-col it-col--price">{{ 'web.inventory.common.lblSellingPrice' | translate }}</div>
+        <div class="it-col it-col--min">{{ 'web.inventory.common.lblMinimumQuantity' | translate }}</div>
+        <div class="it-col it-col--cat">{{ 'web.inventory.common.lblCategory' | translate }}</div>
+        <div class="it-col it-col--actions">{{ 'web.inventory.common.lblActions' | translate }}</div>
       </div>
 
       <div
@@ -82,7 +82,7 @@
 
     <div class="it-foot">
       <div class="it-foot__meta">
-        <span class="it-foot__label">Show</span>
+        <span class="it-foot__label">{{ 'web.inventory.common.lblShow' | translate }}</span>
         <div class="it-foot__size">
           <select [(ngModel)]="pageSize" (ngModelChange)="onPageSizeChange()">
             <option [ngValue]="10">10</option>
@@ -91,10 +91,10 @@
           </select>
           <img src="assets/images/inventory-request/chevron.svg" alt="" width="14" height="14" />
         </div>
-        <span>Showing {{ startRecord }} to {{ endRecord }} of {{ totalRecords | number }} records</span>
+        <span>{{ 'web.inventory.common.lblShowing' | translate }} {{ startRecord }} {{ 'web.inventory.common.lblTo' | translate }} {{ endRecord }} {{ 'web.inventory.common.lblOf' | translate }} {{ totalRecords | number }} {{ 'web.inventory.common.lblRecords' | translate }}</span>
       </div>
       <div class="it-foot__nav">
-        <span>Page {{ pageIndex + 1 }} of {{ totalPages }}</span>
+        <span>{{ 'web.inventory.common.lblPage' | translate }} {{ pageIndex + 1 }} {{ 'web.inventory.common.lblOf' | translate }} {{ totalPages }}</span>
         <button type="button" class="it-page-btn" [disabled]="pageIndex === 0" (click)="prevPage()" aria-label="Previous page">‹</button>
         <button type="button" class="it-page-btn it-page-btn--active" aria-current="page">{{ pageIndex + 1 }}</button>
         <button type="button" class="it-page-btn" [disabled]="pageIndex + 1 >= totalPages" (click)="nextPage()" aria-label="Next page">›</button>

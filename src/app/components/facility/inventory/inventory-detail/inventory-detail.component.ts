@@ -2,6 +2,7 @@ import { Component, HostListener, OnInit, inject } from '@angular/core';
 import { CommonModule } from '@angular/common';
 import { FormsModule } from '@angular/forms';
 import { ActivatedRoute, Router, RouterModule } from '@angular/router';
+import { TranslateModule, TranslateService } from '@ngx-translate/core';
 import { CommonService } from '../../../../services/common.service';
 import { Common_TabsService } from '../../../portfolio/services/common_tabs.service';
 
@@ -68,7 +69,7 @@ interface TablePagerState {
 @Component({
   selector: 'app-inventory-detail',
   standalone: true,
-  imports: [CommonModule, FormsModule, RouterModule],
+  imports: [CommonModule, FormsModule, RouterModule, TranslateModule],
   templateUrl: './inventory-detail.component.html',
   styleUrl: './inventory-detail.component.scss'
 })
@@ -76,7 +77,8 @@ export class InventoryDetailComponent implements OnInit {
   private router = inject(Router);
   private route = inject(ActivatedRoute);
   private commonService=inject(CommonService); 
-  private commontabservice=inject(Common_TabsService)
+  private commontabservice=inject(Common_TabsService);
+  private translate = inject(TranslateService);
   activeTab: DetailTab = 'summary';
   notesTab: NotesTab = 'notes';
   showHeaderMenu = false;
@@ -134,11 +136,11 @@ totalCost:number=0;
   ];
 
   readonly headerMenuItems = [
-    'Edit',
-    'Go To Item Type',
-    'Issue Items',
-    'Return Items',
-    'Adjust Balance'
+    { key: 'edit', labelKey: 'web.inventory.items.lblEditAction' },
+    { key: 'goToItemType', labelKey: 'web.inventory.items.lblGoToItemType' },
+    { key: 'issueItems', labelKey: 'web.inventory.items.lblIssueItems' },
+    { key: 'returnItems', labelKey: 'web.inventory.items.lblReturnItems' },
+    { key: 'adjustBalance', labelKey: 'web.inventory.items.lblAdjustBalance' }
   ];
 
   ngOnInit(): void {
@@ -232,10 +234,14 @@ totalCost:number=0;
     }
     const btn = event.currentTarget as HTMLElement;
     const rect = btn.getBoundingClientRect();
+    const isRtl = document.documentElement.dir === 'rtl' || getComputedStyle(btn).direction === 'rtl';
+    const leftPos = isRtl
+      ? Math.min(window.innerWidth - 228, Math.max(8, rect.left))
+      : Math.max(8, rect.right - 220);
     this.headerMenuStyle = {
       position: 'fixed',
       top: `${rect.bottom + 6}px`,
-      left: `${Math.max(8, rect.right - 220)}px`,
+      left: `${leftPos}px`,
       zIndex: '1200'
     };
     this.showHeaderMenu = true;
@@ -246,8 +252,8 @@ totalCost:number=0;
     this.headerMenuStyle = null;
   }
 
-  onHeaderMenuAction(label: string): void {
-    if (label === 'Edit') {
+  onHeaderMenuAction(key: string): void {
+    if (key === 'edit') {
       this.goEdit();
     }
     this.closeHeaderMenu();
@@ -340,7 +346,7 @@ totalCost:number=0;
   }
 
   yesNoPill(value: boolean): string {
-    return value ? 'Yes' : 'No';
+    return this.translate.instant(value ? 'web.inventory.common.lblYes' : 'web.inventory.common.lblNo');
   }
 
   @HostListener('document:click', ['$event'])

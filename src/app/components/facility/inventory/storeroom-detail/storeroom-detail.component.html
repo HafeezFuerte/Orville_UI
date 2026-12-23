@@ -5,14 +5,14 @@
       <img src="assets/images/inventory-request/arrow-left.svg" alt="" width="24" height="24" />
     </button>
     <div>
-      <h3 class="ov-page-title">Store Room Details</h3>
+      <h3 class="ov-page-title">{{ 'web.inventory.storerooms.lblDetailsTitle' | translate }}</h3>
       <p class="ov-page-sub mt-1">
-        Inventory / Storeroom /
-        <span class="ov-page-sub__current">Store Room Details</span>
+        {{ 'web.inventory.common.lblInventory' | translate }} / {{ 'web.inventory.storerooms.lblCrumb' | translate }} /
+        <span class="ov-page-sub__current">{{ 'web.inventory.storerooms.lblDetailsTitle' | translate }}</span>
       </p>
     </div>
   </div>
-  <button type="button" class="ov-btn ov-btn-primary !h-10" (click)="goEdit()">Edit Store Room</button>
+  <button type="button" class="ov-btn ov-btn-primary !h-10" (click)="goEdit()">{{ 'web.inventory.storerooms.lblEditBtn' | translate }}</button>
 </div>
 
 <div class="ov-detail-layout sr-detail-layout">
@@ -24,80 +24,80 @@
         </span>
         <div class="min-w-0">
           <h4 class="ov-detail-side__title !text-[15px]">{{ name }}</h4>
-          <p class="sr-hero__sub">{{ storeRoomLabel }}</p>
+          <p class="sr-hero__sub">{{ 'web.inventory.storerooms.lblPrefix' | translate }}{{ storeroomId }}</p>
         </div>
       </div>
 
       <div class="sr-hero-actions">
-        <button type="button" class="sr-hero-actions__btn">View Activity</button>
+        <button type="button" class="sr-hero-actions__btn">{{ 'web.inventory.detail.lblViewActivity' | translate }}</button>
         <button type="button" class="sr-hero-actions__btn sr-hero-actions__btn--arrow" (click)="goEdit()">
-          Edit Store Room
+          {{ 'web.inventory.storerooms.lblEditBtn' | translate }}
           <img src="assets/images/inventory-detail/arrow-right.svg" alt="" width="14" height="14" />
         </button>
       </div>
 
       <div class="ov-detail-side__rule"></div>
-      <h6 class="ov-detail-side__section-title">Store Room Information</h6>
+      <h6 class="ov-detail-side__section-title">{{ 'web.inventory.storerooms.lblInfo' | translate }}</h6>
 
       <div class="sr-sub-card">
         <div class="sr-sub-card__head">
-          <h6 class="sr-sub-card__title">Basic Information</h6>
+          <h6 class="sr-sub-card__title">{{ 'web.inventory.detail.lblBasicInfo' | translate }}</h6>
         </div>
         <div class="sr-sub-card__body">
-          <div class="ov-kv"><span class="ov-kv__label">ID:</span><span class="ov-kv__value">{{ storeroomId }}</span></div>
-          <div class="ov-kv"><span class="ov-kv__label">Name:</span><span class="ov-kv__value">{{ name }}</span></div>
+          <div class="ov-kv"><span class="ov-kv__label">{{ 'web.inventory.common.lblId' | translate }}:</span><span class="ov-kv__value">{{ storeroomId }}</span></div>
+          <div class="ov-kv"><span class="ov-kv__label">{{ 'web.inventory.common.lblName' | translate }}:</span><span class="ov-kv__value">{{ name }}</span></div>
           <div class="ov-kv">
-            <span class="ov-kv__label">Located Site:</span>
+            <span class="ov-kv__label">{{ 'web.inventory.storerooms.lblLocatedSite' | translate }}:</span>
             <a href="javascript:void(0)" class="ov-link font-semibold">{{ locatedSite }}</a>
           </div>
-          <div class="ov-kv"><span class="ov-kv__label">Storekeeper:</span><span class="ov-kv__value">{{ storekeeper }}</span></div>
-          <div class="ov-kv"><span class="ov-kv__label">Description:</span><span class="ov-kv__value">{{ description }}</span></div>
+          <div class="ov-kv"><span class="ov-kv__label">{{ 'web.inventory.storerooms.lblStorekeeper' | translate }}:</span><span class="ov-kv__value">{{ storekeeper }}</span></div>
+          <div class="ov-kv"><span class="ov-kv__label">{{ 'web.inventory.common.lblDescription' | translate }}:</span><span class="ov-kv__value">{{ description }}</span></div>
         </div>
       </div>
 
       <div class="sr-sub-card">
         <div class="sr-sub-card__head">
-          <h6 class="sr-sub-card__title">Stock</h6>
+          <h6 class="sr-sub-card__title">{{ 'web.inventory.detail.lblStock' | translate }}</h6>
         </div>
         <div class="sr-sub-card__body">
-          <div class="ov-kv"><span class="ov-kv__label">No of Item Types:</span><span class="ov-kv__value">{{ itemTypesCount }}</span></div>
-          <div class="ov-kv"><span class="ov-kv__label">No of Tool Types:</span><span class="ov-kv__value">{{ toolTypesCount }}</span></div>
-          <div class="ov-kv"><span class="ov-kv__label">Serving Sites:</span><span class="ov-kv__value">{{ servingSitesCount }}</span></div>
+          <div class="ov-kv"><span class="ov-kv__label">{{ 'web.inventory.storerooms.lblTotalItemTypes' | translate }}:</span><span class="ov-kv__value">{{ itemTypesCount }}</span></div>
+          <div class="ov-kv"><span class="ov-kv__label">{{ 'web.inventory.storerooms.lblTotalToolTypes' | translate }}:</span><span class="ov-kv__value">{{ toolTypesCount }}</span></div>
+          <div class="ov-kv"><span class="ov-kv__label">{{ 'web.inventory.storerooms.lblServingSites' | translate }}:</span><span class="ov-kv__value">{{ servingSitesCount }}</span></div>
         </div>
       </div>
 
       <div class="sr-sub-card">
         <div class="sr-sub-card__head">
-          <h6 class="sr-sub-card__title">Settings</h6>
+          <h6 class="sr-sub-card__title">{{ 'web.inventory.detail.lblSettings' | translate }}</h6>
         </div>
         <div class="sr-sub-card__body">
           <div class="ov-kv ov-kv--wrap">
-            <span class="ov-kv__label">Approval Needed:</span>
-            <span class="sr-setting-pill">{{ approvalNeeded ? 'Yes' : 'No' }}</span>
+            <span class="ov-kv__label">{{ 'web.inventory.common.lblApprovalNeeded' | translate }}:</span>
+            <span class="sr-setting-pill">{{ (approvalNeeded ? 'web.inventory.common.lblYes' : 'web.inventory.common.lblNo') | translate }}</span>
           </div>
           <div class="ov-kv ov-kv--wrap">
-            <span class="ov-kv__label">Gate Pass Needed:</span>
-            <span class="sr-setting-pill">{{ gatePassNeeded ? 'Yes' : 'No' }}</span>
+            <span class="ov-kv__label">{{ 'web.inventory.storerooms.lblGatePassNeeded' | translate }}:</span>
+            <span class="sr-setting-pill">{{ (gatePassNeeded ? 'web.inventory.common.lblYes' : 'web.inventory.common.lblNo') | translate }}</span>
           </div>
         </div>
       </div>
 
       <div class="sr-sub-card">
         <div class="sr-sub-card__head">
-          <h6 class="sr-sub-card__title">Dates</h6>
+          <h6 class="sr-sub-card__title">{{ 'web.inventory.detail.lblDates' | translate }}</h6>
         </div>
         <div class="sr-sub-card__body">
-          <div class="ov-kv"><span class="ov-kv__label">Created:</span><span class="ov-kv__value">{{ created | date:'MM-dd-yyyy hh:mm a' }}</span></div>
-          <div class="ov-kv"><span class="ov-kv__label">Last Updated:</span><span class="ov-kv__value">{{ lastUpdated | date:'MM-dd-yyyy hh:mm a'}}</span></div>
+          <div class="ov-kv"><span class="ov-kv__label">{{ 'web.inventory.detail.lblCreated' | translate }}:</span><span class="ov-kv__value">{{ created | date:'MM-dd-yyyy hh:mm a' }}</span></div>
+          <div class="ov-kv"><span class="ov-kv__label">{{ 'web.inventory.detail.lblLastUpdated' | translate }}:</span><span class="ov-kv__value">{{ lastUpdated | date:'MM-dd-yyyy hh:mm a'}}</span></div>
         </div>
       </div>
 
       <div class="sr-sub-card">
         <div class="sr-sub-card__head">
-          <h6 class="sr-sub-card__title">Custom Fields</h6>
+          <h6 class="sr-sub-card__title">{{ 'web.inventory.detail.lblCustomFields' | translate }}</h6>
         </div>
         <div class="sr-sub-card__body">
-          <p class="sr-sub-card__empty m-0">No value set</p>
+          <p class="sr-sub-card__empty m-0">{{ 'web.inventory.detail.lblNoValueSet' | translate }}</p>
         </div>
       </div>
     </div>
@@ -108,22 +108,22 @@
      
     <div class="sr-tabs">
       <button type="button" class="sr-tabs__btn" [class.is-active]="activeTab === 'summary'"
-        (click)="setTab('summary')">Summary</button>
+        (click)="setTab('summary')">{{ 'web.inventory.detail.lblSummary' | translate }}</button>
       <button type="button" class="sr-tabs__btn" [class.is-active]="activeTab === 'inventory'"
-        (click)="setTab('inventory')">Inventory</button>
+        (click)="setTab('inventory')">{{ 'web.inventory.detail.lblInventory' | translate }}</button>
       <button type="button" class="sr-tabs__btn" [class.is-active]="activeTab === 'transactions'"
-        (click)="setTab('transactions')">Transactions</button>
+        (click)="setTab('transactions')">{{ 'web.inventory.detail.lblTransactions' | translate }}</button>
       <button type="button" class="sr-tabs__btn" [class.is-active]="activeTab === 'related'"
-        (click)="setTab('related')">Related</button>
+        (click)="setTab('related')">{{ 'web.inventory.detail.lblRelated' | translate }}</button>
     </div>
 
       <!-- Summary — Figma 265:9180 -->
       <div *ngIf="activeTab === 'summary'" class="sr-tab-panel flex flex-col gap-5">
         <div class="sr-section-head">
-          <h5 class="sr-section-head__title">Serving Sites</h5>
+          <h5 class="sr-section-head__title">{{ 'web.inventory.storerooms.lblServingSites' | translate }}</h5>
           <button type="button" class="sr-outline-btn">
             <img src="assets/images/inventory-request/plus.svg" alt="" width="15" height="15" />
-            Add Serving Site
+            {{ 'web.inventory.storerooms.lblAddServingSite' | translate }}
           </button>
         </div>
         <div class="sr-divider" aria-hidden="true"></div>
@@ -132,26 +132,26 @@
           <div class="sr-table-card__toolbar">
             <label class="sr-search">
               <img src="assets/images/inventory-request/search.svg" alt="" width="15" height="15" />
-              <input type="search" placeholder="Search by site" [(ngModel)]="sitesPager.search"
+              <input type="search" [placeholder]="'web.inventory.storerooms.phSearchBySite' | translate" [(ngModel)]="sitesPager.search"
                 (ngModelChange)="onPagerSearch(sitesPager)" />
             </label>
             <div class="sr-table-card__actions">
               <button type="button" class="sr-tool-btn">
                 <img src="assets/images/inventory-detail/filter.svg" alt="" width="15" height="15" />
-                Filter
+                {{ 'web.inventory.common.lblFilter' | translate }}
               </button>
               <button type="button" class="sr-tool-btn">
                 <img src="assets/images/work-orders/columns.svg" alt="" width="15" height="15" />
-                Column
+                {{ 'web.inventory.common.lblColumn' | translate }}
               </button>
             </div>
           </div>
 
           <div class="sr-data-table">
             <div class="sr-data-table__head">
-              <span>Name</span>
-              <span class="sr-col-area">Area</span>
-              <span class="sr-col-managed">Managed By</span>
+              <span>{{ 'web.inventory.common.lblName' | translate }}</span>
+              <span class="sr-col-area">{{ 'web.inventory.storerooms.colArea' | translate }}</span>
+              <span class="sr-col-managed">{{ 'web.inventory.storerooms.colManagedBy' | translate }}</span>
             </div>
             <div class="sr-data-table__row" *ngFor="let row of paginatedServingSites()">
               <a href="javascript:void(0)" class="ov-link font-semibold">{{ row.name }}</a>
@@ -168,15 +168,15 @@
         </div>
 
         <div class="sr-section-head">
-          <h5 class="sr-section-head__title">Notes &amp; Documents</h5>
+          <h5 class="sr-section-head__title">{{ 'web.inventory.detail.lblNotesDocuments' | translate }}</h5>
         </div>
 
         <div class="sr-notes-card bg-white dark:bg-bodybg">
           <div class="sr-notes-tabs">
             <button type="button" class="sr-notes-tabs__btn" [class.is-active]="notesSubTab === 'notes'"
-              (click)="notesSubTab = 'notes'">Notes</button>
+              (click)="notesSubTab = 'notes'">{{ 'web.inventory.detail.lblNotes' | translate }}</button>
             <button type="button" class="sr-notes-tabs__btn" [class.is-active]="notesSubTab === 'documents'"
-              (click)="notesSubTab = 'documents'">Documents</button>
+              (click)="notesSubTab = 'documents'">{{ 'web.inventory.detail.lblDocuments' | translate }}</button>
           </div>
 
           <div *ngIf="notesSubTab === 'notes'" class="sr-notes-empty">
@@ -193,34 +193,34 @@
       <div *ngIf="activeTab === 'inventory'" class="sr-tab-panel flex flex-col gap-8">
         <section class="sr-tab-section">
           <div class="sr-section-head">
-            <h5 class="sr-section-head__title">Items</h5>
+            <h5 class="sr-section-head__title">{{ 'web.inventory.storerooms.lblItems' | translate }}</h5>
             <div class="sr-section-head__actions">
               <button type="button" class="sr-outline-btn sr-outline-btn--muted" (click)="openBulkAdjust()">
                 <img src="assets/images/work-orders/columns.svg" alt="" width="14" height="14" />
-                Bulk Adjust
+                {{ 'web.inventory.storerooms.lblBulkAdjust' | translate }}
               </button>
               <button type="button" class="sr-outline-btn sr-outline-btn--muted" (click)="openBulkAdd('item')">
                 <img src="assets/images/inventory-request/folder.svg" alt="" width="14" height="14" />
-                Bulk Add
+                {{ 'web.inventory.storerooms.lblBulkAdd' | translate }}
               </button>
               <button type="button" class="sr-outline-btn sr-outline-btn--muted" (click)="openSelectItem('item')">
                 <img src="assets/images/inventory-request/plus.svg" alt="" width="14" height="14" />
-                Add
+                {{ 'web.inventory.detail.lblAdd' | translate }}
               </button>
             </div>
           </div>
           <div class="sr-divider" aria-hidden="true"></div>
 
           <div class="sr-table-card bg-white dark:bg-bodybg">
-            <ng-container *ngTemplateOutlet="invTableToolbar; context: { pager: itemsPager, placeholder: 'Search items' }"></ng-container>
+            <ng-container *ngTemplateOutlet="invTableToolbar; context: { pager: itemsPager, placeholder: ('web.inventory.detail.phSearchItems' | translate) }"></ng-container>
             <div class="sr-data-table sr-data-table--inventory">
               <div class="sr-data-table__head">
-                <span>Item</span>
-                <span class="sr-col-qty">Available Qty</span>
-                <span class="sr-col-min">Minimum Qty</span>
-                <span class="sr-col-bin">Default Bin</span>
-                <span class="sr-col-date">Last Purchased</span>
-                <span class="sr-col-price">Last Price</span>
+                <span>{{ 'web.inventory.storerooms.lblItem' | translate }}</span>
+                <span class="sr-col-qty">{{ 'web.inventory.detail.lblAvailableQtyShort' | translate }}</span>
+                <span class="sr-col-min">{{ 'web.inventory.common.lblMinimumQuantity' | translate }}</span>
+                <span class="sr-col-bin">{{ 'web.inventory.detail.lblDefaultBin' | translate }}</span>
+                <span class="sr-col-date">{{ 'web.inventory.detail.lblLastPurchased' | translate }}</span>
+                <span class="sr-col-price">{{ 'web.inventory.detail.lblLastPrice' | translate }}</span>
               </div>
               <div class="sr-data-table__row" *ngFor="let row of paginatedInventoryItems()">
                 <a href="javascript:void(0)" class="ov-link font-semibold truncate">{{ row.name }}</a>
@@ -241,30 +241,30 @@
 
         <section class="sr-tab-section">
           <div class="sr-section-head">
-            <h5 class="sr-section-head__title">Tools</h5>
+            <h5 class="sr-section-head__title">{{ 'web.inventory.storerooms.lblTools' | translate }}</h5>
             <div class="sr-section-head__actions">
               <button type="button" class="sr-outline-btn sr-outline-btn--muted" (click)="openBulkAdd('tool')">
                 <img src="assets/images/inventory-request/folder.svg" alt="" width="14" height="14" />
-                Bulk Add
+                {{ 'web.inventory.storerooms.lblBulkAdd' | translate }}
               </button>
               <button type="button" class="sr-outline-btn sr-outline-btn--muted" (click)="openSelectItem('tool')">
                 <img src="assets/images/inventory-request/plus.svg" alt="" width="14" height="14" />
-                Add
+                {{ 'web.inventory.detail.lblAdd' | translate }}
               </button>
             </div>
           </div>
           <div class="sr-divider" aria-hidden="true"></div>
 
           <div class="sr-table-card bg-white dark:bg-bodybg">
-            <ng-container *ngTemplateOutlet="invTableToolbar; context: { pager: toolsPager, placeholder: 'Search by tool' }"></ng-container>
+            <ng-container *ngTemplateOutlet="invTableToolbar; context: { pager: toolsPager, placeholder: ('web.inventory.detail.phSearchByTool' | translate) }"></ng-container>
             <div class="sr-data-table sr-data-table--inventory">
               <div class="sr-data-table__head">
-                <span>Tool</span>
-                <span class="sr-col-qty">Available Qty</span>
-                <span class="sr-col-min">Minimum Qty</span>
-                <span class="sr-col-bin">Default Bin</span>
-                <span class="sr-col-date">Last Purchased</span>
-                <span class="sr-col-price">Last Price</span>
+                <span>{{ 'web.inventory.storerooms.lblTool' | translate }}</span>
+                <span class="sr-col-qty">{{ 'web.inventory.detail.lblAvailableQtyShort' | translate }}</span>
+                <span class="sr-col-min">{{ 'web.inventory.common.lblMinimumQuantity' | translate }}</span>
+                <span class="sr-col-bin">{{ 'web.inventory.detail.lblDefaultBin' | translate }}</span>
+                <span class="sr-col-date">{{ 'web.inventory.detail.lblLastPurchased' | translate }}</span>
+                <span class="sr-col-price">{{ 'web.inventory.detail.lblLastPrice' | translate }}</span>
               </div>
               <div class="sr-data-table__row" *ngFor="let row of paginatedInventoryTools()">
                 <a href="javascript:void(0)" class="ov-link font-semibold truncate">{{ row.name }}</a>
@@ -288,16 +288,16 @@
       <div *ngIf="activeTab === 'transactions'" class="sr-tab-panel flex flex-col gap-8">
         <section class="sr-tab-section">
           <div class="sr-section-head">
-            <h5 class="sr-section-head__title">Item Transactions</h5>
+            <h5 class="sr-section-head__title">{{ 'web.inventory.storerooms.lblItemTransactions' | translate }}</h5>
             <div class="sr-issuance" (click)="$event.stopPropagation()">
               <button type="button" class="sr-issuance__btn" [class.is-open]="itemIssuanceOpen"
                 (click)="toggleIssuance('item')">
-                Issuance
+                {{ 'web.inventory.storerooms.lblIssuance' | translate }}
                 <img src="assets/images/inventory-request/chevron.svg" alt="" width="13" height="13" />
               </button>
               <div *ngIf="itemIssuanceOpen" class="sr-issuance__menu" role="menu">
                 <button type="button" role="menuitem" *ngFor="let opt of issuanceOptions" (click)="pickIssuance('item')">
-                  {{ opt }}
+                  {{ opt | translate }}
                 </button>
               </div>
             </div>
@@ -308,13 +308,13 @@
             <ng-container *ngTemplateOutlet="txTableToolbar; context: { pager: itemTxPager }"></ng-container>
             <div class="sr-data-table sr-data-table--tx">
               <div class="sr-data-table__head">
-                <span class="sr-col-time">Transaction Time</span>
-                <span class="sr-col-item">Item</span>
-                <span class="sr-col-type">Type</span>
-                <span class="sr-col-bin-sm">Bin</span>
-                <span class="sr-col-lot">Lot</span>
-                <span class="sr-col-qty-sm">Qty</span>
-                <span class="sr-col-remarks">Remarks</span>
+                <span class="sr-col-time">{{ 'web.inventory.detail.lblTransactionTime' | translate }}</span>
+                <span class="sr-col-item">{{ 'web.inventory.storerooms.lblItem' | translate }}</span>
+                <span class="sr-col-type">{{ 'web.inventory.detail.lblType' | translate }}</span>
+                <span class="sr-col-bin-sm">{{ 'web.inventory.detail.lblBin' | translate }}</span>
+                <span class="sr-col-lot">{{ 'web.inventory.detail.lblLot' | translate }}</span>
+                <span class="sr-col-qty-sm">{{ 'web.inventory.detail.lblQty' | translate }}</span>
+                <span class="sr-col-remarks">{{ 'web.inventory.detail.lblRemarks' | translate }}</span>
               </div>
               <div class="sr-data-table__row" *ngFor="let row of paginatedItemTransactions()">
                 <span class="sr-col-time text-textmuted">{{ row.time }}</span>
@@ -336,16 +336,16 @@
 
         <section class="sr-tab-section">
           <div class="sr-section-head">
-            <h5 class="sr-section-head__title">Tool Transactions</h5>
+            <h5 class="sr-section-head__title">{{ 'web.inventory.storerooms.lblToolTransactions' | translate }}</h5>
             <div class="sr-issuance" (click)="$event.stopPropagation()">
               <button type="button" class="sr-issuance__btn" [class.is-open]="toolIssuanceOpen"
                 (click)="toggleIssuance('tool')">
-                Issuance
+                {{ 'web.inventory.storerooms.lblIssuance' | translate }}
                 <img src="assets/images/inventory-request/chevron.svg" alt="" width="13" height="13" />
               </button>
               <div *ngIf="toolIssuanceOpen" class="sr-issuance__menu" role="menu">
                 <button type="button" role="menuitem" *ngFor="let opt of issuanceOptions" (click)="pickIssuance('tool')">
-                  {{ opt }}
+                  {{ opt | translate }}
                 </button>
               </div>
             </div>
@@ -353,16 +353,16 @@
           <div class="sr-divider" aria-hidden="true"></div>
 
           <div class="sr-table-card bg-white dark:bg-bodybg">
-            <ng-container *ngTemplateOutlet="txTableToolbar; context: { pager: toolTxPager, placeholder: 'Search transactions' }"></ng-container>
+            <ng-container *ngTemplateOutlet="txTableToolbar; context: { pager: toolTxPager, placeholder: ('web.inventory.detail.phSearchTransactions' | translate) }"></ng-container>
             <div class="sr-data-table sr-data-table--tx">
               <div class="sr-data-table__head">
-                <span class="sr-col-time">Transaction Time</span>
-                <span class="sr-col-item">Tool</span>
-                <span class="sr-col-type">Type</span>
-                <span class="sr-col-bin-sm">Bin</span>
-                <span class="sr-col-lot">Lot</span>
-                <span class="sr-col-qty-sm">Qty</span>
-                <span class="sr-col-remarks">Remarks</span>
+                <span class="sr-col-time">{{ 'web.inventory.detail.lblTransactionTime' | translate }}</span>
+                <span class="sr-col-item">{{ 'web.inventory.storerooms.lblTool' | translate }}</span>
+                <span class="sr-col-type">{{ 'web.inventory.detail.lblType' | translate }}</span>
+                <span class="sr-col-bin-sm">{{ 'web.inventory.detail.lblBin' | translate }}</span>
+                <span class="sr-col-lot">{{ 'web.inventory.detail.lblLot' | translate }}</span>
+                <span class="sr-col-qty-sm">{{ 'web.inventory.detail.lblQty' | translate }}</span>
+                <span class="sr-col-remarks">{{ 'web.inventory.detail.lblRemarks' | translate }}</span>
               </div>
               <div class="sr-data-table__row" *ngFor="let row of paginatedToolTransactions()">
                 <span class="sr-col-time text-textmuted">{{ row.time }}</span>
@@ -386,9 +386,9 @@
       <!-- Related — Figma 266:10776 -->
       <div *ngIf="activeTab === 'related'" class="sr-tab-panel flex flex-col gap-5">
         <div class="sr-related-intro">
-          <h5 class="sr-section-head__title m-0">Related List</h5>
+          <h5 class="sr-section-head__title m-0">{{ 'web.inventory.detail.lblRelatedList' | translate }}</h5>
           <span class="sr-related-intro__sep" aria-hidden="true"></span>
-          <p class="sr-related-intro__sub">List of all related records across modules</p>
+          <p class="sr-related-intro__sub">{{ 'web.inventory.detail.lblRelatedSub' | translate }}</p>
         </div>
         <div class="sr-divider" aria-hidden="true"></div>
 
@@ -398,7 +398,7 @@
             <h6 class="sr-related-row__title">{{ row.title }}</h6>
             <span class="sr-related-row__count">{{ row.count }}</span>
             <span class="sr-related-row__spacer" aria-hidden="true"></span>
-            <span class="sr-related-row__status">{{ row.status }}</span>
+            <span class="sr-related-row__status">{{ row.status === 'No records' ? ('web.inventory.detail.lblNoRecords' | translate) : row.status }}</span>
           </article>
         </div>
       </div>
@@ -410,17 +410,17 @@
   <div class="sr-table-card__toolbar">
     <label class="sr-search sr-search--md">
       <img src="assets/images/inventory-request/search.svg" alt="" width="15" height="15" />
-      <input type="search" [placeholder]="placeholder || 'Search by name'" [(ngModel)]="pager.search"
+      <input type="search" [placeholder]="placeholder || ('web.inventory.detail.phSearchByName' | translate)" [(ngModel)]="pager.search"
         (ngModelChange)="onPagerSearch(pager)" />
     </label>
     <div class="sr-table-card__actions">
       <button type="button" class="sr-tool-btn">
         <img src="assets/images/inventory-detail/filter.svg" alt="" width="15" height="15" />
-        Filter
+        {{ 'web.inventory.common.lblFilter' | translate }}
       </button>
       <button type="button" class="sr-tool-btn">
         <img src="assets/images/work-orders/columns.svg" alt="" width="15" height="15" />
-        Column
+        {{ 'web.inventory.common.lblColumn' | translate }}
       </button>
     </div>
   </div>
@@ -430,17 +430,17 @@
   <div class="sr-table-card__toolbar">
     <label class="sr-search sr-search--md">
       <img src="assets/images/inventory-request/search.svg" alt="" width="15" height="15" />
-      <input type="search" [placeholder]="placeholder || 'Search transactions'" [(ngModel)]="pager.search"
+      <input type="search" [placeholder]="placeholder || ('web.inventory.detail.phSearchTransactions' | translate)" [(ngModel)]="pager.search"
         (ngModelChange)="onPagerSearch(pager)" />
     </label>
     <div class="sr-table-card__actions">
       <button type="button" class="sr-tool-btn">
         <img src="assets/images/inventory-detail/filter.svg" alt="" width="15" height="15" />
-        Filter
+        {{ 'web.inventory.common.lblFilter' | translate }}
       </button>
       <button type="button" class="sr-tool-btn">
         <img src="assets/images/work-orders/columns.svg" alt="" width="15" height="15" />
-        Column
+        {{ 'web.inventory.common.lblColumn' | translate }}
       </button>
     </div>
   </div>
@@ -449,17 +449,17 @@
 <ng-template #pagerTpl let-pager="pager" let-total="total" let-totalAll="totalAll">
   <div class="sr-pager">
     <div class="sr-pager__left">
-      <span>Show</span>
+      <span>{{ 'web.inventory.common.lblShow' | translate }}</span>
       <select class="sr-pager__select" [(ngModel)]="pager.pageSize"
         (ngModelChange)="onPageSizeChange(pager)">
         <option [ngValue]="5">5</option>
         <option [ngValue]="10">10</option>
         <option [ngValue]="25">25</option>
       </select>
-      <span>Showing {{ startRecord(pager, total) }} to {{ endRecord(pager, total) }} of {{ totalAll }} records</span>
+      <span>{{ 'web.inventory.common.lblShowing' | translate }} {{ startRecord(pager, total) }} {{ 'web.inventory.common.lblTo' | translate }} {{ endRecord(pager, total) }} {{ 'web.inventory.common.lblOf' | translate }} {{ totalAll }} {{ 'web.inventory.common.lblRecords' | translate }}</span>
     </div>
     <div class="sr-pager__right">
-      <span>Page {{ displayPage(pager) }} of {{ totalPages(pager, total) }}</span>
+      <span>{{ 'web.inventory.common.lblPage' | translate }} {{ displayPage(pager) }} {{ 'web.inventory.common.lblOf' | translate }} {{ totalPages(pager, total) }}</span>
       <button type="button" class="sr-page-btn" (click)="previousPage(pager, total)"
         [disabled]="pager.pageIndex === 0">‹</button>
       <button type="button" class="sr-page-btn sr-page-btn--active" (click)="goPage(pager, 1, total)">1</button>
@@ -478,33 +478,33 @@
     </button>
     <div class="ov-modal sr-popup-modal">
       <div class="ov-modal__header sr-popup-header">
-        <h4 class="ov-modal__title" id="srBulkAdjustTitle">Item Bulk Adjust</h4>
+        <h4 class="ov-modal__title" id="srBulkAdjustTitle">{{ 'web.inventory.storerooms.lblItemBulkAdjust' | translate }}</h4>
         <p class="ov-modal__sub sr-popup-sub">
-          {{ name }} · set the new quantity for each item; the difference is posted as an adjustment.
+          {{ name }} · {{ 'web.inventory.storerooms.lblBulkAdjustSub' | translate }}
         </p>
       </div>
       <div class="ov-modal__body sr-popup-body">
         <div class="sr-bulk-grid sr-bulk-grid--adjust">
           <div class="sr-bulk-grid__head">
-            <span>Item Type</span>
-            <span class="sr-bulk-col-bin">Bin</span>
-            <span class="sr-bulk-col-lot">Lot</span>
-            <span class="sr-bulk-col-cur">Current Qty</span>
-            <span class="sr-bulk-col-new">New Qty</span>
-            <span class="sr-bulk-col-cost">Cost</span>
-            <span class="sr-bulk-col-remarks">Remarks</span>
+            <span>{{ 'web.inventory.storerooms.lblItemType' | translate }}</span>
+            <span class="sr-bulk-col-bin">{{ 'web.inventory.detail.lblBin' | translate }}</span>
+            <span class="sr-bulk-col-lot">{{ 'web.inventory.detail.lblLot' | translate }}</span>
+            <span class="sr-bulk-col-cur">{{ 'web.inventory.detail.lblCurrentQty' | translate }}</span>
+            <span class="sr-bulk-col-new">{{ 'web.inventory.storerooms.lblNewQty' | translate }}</span>
+            <span class="sr-bulk-col-cost">{{ 'web.inventory.detail.lblCost' | translate }}</span>
+            <span class="sr-bulk-col-remarks">{{ 'web.inventory.detail.lblRemarks' | translate }}</span>
             <span class="sr-bulk-col-action" aria-hidden="true"></span>
           </div>
           <div class="sr-bulk-grid__row" *ngFor="let line of bulkAdjustLines; let i = index">
             <div class="sr-combo" (click)="$event.stopPropagation()">
               <button type="button" class="sr-combo__btn" (click)="toggleItemTypePicker(i, $event)">
-                <span [class.is-placeholder]="!line.itemName">{{ line.itemName || 'Select' }}</span>
+                <span [class.is-placeholder]="!line.itemName">{{ line.itemName || ('web.inventory.detail.lblSelect' | translate) }}</span>
                 <img src="assets/images/inventory-request/chevron.svg" alt="" width="13" height="13" />
                 <span class="sr-combo__sep" aria-hidden="true"></span>
                 <img src="assets/images/inventory-request/search.svg" alt="" width="14" height="14" />
               </button>
               <div *ngIf="itemTypePickerOpen === i" class="sr-combo__menu">
-                <input type="search" class="sr-combo__search" placeholder="Search item type"
+                <input type="search" class="sr-combo__search" [placeholder]="'web.inventory.storerooms.phSearchItemType' | translate"
                   [(ngModel)]="itemTypeQuery" (click)="$event.stopPropagation()" />
                 <button type="button" class="sr-combo__option" *ngFor="let name of filteredCatalog('item')"
                   (click)="pickItemType(i, name, 'adjust')">{{ name }}</button>
@@ -514,15 +514,15 @@
               <option *ngFor="let bin of binOptions" [ngValue]="bin">{{ bin }}</option>
             </select>
             <select class="sr-bulk-input sr-bulk-input--muted sr-bulk-col-lot" [(ngModel)]="line.lot">
-              <option [ngValue]="''">Select Lot</option>
+              <option [ngValue]="''">{{ 'web.inventory.detail.lblSelectLot' | translate }}</option>
               <option *ngFor="let lot of lotOptions" [ngValue]="lot">{{ lot }}</option>
             </select>
             <span class="sr-bulk-col-cur sr-bulk-current">{{ line.currentQty }}</span>
-            <input class="sr-bulk-input sr-bulk-col-new" type="text" placeholder="New Qty"
+            <input class="sr-bulk-input sr-bulk-col-new" type="text" [placeholder]="'web.inventory.storerooms.lblNewQty' | translate"
               [(ngModel)]="line.newQty" />
             <input class="sr-bulk-input sr-bulk-input--muted sr-bulk-col-cost" type="text"
-              placeholder="Enter Price" [(ngModel)]="line.cost" />
-            <input class="sr-bulk-input sr-bulk-col-remarks" type="text" placeholder="Remarks"
+              [placeholder]="'web.inventory.detail.lblEnterPrice' | translate" [(ngModel)]="line.cost" />
+            <input class="sr-bulk-input sr-bulk-col-remarks" type="text" [placeholder]="'web.inventory.detail.lblRemarks' | translate"
               [(ngModel)]="line.remarks" />
             <button type="button" class="sr-bulk-remove" (click)="removeBulkAdjustLine(i)"
               aria-label="Remove line">
@@ -532,12 +532,12 @@
         </div>
         <button type="button" class="sr-bulk-add" (click)="addBulkAdjustLine()">
           <img src="assets/images/inventory-request/plus.svg" alt="" width="14" height="14" />
-          Add
+          {{ 'web.inventory.detail.lblAdd' | translate }}
         </button>
       </div>
       <div class="ov-modal__footer sr-popup-footer">
-        <button type="button" class="ov-btn ov-btn-ghost" (click)="closePopups()">Cancel</button>
-        <button type="button" class="ov-btn ov-btn-primary" (click)="saveBulkAdjust()">Save</button>
+        <button type="button" class="ov-btn ov-btn-ghost" (click)="closePopups()">{{ 'web.inventory.common.lblCancel' | translate }}</button>
+        <button type="button" class="ov-btn ov-btn-primary" (click)="saveBulkAdjust()">{{ 'web.inventory.common.lblSave' | translate }}</button>
       </div>
     </div>
   </div>
@@ -553,33 +553,33 @@
     <div class="ov-modal sr-popup-modal">
       <div class="ov-modal__header sr-popup-header">
         <h4 class="ov-modal__title" id="srBulkAddTitle">
-          {{ bulkAddKind === 'tool' ? 'Tool Bulk Add' : 'Item Bulk Add' }}
+          {{ (bulkAddKind === 'tool' ? 'web.inventory.storerooms.lblToolBulkAdd' : 'web.inventory.storerooms.lblItemBulkAdd') | translate }}
         </h4>
         <p class="ov-modal__sub sr-popup-sub">
-          {{ name }} · add stock for one or more {{ bulkAddKind === 'tool' ? 'tool' : 'item' }} types.
+          {{ name }}
         </p>
       </div>
       <div class="ov-modal__body sr-popup-body">
         <div class="sr-bulk-grid sr-bulk-grid--add">
           <div class="sr-bulk-grid__head">
-            <span>Item Type</span>
-            <span class="sr-bulk-col-bin-lg">Bin</span>
-            <span class="sr-bulk-col-lot-md">Lot</span>
-            <span class="sr-bulk-col-qty">Quantity</span>
-            <span class="sr-bulk-col-price">Unit Price</span>
-            <span class="sr-bulk-col-cost-sm">Cost</span>
+            <span>{{ 'web.inventory.storerooms.lblItemType' | translate }}</span>
+            <span class="sr-bulk-col-bin-lg">{{ 'web.inventory.detail.lblBin' | translate }}</span>
+            <span class="sr-bulk-col-lot-md">{{ 'web.inventory.detail.lblLot' | translate }}</span>
+            <span class="sr-bulk-col-qty">{{ 'web.inventory.detail.lblQuantity' | translate }}</span>
+            <span class="sr-bulk-col-price">{{ 'web.inventory.detail.lblUnitPrice' | translate }}</span>
+            <span class="sr-bulk-col-cost-sm">{{ 'web.inventory.detail.lblCost' | translate }}</span>
             <span class="sr-bulk-col-action" aria-hidden="true"></span>
           </div>
           <div class="sr-bulk-grid__row" *ngFor="let line of bulkAddLines; let i = index">
             <div class="sr-combo" (click)="$event.stopPropagation()">
               <button type="button" class="sr-combo__btn" (click)="toggleItemTypePicker(i, $event)">
-                <span [class.is-placeholder]="!line.itemName">{{ line.itemName || 'Select' }}</span>
+                <span [class.is-placeholder]="!line.itemName">{{ line.itemName || ('web.inventory.detail.lblSelect' | translate) }}</span>
                 <img src="assets/images/inventory-request/chevron.svg" alt="" width="13" height="13" />
                 <span class="sr-combo__sep" aria-hidden="true"></span>
                 <img src="assets/images/inventory-request/search.svg" alt="" width="14" height="14" />
               </button>
               <div *ngIf="itemTypePickerOpen === i" class="sr-combo__menu">
-                <input type="search" class="sr-combo__search" placeholder="Search"
+                <input type="search" class="sr-combo__search" [placeholder]="'web.inventory.common.lblSearch' | translate"
                   [(ngModel)]="itemTypeQuery" (click)="$event.stopPropagation()" />
                 <button type="button" class="sr-combo__option"
                   *ngFor="let name of filteredCatalog(bulkAddKind)"
@@ -587,16 +587,16 @@
               </div>
             </div>
             <select class="sr-bulk-input sr-bulk-col-bin-lg" [(ngModel)]="line.bin">
-              <option [ngValue]="''">Select Bin</option>
+              <option [ngValue]="''">{{ 'web.inventory.detail.lblSelectBin' | translate }}</option>
               <option *ngFor="let bin of binOptions" [ngValue]="bin">{{ bin }}</option>
             </select>
             <select class="sr-bulk-input sr-bulk-input--muted sr-bulk-col-lot-md" [(ngModel)]="line.lot">
-              <option [ngValue]="''">Select Lot</option>
+              <option [ngValue]="''">{{ 'web.inventory.detail.lblSelectLot' | translate }}</option>
               <option *ngFor="let lot of lotOptions" [ngValue]="lot">{{ lot }}</option>
             </select>
-            <input class="sr-bulk-input sr-bulk-col-qty" type="text" placeholder="Quantity"
+            <input class="sr-bulk-input sr-bulk-col-qty" type="text" [placeholder]="'web.inventory.detail.lblQuantity' | translate"
               [(ngModel)]="line.quantity" />
-            <input class="sr-bulk-input sr-bulk-col-price" type="text" placeholder="Enter Price"
+            <input class="sr-bulk-input sr-bulk-col-price" type="text" [placeholder]="'web.inventory.detail.lblEnterPrice' | translate"
               [(ngModel)]="line.unitPrice" />
             <span class="sr-bulk-col-cost-sm sr-bulk-current">{{ bulkAddLineCost(line) }}</span>
             <button type="button" class="sr-bulk-remove" (click)="removeBulkAddLine(i)"
@@ -607,16 +607,16 @@
         </div>
         <button type="button" class="sr-bulk-add" (click)="addBulkAddLine()">
           <img src="assets/images/inventory-request/plus.svg" alt="" width="14" height="14" />
-          Add
+          {{ 'web.inventory.detail.lblAdd' | translate }}
         </button>
         <div class="sr-bulk-total">
-          <span>Total cost</span>
+          <span>{{ 'web.inventory.detail.lblTotalCost' | translate }}</span>
           <strong>AED {{ bulkAddTotalCost | number:'1.2-2' }}</strong>
         </div>
       </div>
       <div class="ov-modal__footer sr-popup-footer">
-        <button type="button" class="ov-btn ov-btn-ghost" (click)="closePopups()">Cancel</button>
-        <button type="button" class="ov-btn ov-btn-primary" (click)="saveBulkAdd()">Save</button>
+        <button type="button" class="ov-btn ov-btn-ghost" (click)="closePopups()">{{ 'web.inventory.common.lblCancel' | translate }}</button>
+        <button type="button" class="ov-btn ov-btn-primary" (click)="saveBulkAdd()">{{ 'web.inventory.common.lblSave' | translate }}</button>
       </div>
     </div>
   </div>
@@ -632,23 +632,23 @@
     <div class="ov-modal sr-popup-modal">
       <div class="ov-modal__header sr-popup-header">
         <h4 class="ov-modal__title" id="srSelectItemTitle">
-          {{ selectKind === 'tool' ? 'Select Tool Type' : 'Select Item Type' }}
+          {{ (selectKind === 'tool' ? 'web.inventory.storerooms.lblSelectToolType' : 'web.inventory.storerooms.lblSelectItemType') | translate }}
         </h4>
       </div>
       <div class="ov-modal__body sr-popup-body">
         <label class="ov-label sr-select-label">
-          {{ selectKind === 'tool' ? 'Tool Type' : 'Item Type' }}
+          {{ (selectKind === 'tool' ? 'web.inventory.storerooms.lblToolType' : 'web.inventory.storerooms.lblItemType') | translate }}
           <span class="text-danger">*</span>
         </label>
         <div class="sr-combo sr-combo--block" (click)="$event.stopPropagation()">
           <button type="button" class="sr-combo__btn" (click)="toggleItemTypePicker(0, $event)">
-            <span [class.is-placeholder]="!selectedItemType">{{ selectedItemType || 'Select' }}</span>
+            <span [class.is-placeholder]="!selectedItemType">{{ selectedItemType || ('web.inventory.detail.lblSelect' | translate) }}</span>
             <img src="assets/images/inventory-request/chevron.svg" alt="" width="13" height="13" />
             <span class="sr-combo__sep" aria-hidden="true"></span>
             <img src="assets/images/inventory-request/search.svg" alt="" width="14" height="14" />
           </button>
           <div *ngIf="itemTypePickerOpen === 0" class="sr-combo__menu">
-            <input type="search" class="sr-combo__search" placeholder="Search"
+            <input type="search" class="sr-combo__search" [placeholder]="'web.inventory.common.lblSearch' | translate"
               [(ngModel)]="itemTypeQuery" (click)="$event.stopPropagation()" />
             <button type="button" class="sr-combo__option" *ngFor="let name of filteredCatalog(selectKind)"
               (click)="selectedItemType = name; itemTypePickerOpen = null; itemTypeQuery = ''">
@@ -658,9 +658,9 @@
         </div>
       </div>
       <div class="ov-modal__footer sr-popup-footer">
-        <button type="button" class="ov-btn ov-btn-ghost" (click)="closePopups()">Cancel</button>
+        <button type="button" class="ov-btn ov-btn-ghost" (click)="closePopups()">{{ 'web.inventory.common.lblCancel' | translate }}</button>
         <button type="button" class="ov-btn ov-btn-primary" [disabled]="!selectedItemType.trim()"
-          (click)="saveSelectItem()">Save</button>
+          (click)="saveSelectItem()">{{ 'web.inventory.common.lblSave' | translate }}</button>
       </div>
     </div>
   </div>

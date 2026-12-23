@@ -2,14 +2,14 @@
 <div class="tt-list">
   <div class="tt-list__header">
     <div class="tt-list__titles">
-      <h1>Tool Types</h1>
+      <h1>{{ 'web.inventory.toolTypes.lblTitle' | translate }}</h1>
       <p class="tt-list__subtitle">
-        Categorize and specify tool types to maintain a tool master across the organization
+        {{ 'web.inventory.toolTypes.lblSubtitle' | translate }}
       </p>
     </div>
     <button type="button" class="tt-btn tt-btn--primary" (click)="createToolType()">
       <img src="assets/images/inventory-request/plus.svg" alt="" width="16" height="16" />
-      Add Tool Type
+      {{ 'web.inventory.toolTypes.lblAdd' | translate }}
     </button>
   </div>
 
@@ -17,24 +17,24 @@
     <div class="tt-toolbar">
       <label class="tt-search">
         <img src="assets/images/inventory-request/search.svg" alt="" width="16" height="16" />
-        <input type="text" [(ngModel)]="searchQuery" (keyup.enter)="onSearchChange()" placeholder="Search tool types" />
+        <input type="text" [(ngModel)]="searchQuery" (keyup.enter)="onSearchChange()" [placeholder]="'web.inventory.toolTypes.phSearch' | translate" />
       </label>
       <button type="button" class="tt-column-btn">
         <img src="assets/images/inventory-detail/filter.svg" alt="" width="16" height="16" />
-        Column
+        {{ 'web.inventory.common.lblColumn' | translate }}
       </button>
     </div>
 
     <div class="tt-table">
       <div class="tt-table__head">
-        <div class="tt-col tt-col--id">ID</div>
-        <div class="tt-col tt-col--name">Tool Name</div>
-        <div class="tt-col tt-col--code">Tool Code</div>
-        <div class="tt-col tt-col--price">Selling Price</div>
-        <div class="tt-col tt-col--cat">Category</div>
-        <div class="tt-col tt-col--qty">Current Qty</div>
-        <div class="tt-col tt-col--issued">Last Issued</div>
-        <div class="tt-col tt-col--actions">Actions</div>
+        <div class="tt-col tt-col--id">{{ 'web.inventory.common.lblId' | translate }}</div>
+        <div class="tt-col tt-col--name">{{ 'web.inventory.toolTypes.colToolName' | translate }}</div>
+        <div class="tt-col tt-col--code">{{ 'web.inventory.toolTypes.colToolCode' | translate }}</div>
+        <div class="tt-col tt-col--price">{{ 'web.inventory.common.lblSellingPrice' | translate }}</div>
+        <div class="tt-col tt-col--cat">{{ 'web.inventory.common.lblCategory' | translate }}</div>
+        <div class="tt-col tt-col--qty">{{ 'web.inventory.toolTypes.colCurrentQty' | translate }}</div>
+        <div class="tt-col tt-col--issued">{{ 'web.inventory.toolTypes.colLastIssued' | translate }}</div>
+        <div class="tt-col tt-col--actions">{{ 'web.inventory.common.lblActions' | translate }}</div>
       </div>
 
       <div
@@ -81,7 +81,7 @@
 
     <div class="tt-foot">
       <div class="tt-foot__meta">
-        <span class="tt-foot__label">Show</span>
+        <span class="tt-foot__label">{{ 'web.inventory.common.lblShow' | translate }}</span>
         <div class="tt-foot__size">
           <select [(ngModel)]="pageSize" (ngModelChange)="onPageSizeChange()">
             <option [ngValue]="10">10</option>
@@ -90,10 +90,10 @@
           </select>
           <img src="assets/images/inventory-request/chevron.svg" alt="" width="14" height="14" />
         </div>
-        <span>Showing {{ startRecord }} to {{ endRecord }} of {{ totalRecords | number }} records</span>
+        <span>{{ 'web.inventory.common.lblShowing' | translate }} {{ startRecord }} {{ 'web.inventory.common.lblTo' | translate }} {{ endRecord }} {{ 'web.inventory.common.lblOf' | translate }} {{ totalRecords | number }} {{ 'web.inventory.common.lblRecords' | translate }}</span>
       </div>
       <div class="tt-foot__nav">
-        <span>Page {{ pageIndex + 1 }} of {{ totalPages }}</span>
+        <span>{{ 'web.inventory.common.lblPage' | translate }} {{ pageIndex + 1 }} {{ 'web.inventory.common.lblOf' | translate }} {{ totalPages }}</span>
         <button type="button" class="tt-page-btn" [disabled]="pageIndex === 0" (click)="prevPage()" aria-label="Previous page">‹</button>
         <button type="button" class="tt-page-btn tt-page-btn--active" aria-current="page">{{ pageIndex + 1 }}</button>
         <button type="button" class="tt-page-btn" [disabled]="pageIndex + 1 >= totalPages" (click)="nextPage()" aria-label="Next page">›</button>

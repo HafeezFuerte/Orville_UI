@@ -1,4 +1,4 @@
-import { TranslateModule } from '@ngx-translate/core';
+import { TranslateModule, TranslateService } from '@ngx-translate/core';
 import { Component, OnInit, inject } from '@angular/core';
 import { CommonModule } from '@angular/common';
 import { FormsModule } from '@angular/forms';
@@ -33,6 +33,7 @@ export class CreateInventoryComponent implements OnInit {
   private commonService = inject(CommonService);
   private toastr = inject(ToastrService);
   private facilityService=inject(FacilityService);
+  private translate = inject(TranslateService);
   currentUser = this.commonService.getCurrentUser();
   properties: any[] = [];
   units: any[] = [];
@@ -158,11 +159,11 @@ export class CreateInventoryComponent implements OnInit {
 
   save(): void {
     const errors: string[] = [];
-    if (!this.itemName.trim()) errors.push('Item Name is required.');
-    if (!this.item_type.trim()) errors.push('Item Type is required.');
-    if (!this.store_room.trim()) errors.push('Store Name is required.');
-    if (!this.selectedCategory) errors.push('Category is required.');
-    if (!this.lines.length || !this.lines[0].location) errors.push('Location is required.'); 
+    if (!this.itemName.trim()) errors.push(this.translate.instant('web.inventory.items.msgNameRequired'));
+    if (!this.item_type.trim()) errors.push(this.translate.instant('web.inventory.items.msgItemTypeRequired'));
+    if (!this.store_room.trim()) errors.push(this.translate.instant('web.inventory.items.msgStoreroomRequired'));
+    if (!this.selectedCategory) errors.push(this.translate.instant('web.inventory.items.msgCategoryRequired'));
+    if (!this.lines.length || !this.lines[0].location) errors.push(this.translate.instant('web.inventory.items.msgLocationRequired'));
 
     if (errors.length > 0) {
       this.toastr.error(errors.join('<br>'), 'Validation', {
@@ -209,21 +210,21 @@ export class CreateInventoryComponent implements OnInit {
       next: (res) => {
         if (res && (res.statusCode === 200 || res.statusCode === '200' || res.isSuccess)) { 
 
-          let msg = res.message || 'Inventory Item saved successfully';
+          let msg = res.message || this.translate.instant('web.inventory.items.msgCreated');
           if (!msg || msg.trim() === 'LBL_SUCCESS' || msg.toUpperCase().includes('LBL_SUCCESS')) {
-            msg = 'Success';
+            msg = this.translate.instant('web.inventory.items.msgCreated');
           }
           this.toastr.success(msg);
           this.goBack();
         } else {
-          let msg = res.message || 'Failed to save inventory item';
-          if (msg.includes('LBL_')) msg = 'Failed to save inventory item';
+          let msg = res.message || this.translate.instant('web.inventory.items.msgSaveFailed');
+          if (msg.includes('LBL_')) msg = this.translate.instant('web.inventory.items.msgSaveFailed');
           this.toastr.error(msg);
         }
       },
       error: (err) => {
         console.error('Error saving inventory item:', err);
-        this.toastr.error('An error occurred while saving the inventory item');
+        this.toastr.error(this.translate.instant('web.inventory.items.msgSaveError'));
       }
     });
   }

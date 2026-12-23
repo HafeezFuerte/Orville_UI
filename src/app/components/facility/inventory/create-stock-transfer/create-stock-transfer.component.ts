@@ -6,6 +6,7 @@ import { NgSelectModule } from '@ng-select/ng-select';
 import { Common_TabsService } from '../../../portfolio/services/common_tabs.service';
 import { CommonService } from '../../../../services/common.service';
 import { ToastrService } from 'ngx-toastr';
+import { TranslateModule, TranslateService } from '@ngx-translate/core';
 import { FlowbiteDatepickerDirective } from '../../../../shared/directives/flowbite-datepicker.directive';
 interface TransferLine {
   type: string | null;
@@ -16,7 +17,7 @@ import { FacilityService } from '../../facility.service';
 @Component({
   selector: 'app-create-stock-transfer',
   standalone: true,
-  imports: [CommonModule,FlowbiteDatepickerDirective, FormsModule, RouterModule, NgSelectModule],
+  imports: [CommonModule,FlowbiteDatepickerDirective, FormsModule, RouterModule, NgSelectModule, TranslateModule],
   templateUrl: './create-stock-transfer.component.html',
   styleUrl: './create-stock-transfer.component.scss'
 })
@@ -27,6 +28,7 @@ export class CreateStockTransferComponent {
   private commonService = inject(CommonService);
   private toastr = inject(ToastrService);
   private facilityService=inject(FacilityService);
+  private translate = inject(TranslateService);
   today = new Date();
   showUpdateModal=false;
   minDate: string = '';
@@ -95,7 +97,7 @@ export class CreateStockTransferComponent {
             }
             if(typeid==134){
               this.toastr.success(
-               'Stock Transfers Status updated successfully',
+               this.translate.instant('web.inventory.stockTransfers.msgStatusUpdated'),
                 'Success'
               );
               setTimeout(() => {

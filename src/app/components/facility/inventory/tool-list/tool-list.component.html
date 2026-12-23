@@ -2,14 +2,14 @@
 <div class="tl-list">
   <div class="tl-list__header">
     <div class="tl-list__titles">
-      <h1>Tools</h1>
+      <h1>{{ 'web.inventory.tools.lblTitle' | translate }}</h1>
       <p class="tl-list__subtitle">
-        Manage tools including allocation, maintenance, and storage details
+        {{ 'web.inventory.tools.lblSubtitle' | translate }}
       </p>
     </div>
     <button type="button" class="tl-btn tl-btn--primary" (click)="createTool()">
       <img src="assets/images/inventory-request/plus.svg" alt="" width="16" height="16" />
-      Add Tool
+      {{ 'web.inventory.tools.lblAdd' | translate }}
     </button>
   </div>
 
@@ -17,36 +17,36 @@
     <div class="tl-toolbar">
       <label class="tl-search">
         <img src="assets/images/inventory-request/search.svg" alt="" width="16" height="16" />
-        <input type="text" [(ngModel)]="searchQuery" (keyup.enter)="onSearchChange()" placeholder="Search tools" />
+        <input type="text" [(ngModel)]="searchQuery" (keyup.enter)="onSearchChange()" [placeholder]="'web.inventory.tools.phSearch' | translate" />
       </label>
       <div class="tl-toolbar__right">
         <div class="tl-filter-select">
           <select [(ngModel)]="storeroomFilter">
-            <option *ngFor="let opt of storeroomOptions" [ngValue]="opt">{{ opt }}</option>
+            <option *ngFor="let opt of storeroomOptions" [ngValue]="opt">{{ opt === 'All Storerooms' ? ('web.inventory.tools.lblAllStorerooms' | translate) : opt }}</option>
           </select>
           <img src="assets/images/inventory-request/chevron.svg" alt="" width="14" height="14" />
         </div>
         <button type="button" class="tl-column-btn">
           <img src="assets/images/inventory-detail/filter.svg" alt="" width="16" height="16" />
-          Filter
+          {{ 'web.inventory.common.lblFilter' | translate }}
         </button>
         <button type="button" class="tl-column-btn">
           <img src="assets/images/work-orders/columns.svg" alt="" width="16" height="16" />
-          Column
+          {{ 'web.inventory.common.lblColumn' | translate }}
         </button>
       </div>
     </div>
 
     <div class="tl-table">
       <div class="tl-table__head">
-        <div class="tl-col tl-col--id">ID</div>
-        <div class="tl-col tl-col--name">Tool</div>
-        <div class="tl-col tl-col--room">Storeroom</div>
-        <div class="tl-col tl-col--qty">Quantity</div>
-        <div class="tl-col tl-col--bal">Current Balance</div>
-        <div class="tl-col tl-col--purchased">Last Purchased</div>
-        <div class="tl-col tl-col--price">Last Price</div>
-        <div class="tl-col tl-col--actions">Actions</div>
+        <div class="tl-col tl-col--id">{{ 'web.inventory.common.lblId' | translate }}</div>
+        <div class="tl-col tl-col--name">{{ 'web.inventory.tools.colTool' | translate }}</div>
+        <div class="tl-col tl-col--room">{{ 'web.inventory.tools.colStoreroom' | translate }}</div>
+        <div class="tl-col tl-col--qty">{{ 'web.inventory.tools.colQuantity' | translate }}</div>
+        <div class="tl-col tl-col--bal">{{ 'web.inventory.tools.colCurrentBalance' | translate }}</div>
+        <div class="tl-col tl-col--purchased">{{ 'web.inventory.tools.colLastPurchased' | translate }}</div>
+        <div class="tl-col tl-col--price">{{ 'web.inventory.tools.colLastPrice' | translate }}</div>
+        <div class="tl-col tl-col--actions">{{ 'web.inventory.common.lblActions' | translate }}</div>
       </div>
 
       <div
@@ -90,7 +90,7 @@
 
     <div class="tl-foot">
       <div class="tl-foot__meta">
-        <span class="tl-foot__label">Show</span>
+        <span class="tl-foot__label">{{ 'web.inventory.common.lblShow' | translate }}</span>
         <div class="tl-foot__size">
           <select [(ngModel)]="pageSize" (ngModelChange)="onPageSizeChange()">
             <option [ngValue]="10">10</option>
@@ -99,10 +99,10 @@
           </select>
           <img src="assets/images/inventory-request/chevron.svg" alt="" width="14" height="14" />
         </div>
-        <span>Showing {{ startRecord }} to {{ endRecord }} of {{ totalRecords | number }} records</span>
+        <span>{{ 'web.inventory.common.lblShowing' | translate }} {{ startRecord }} {{ 'web.inventory.common.lblTo' | translate }} {{ endRecord }} {{ 'web.inventory.common.lblOf' | translate }} {{ totalRecords | number }} {{ 'web.inventory.common.lblRecords' | translate }}</span>
       </div>
       <div class="tl-foot__nav">
-        <span>Page {{ pageIndex + 1 }} of {{ totalPages }}</span>
+        <span>{{ 'web.inventory.common.lblPage' | translate }} {{ pageIndex + 1 }} {{ 'web.inventory.common.lblOf' | translate }} {{ totalPages }}</span>
         <button type="button" class="tl-page-btn" [disabled]="pageIndex === 0" (click)="prevPage()" aria-label="Previous page">‹</button>
         <button type="button" class="tl-page-btn tl-page-btn--active" aria-current="page">{{ pageIndex + 1 }}</button>
         <button type="button" class="tl-page-btn" [disabled]="pageIndex + 1 >= totalPages" (click)="nextPage()" aria-label="Next page">›</button>

@@ -6,13 +6,13 @@
         <img src="assets/images/inventory-request/arrow-left.svg" alt="" width="18" height="18" />
       </button>
       <div class="tt-form__titles">
-        <h1 class="tt-form__title">Create Tool Type</h1>
-        <p class="tt-form__crumb">Inventory / Tool Types / <span>New Tool Type</span></p>
+        <h1 class="tt-form__title">{{ 'web.inventory.toolTypes.lblCreateTitle' | translate }}</h1>
+        <p class="tt-form__crumb">{{ 'web.inventory.common.lblInventory' | translate }} / {{ 'web.inventory.toolTypes.lblTitle' | translate }} / <span>{{ 'web.inventory.toolTypes.lblNewCrumb' | translate }}</span></p>
       </div>
     </div>
     <div class="tt-form__header-actions">
-      <button type="button" class="tt-btn" (click)="goBack()">Cancel</button>
-      <button type="button" class="tt-btn tt-btn--primary" (click)="save()">Save Tool Type</button>
+      <button type="button" class="tt-btn" (click)="goBack()">{{ 'web.inventory.common.lblCancel' | translate }}</button>
+      <button type="button" class="tt-btn tt-btn--primary" (click)="save()">{{ 'web.inventory.toolTypes.lblSaveBtn' | translate }}</button>
     </div>
   </div>
 
@@ -20,7 +20,7 @@
     <div class="tt-form__main">
       <section class="tt-card">
         <div class="tt-card__head">
-          <h2 class="tt-card__title">Photo</h2>
+          <h2 class="tt-card__title">{{ 'web.inventory.common.lblPhoto' | translate }}</h2>
         </div>
         <div class="tt-card__body tt-card__body--photo">
           <div
@@ -40,8 +40,8 @@
               <span class="tt-upload-box__icon" aria-hidden="true">
                 <img src="assets/images/work-order-detail/camera.svg" alt="" width="22" height="22" />
               </span>
-              <p class="tt-upload-box__title">Add Photo</p>
-              <p class="tt-upload-box__note">JPG or PNG · square works best</p>
+              <p class="tt-upload-box__title">{{ 'web.inventory.common.lblAddPhoto' | translate }}</p>
+              <p class="tt-upload-box__note">{{ 'web.inventory.common.lblPhotoHint' | translate }}</p>
             </ng-template>
           </div>
           <div class="tt-upload-box">
@@ -49,10 +49,10 @@
             <span class="tt-upload-box__icon" aria-hidden="true">
               <img src="assets/images/inventory-request/folder.svg" alt="" width="22" height="22" />
             </span>
-            <p class="tt-upload-box__title">{{ selectedFile ? selectedFile.name : 'Single File Upload' }}</p>
+            <p class="tt-upload-box__title">{{ selectedFile ? selectedFile.name : ('web.inventory.common.lblSingleFileUpload' | translate) }}</p>
             <button type="button" class="tt-upload-box__browse" (click)="toolFileInput.click()">
               <img src="assets/images/inventory-request/download.svg" alt="" width="14" height="14" />
-              Browse Files
+              {{ 'web.inventory.common.lblBrowseFiles' | translate }}
             </button>
           </div>
         </div>
@@ -60,28 +60,28 @@
 
       <section class="tt-card">
         <div class="tt-card__head">
-          <h2 class="tt-card__title">Tool Information</h2>
+          <h2 class="tt-card__title">{{ 'web.inventory.toolTypes.lblInfo' | translate }}</h2>
         </div>
         <div class="tt-card__body">
           <label class="tt-field">
-            <span class="tt-label">Name <em>*</em></span>
-            <input class="tt-input" type="text" [(ngModel)]="name" name="name" placeholder="Enter your text here" />
+            <span class="tt-label">{{ 'web.inventory.common.lblName' | translate }} <em>*</em></span>
+            <input class="tt-input" type="text" [(ngModel)]="name" name="name" [placeholder]="'web.inventory.common.phEnterText' | translate" />
           </label>
           <label class="tt-field">
-            <span class="tt-label">Description</span>
+            <span class="tt-label">{{ 'web.inventory.common.lblDescription' | translate }}</span>
             <textarea
               class="tt-input tt-input--area"
               rows="3"
               [(ngModel)]="description"
               name="description"
-              placeholder="Type your description here"></textarea>
+              [placeholder]="'web.inventory.common.phDescription' | translate"></textarea>
           </label>
           <label class="tt-field">
-            <span class="tt-label">Tool Code</span>
-            <input class="tt-input" type="text" [(ngModel)]="toolCode" name="toolCode" placeholder="e.g. 1500011111110075" />
+            <span class="tt-label">{{ 'web.inventory.toolTypes.lblToolCode' | translate }}</span>
+            <input class="tt-input" type="text" [(ngModel)]="toolCode" name="toolCode" [placeholder]="'web.inventory.toolTypes.phToolCode' | translate" />
           </label>
           <label class="tt-field">
-            <span class="tt-label">Category</span>
+            <span class="tt-label">{{ 'web.inventory.common.lblCategory' | translate }}</span>
             <ng-select
             class="tt-select tt-select--bare"
             [items]="categoryOptions"
@@ -89,30 +89,30 @@
             bindValue="id"
             [(ngModel)]="categoryId"
             name="category"
-            placeholder="Select an option"
+            [placeholder]="'web.inventory.common.phSelectOption' | translate"
             appendTo="body">
           </ng-select>
           </label>
           <label class="tt-field">
-            <span class="tt-label">Selling Price Per Hour</span>
+            <span class="tt-label">{{ 'web.inventory.toolTypes.lblSellingPricePerHour' | translate }}</span>
             <div class="tt-input-suffix">
               <input
                 class="tt-input"
                 type="text"
                 [(ngModel)]="sellingPricePerHour"
                 name="sellingPricePerHour"
-                placeholder="Enter Amount (AED)" />
+                [placeholder]="'web.inventory.common.phEnterAmount' | translate" />
               <span class="tt-input-suffix__tag">AED</span>
             </div>
           </label>
           <label class="tt-field">
-            <span class="tt-label">Minimum Quantity</span>
+            <span class="tt-label">{{ 'web.inventory.common.lblMinimumQuantity' | translate }}</span>
             <input
               class="tt-input"
               type="text"
               [(ngModel)]="minimumQuantity"
               name="minimumQuantity"
-              placeholder="Enter decimal value" />
+              [placeholder]="'web.inventory.common.phWholeNumber' | translate" />
           </label>
         </div>
       </section>
@@ -121,13 +121,13 @@
     <aside class="tt-form__side">
       <section class="tt-card">
         <div class="tt-card__head">
-          <h2 class="tt-card__title">Tool Settings</h2>
+          <h2 class="tt-card__title">{{ 'web.inventory.toolTypes.lblSettings' | translate }}</h2>
         </div>
         <div class="tt-card__body tt-card__body--side">
           <label class="tt-setting">
             <span class="tt-setting__copy">
-              <strong>Is Rotating</strong>
-              <small>Tool is tracked individually by serial number.</small>
+              <strong>{{ 'web.inventory.common.lblIsRotating' | translate }}</strong>
+              <small>{{ 'web.inventory.toolTypes.lblRotatingDesc' | translate }}</small>
             </span>
             <span class="tt-toggle">
               <input type="checkbox" [(ngModel)]="isRotating" name="isRotating" />
@@ -136,8 +136,8 @@
           </label>
           <label class="tt-setting">
             <span class="tt-setting__copy">
-              <strong>Approval Needed</strong>
-              <small>Tool requests for this tool type need approval before issue.</small>
+              <strong>{{ 'web.inventory.common.lblApprovalNeeded' | translate }}</strong>
+              <small>{{ 'web.inventory.toolTypes.lblApprovalDesc' | translate }}</small>
             </span>
             <span class="tt-toggle">
               <input type="checkbox" [(ngModel)]="approvalNeeded" name="approvalNeeded" />
@@ -150,7 +150,7 @@
   </div>
 
   <div class="tt-form__footer">
-    <button type="button" class="tt-btn" (click)="goBack()">Cancel</button>
-    <button type="button" class="tt-btn tt-btn--primary" (click)="save()">Save Tool Type</button>
+    <button type="button" class="tt-btn" (click)="goBack()">{{ 'web.inventory.common.lblCancel' | translate }}</button>
+    <button type="button" class="tt-btn tt-btn--primary" (click)="save()">{{ 'web.inventory.toolTypes.lblSaveBtn' | translate }}</button>
   </div>
 </div>

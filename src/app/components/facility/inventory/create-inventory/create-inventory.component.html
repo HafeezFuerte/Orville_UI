@@ -6,16 +6,16 @@
         <img src="assets/images/common/arrow-narrow-left.svg" alt="" width="24" height="24" />
       </button>
       <div>
-        <h3 class="ov-page-title">Create Inventory Item</h3>
+        <h3 class="ov-page-title">{{ 'web.inventory.items.lblCreateTitle' | translate }}</h3>
         <p class="ov-page-sub">
-          Facility / Inventory /
-          <span class="ov-page-sub__current">New Inventory</span>
+          {{ 'web.inventory.common.lblFacility' | translate }} / {{ 'web.inventory.common.lblInventory' | translate }} /
+          <span class="ov-page-sub__current">{{ 'web.inventory.items.lblNewCrumb' | translate }}</span>
         </p>
       </div>
     </div>
     <div class="ov-add-header__actions">
-      <button type="button" (click)="goBack()" class="ov-btn ov-btn-ghost">Cancel</button>
-      <button type="button" class="ov-btn ov-btn-primary" (click)="save()">Save Item</button>
+      <button type="button" (click)="goBack()" class="ov-btn ov-btn-ghost">{{ 'web.inventory.common.lblCancel' | translate }}</button>
+      <button type="button" class="ov-btn ov-btn-primary" (click)="save()">{{ 'web.inventory.items.lblSaveBtn' | translate }}</button>
     </div>
   </div>
 
@@ -24,47 +24,47 @@
       <!-- Item Information -->
       <div class="ov-card inv-form__card bg-white dark:bg-bodybg">
         <div class="ov-card__head">
-          <h6 class="ov-card-title">Item Information</h6>
+          <h6 class="ov-card-title">{{ 'web.inventory.items.lblInfo' | translate }}</h6>
         </div>
         <div class="ov-card__body flex flex-col gap-5">
           <div class="grid grid-cols-1 gap-4 sm:grid-cols-2">
             <div>
-              <label class="ov-label">Item Name <span class="text-danger">*</span></label>
-              <input type="text" class="ov-input" [(ngModel)]="itemName" name="itemName" placeholder="Enter item name" />
+              <label class="ov-label">{{ 'web.inventory.items.lblItemName' | translate }} <span class="text-danger">*</span></label>
+              <input type="text" class="ov-input" [(ngModel)]="itemName" name="itemName" [placeholder]="'web.inventory.items.phItemName' | translate" />
             </div>
             <div>
-              <label class="ov-label">Part Number <span class="text-danger">*</span></label>
-              <input type="text" class="ov-input" [(ngModel)]="partNumber" name="partNumber" placeholder="Enter part number" />
+              <label class="ov-label">{{ 'web.inventory.items.lblPartNumber' | translate }} <span class="text-danger">*</span></label>
+              <input type="text" class="ov-input" [(ngModel)]="partNumber" name="partNumber" [placeholder]="'web.inventory.items.phPartNumber' | translate" />
             </div>
             <div>
-              <label class="ov-label">Item Type <span class="text-danger">*</span></label>
+              <label class="ov-label">{{ 'web.inventory.items.lblItemType' | translate }} <span class="text-danger">*</span></label>
               <ng-select [items]="itemTypeOptions" bindValue="code" bindLabel="name"  [(ngModel)]="item_type" name="selectedCategory"
-                placeholder="Select Item type" class="ov-select w-full" appendTo="body">
+                [placeholder]="'web.inventory.items.phSelectItemType' | translate" class="ov-select w-full" appendTo="body">
               </ng-select>
             </div>
             <div>
-              <label class="ov-label">Store Room<span class="text-danger">*</span></label>
+              <label class="ov-label">{{ 'web.inventory.items.lblStoreroom' | translate }}<span class="text-danger">*</span></label>
               <ng-select [items]="storeRoomOptions" bindValue="code" bindLabel="name"  [(ngModel)]="store_room" name="selectedSubcategory"
-                placeholder="Select Store Room" class="ov-select w-full" appendTo="body">
+                [placeholder]="'web.inventory.items.phSelectStoreroom' | translate" class="ov-select w-full" appendTo="body">
               </ng-select>
             </div>
             <div>
-              <label class="ov-label">Category <span class="text-danger">*</span></label>
+              <label class="ov-label">{{ 'web.inventory.common.lblCategory' | translate }} <span class="text-danger">*</span></label>
               <ng-select [items]="categories" bindValue="id" bindLabel="name" (change)="onCategoryChanged($event)" [(ngModel)]="selectedCategory" name="selectedCategory"
-                placeholder="Select category" class="ov-select w-full" appendTo="body">
+                [placeholder]="'web.inventory.items.phSelectCategory' | translate" class="ov-select w-full" appendTo="body">
               </ng-select>
             </div>
             <div>
-              <label class="ov-label">Subcategory</label>
+              <label class="ov-label">{{ 'web.inventory.items.lblSubcategory' | translate }}</label>
               <ng-select [items]="subcategories" bindValue="id" bindLabel="name"  [(ngModel)]="selectedSubcategory" name="selectedSubcategory"
-                placeholder="Select subcategory" class="ov-select w-full" appendTo="body">
+                [placeholder]="'web.inventory.items.phSelectSubcategory' | translate" class="ov-select w-full" appendTo="body">
               </ng-select>
             </div>
           </div>
           <div>
-            <label class="ov-label">Detail <span class="text-danger">*</span></label>
+            <label class="ov-label">{{ 'web.inventory.items.lblDetail' | translate }} <span class="text-danger">*</span></label>
             <textarea class="ov-input !h-auto min-h-[100px]" rows="4" name="detail"
-              [(ngModel)]="detail" placeholder="Enter details..."></textarea>
+              [(ngModel)]="detail" [placeholder]="'web.inventory.items.phDetail' | translate"></textarea>
           </div>
         </div>
       </div>
@@ -72,19 +72,19 @@
       <!-- More Information -->
       <div class="ov-card inv-form__card bg-white dark:bg-bodybg">
         <div class="ov-card__head">
-          <h6 class="ov-card-title">More Information</h6>
+          <h6 class="ov-card-title">{{ 'web.inventory.items.lblMoreInfo' | translate }}</h6>
         </div>
         <div class="ov-card__body flex flex-col gap-5">
           <div class="grid grid-cols-1 gap-4 sm:grid-cols-2">
             <div>
-              <label class="ov-label">Placed Date <span class="text-danger">*</span></label>
+              <label class="ov-label">{{ 'web.inventory.items.lblPlacedDate' | translate }} <span class="text-danger">*</span></label>
               <div class="inv-date">
                 <img src="assets/images/work-orders/calendar-week.svg" alt="" width="14" height="14" class="inv-date__icon" />
                 <input type="text" appFlowbiteDatepicker class="ov-input inv-date__input" [(ngModel)]="placedDate" name="placedDate" placeholder="DD/MM/YYYY" />
               </div>
             </div>
             <div>
-              <label class="ov-label">Expiration Date</label>
+              <label class="ov-label">{{ 'web.inventory.items.lblExpirationDate' | translate }}</label>
               <div class="inv-date">
                 <img src="assets/images/work-orders/calendar-week.svg" alt="" width="14" height="14" class="inv-date__icon" />
                 <input type="text" appFlowbiteDatepicker class="ov-input inv-date__input" [(ngModel)]="expirationDate" name="expirationDate" placeholder="DD/MM/YYYY" />
@@ -92,10 +92,10 @@
             </div>
           </div>
           <div>
-            <label class="ov-label">Vendor</label>
+            <label class="ov-label">{{ 'web.inventory.items.lblVendor' | translate }}</label>
             <ng-select [items]="vendors" [(ngModel)]="selectedVendor" name="selectedVendor"
               bindLabel="name" bindValue="code"
-              placeholder="Select vendor" class="ov-select w-full" appendTo="body">
+              [placeholder]="'web.inventory.items.phSelectVendor' | translate" class="ov-select w-full" appendTo="body">
             </ng-select>
           </div>
         </div>
@@ -104,15 +104,15 @@
       <!-- Attachments -->
       <div class="ov-card inv-form__card bg-white dark:bg-bodybg">
         <div class="ov-card__head">
-          <h6 class="ov-card-title m-0">Attachments</h6>
+          <h6 class="ov-card-title m-0">{{ 'web.inventory.items.lblAttachments' | translate }}</h6>
         </div>
         <div class="ov-card__body flex flex-col gap-4">
           <app-file-upload
             [accept]="'image/*,application/pdf'"
             [multiple]="true"
-            [buttonText]="'Upload'"
-            [dropText]="'Drop files here or'"
-            [browseText]="'Browse'"
+            [buttonText]="'web.inventory.items.lblUpload' | translate"
+            [dropText]="'web.inventory.items.lblDropFiles' | translate"
+            [browseText]="'web.inventory.items.lblBrowse' | translate"
             [buttonClass]="'ov-btn ov-btn-primary'"
             (filesChanged)="onFilesSelected($event)">
           </app-file-upload>
@@ -122,46 +122,46 @@
       <!-- Inventory Lines -->
       <div class="ov-card inv-form__card bg-white dark:bg-bodybg">
         <div class="ov-card__head inv-form__card-head-row">
-          <h6 class="ov-card-title m-0">Inventory Lines</h6>
+          <h6 class="ov-card-title m-0">{{ 'web.inventory.items.lblInventoryLines' | translate }}</h6>
           <button type="button" class="inv-link-btn" (click)="addLine()">
             <img src="assets/images/work-orders/plus.svg" alt="" width="14" height="14" />
-            Add Line
+            {{ 'web.inventory.items.lblAddLine' | translate }}
           </button>
         </div>
         <div class="ov-card__body flex flex-col gap-4">
           <div class="inv-line" *ngFor="let line of lines; let i = index; trackBy: trackByIndex">
             <div class="inv-line__head">
-              <span class="inv-line__title">Line {{ i + 1 }}</span>
+              <span class="inv-line__title">{{ 'web.inventory.items.lblLine' | translate }} {{ i + 1 }}</span>
               <button type="button" class="inv-attach__del" (click)="removeLine(i)" aria-label="Remove line">
                 <img src="assets/images/action-menu/trash.svg" alt="" width="16" height="16" />
               </button>
             </div>
             <div class="grid grid-cols-1 gap-4 sm:grid-cols-2">
               <div>
-                <label class="ov-label">Location</label> 
+                <label class="ov-label">{{ 'web.inventory.items.lblLocation' | translate }}</label> 
                 <input type="text" class="ov-input" [(ngModel)]="line.location" name="location_{{i}}" [placeholder]="'web.common.lblEnter' | translate" />
               </div>
               <div>
-                <label class="ov-label">Area</label>
+                <label class="ov-label">{{ 'web.inventory.items.lblArea' | translate }}</label>
                 <input type="text" class="ov-input" [(ngModel)]="line.area" name="area_{{i}}" [placeholder]="'web.common.lblEnter' | translate" />
                  </div>
               <div>
-                <label class="ov-label">Barcode</label>
+                <label class="ov-label">{{ 'web.inventory.items.lblBarcode' | translate }}</label>
                 <input type="text" class="ov-input" [(ngModel)]="line.barcode" name="barcode_{{i}}" [placeholder]="'web.common.lblEnter' | translate" />
               </div>
               <div>
-                <label class="ov-label">Cost</label>
+                <label class="ov-label">{{ 'web.inventory.detail.lblCost' | translate }}</label>
                 <div class="inv-money">
                   <span class="inv-money__prefix bg-white dark:bg-bodybg">AED</span>
                   <input type="text" class="ov-input inv-money__input" [(ngModel)]="line.cost" name="cost_{{i}}" placeholder="500.00" />
                 </div>
               </div>
               <div>
-                <label class="ov-label">Available Quantity</label>
+                <label class="ov-label">{{ 'web.inventory.detail.lblAvailableQty' | translate }}</label>
                 <input type="text" class="ov-input" [(ngModel)]="line.available_qty" name="availableQty_{{i}}" [placeholder]="'web.common.lblEnter' | translate" />
               </div>
               <div>
-                <label class="ov-label">Minimum Quantity</label>
+                <label class="ov-label">{{ 'web.inventory.common.lblMinimumQuantity' | translate }}</label>
                 <input type="text" class="ov-input" [(ngModel)]="line.min_qty" name="minimumQty_{{i}}" [placeholder]="'web.common.lblEnter' | translate" />
               </div>
             </div>
@@ -173,34 +173,34 @@
     <div class="inv-form__side">
       <div class="ov-card inv-form__card bg-white dark:bg-bodybg">
         <div class="ov-card__head">
-          <h6 class="ov-card-title">Inventory Settings</h6>
+          <h6 class="ov-card-title">{{ 'web.inventory.items.lblInventorySettings' | translate }}</h6>
         </div>
         <div class="ov-card__body flex flex-col gap-5">
           <div class="inv-setting">
             <label class="inv-toggle">
               <input type="checkbox" [(ngModel)]="nonStockItem" name="nonStockItem" />
               <span class="inv-toggle__track"><span class="inv-toggle__thumb"></span></span>
-              <span class="inv-toggle__label">This is a non-stock item</span>
+              <span class="inv-toggle__label">{{ 'web.inventory.items.lblNonStockItem' | translate }}</span>
             </label>
-            <p class="inv-setting__hint">Non-stock parts aren't kept in stock. They can only be purchased.</p>
+            <p class="inv-setting__hint">{{ 'web.inventory.items.lblNonStockHint' | translate }}</p>
           </div>
           <label class="inv-toggle">
             <input type="checkbox" [(ngModel)]="nonStockSameForAll" name="nonStockSameForAll" />
             <span class="inv-toggle__track"><span class="inv-toggle__thumb"></span></span>
-            <span class="inv-toggle__label">Same for all inventory lines</span>
+            <span class="inv-toggle__label">{{ 'web.inventory.items.lblSameForAllLines' | translate }}</span>
           </label>
 
           <div class="inv-setting">
             <label class="inv-toggle">
               <input type="checkbox" [(ngModel)]="randomBarcode" name="randomBarcode" />
               <span class="inv-toggle__track"><span class="inv-toggle__thumb"></span></span>
-              <span class="inv-toggle__label">Use randomly-generated barcode</span>
+              <span class="inv-toggle__label">{{ 'web.inventory.items.lblRandomBarcode' | translate }}</span>
             </label>
           </div>
           <label class="inv-toggle">
             <input type="checkbox" [(ngModel)]="barcodeSameForAll" name="barcodeSameForAll" />
             <span class="inv-toggle__track"><span class="inv-toggle__thumb"></span></span>
-            <span class="inv-toggle__label">Same for all inventory lines</span>
+            <span class="inv-toggle__label">{{ 'web.inventory.items.lblSameForAllLines' | translate }}</span>
           </label>
 
           <!-- <div class="inv-setting">
@@ -217,7 +217,7 @@
   </div>
 
   <div class="ov-add-footer">
-    <button type="button" (click)="goBack()" class="ov-btn ov-btn-ghost">Cancel</button>
-    <button type="button" class="ov-btn ov-btn-primary" (click)="save()">Save Item</button>
+    <button type="button" (click)="goBack()" class="ov-btn ov-btn-ghost">{{ 'web.inventory.common.lblCancel' | translate }}</button>
+    <button type="button" class="ov-btn ov-btn-primary" (click)="save()">{{ 'web.inventory.items.lblSaveBtn' | translate }}</button>
   </div>
 </div>

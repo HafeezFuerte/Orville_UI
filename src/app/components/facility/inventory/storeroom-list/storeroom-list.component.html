@@ -2,14 +2,14 @@
 <div class="sr-list">
   <div class="sr-list__header">
     <div class="sr-list__titles">
-      <h1>Storeroom</h1>
+      <h1>{{ 'web.inventory.storerooms.lblTitle' | translate }}</h1>
       <p class="sr-list__subtitle">
-        Manage storeroom operations including inventory levels, item placements, and access control.
+        {{ 'web.inventory.storerooms.lblSubtitle' | translate }}
       </p>
     </div>
     <button type="button" class="sr-btn sr-btn--primary" (click)="createStoreroom()">
       <img src="assets/images/inventory-request/plus.svg" alt="" width="16" height="16" />
-      Add Store Room
+      {{ 'web.inventory.storerooms.lblAdd' | translate }}
     </button>
   </div>
 
@@ -17,24 +17,24 @@
     <div class="sr-toolbar">
       <label class="sr-search">
         <img src="assets/images/inventory-request/search.svg" alt="" width="16" height="16" />
-        <input type="text" [(ngModel)]="searchQuery" (keyup.enter)="onSearchChange()" placeholder="Search" />
+        <input type="text" [(ngModel)]="searchQuery" (keyup.enter)="onSearchChange()" [placeholder]="'web.inventory.common.lblSearch' | translate" />
       </label>
       <button type="button" class="sr-column-btn">
         <img src="assets/images/inventory-detail/filter.svg" alt="" width="16" height="16" />
-        Column
+        {{ 'web.inventory.common.lblColumn' | translate }}
       </button>
     </div>
 
     <div class="sr-table">
       <div class="sr-table__head">
-        <div class="sr-col sr-col--id">ID</div>
-        <div class="sr-col sr-col--name">Store Name</div>
-        <div class="sr-col sr-col--desc">Description</div>
-        <div class="sr-col sr-col--loc">Location</div>
-        <div class="sr-col sr-col--keeper">Storekeeper</div>
-        <div class="sr-col sr-col--approval">Approval</div>
-        <div class="sr-col sr-col--gate">Gate Pass</div>
-        <div class="sr-col sr-col--actions">Actions</div>
+        <div class="sr-col sr-col--id">{{ 'web.inventory.common.lblId' | translate }}</div>
+        <div class="sr-col sr-col--name">{{ 'web.inventory.storerooms.colStoreName' | translate }}</div>
+        <div class="sr-col sr-col--desc">{{ 'web.inventory.common.lblDescription' | translate }}</div>
+        <div class="sr-col sr-col--loc">{{ 'web.inventory.storerooms.colLocation' | translate }}</div>
+        <div class="sr-col sr-col--keeper">{{ 'web.inventory.storerooms.colStorekeeper' | translate }}</div>
+        <div class="sr-col sr-col--approval">{{ 'web.inventory.storerooms.colApproval' | translate }}</div>
+        <div class="sr-col sr-col--gate">{{ 'web.inventory.storerooms.colGatePass' | translate }}</div>
+        <div class="sr-col sr-col--actions">{{ 'web.inventory.common.lblActions' | translate }}</div>
       </div>
 
       <div
@@ -84,7 +84,7 @@
 
     <div class="sr-foot">
       <div class="sr-foot__meta">
-        <span class="sr-foot__label">Show</span>
+        <span class="sr-foot__label">{{ 'web.inventory.common.lblShow' | translate }}</span>
         <div class="sr-foot__size">
           <select [(ngModel)]="pageSize" (ngModelChange)="onPageSizeChange()">
             <option [ngValue]="10">10</option>
@@ -93,10 +93,10 @@
           </select>
           <img src="assets/images/inventory-request/chevron.svg" alt="" width="14" height="14" />
         </div>
-        <span>Showing {{ startRecord }} to {{ endRecord }} of {{ totalRecords }} records</span>
+        <span>{{ 'web.inventory.common.lblShowing' | translate }} {{ startRecord }} {{ 'web.inventory.common.lblTo' | translate }} {{ endRecord }} {{ 'web.inventory.common.lblOf' | translate }} {{ totalRecords }} {{ 'web.inventory.common.lblRecords' | translate }}</span>
       </div>
       <div class="sr-foot__nav">
-        <span>Page {{ displayPage }} of {{ totalPages }}</span>
+        <span>{{ 'web.inventory.common.lblPage' | translate }} {{ displayPage }} {{ 'web.inventory.common.lblOf' | translate }} {{ totalPages }}</span>
       </div>
     </div>
   </section>

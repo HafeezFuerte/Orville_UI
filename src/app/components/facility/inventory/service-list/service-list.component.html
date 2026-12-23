@@ -2,14 +2,14 @@
 <div class="sv-list">
   <div class="sv-list__header">
     <div class="sv-list__titles">
-      <h1>Services</h1>
+      <h1>{{ 'web.inventory.services.lblTitle' | translate }}</h1>
       <p class="sv-list__subtitle">
-        Manage contractor services to enhance operational efficiency
+        {{ 'web.inventory.services.lblSubtitle' | translate }}
       </p>
     </div>
     <button type="button" class="sv-btn sv-btn--primary" (click)="createService()">
       <img src="assets/images/inventory-request/plus.svg" alt="" width="16" height="16" />
-      Add Service
+      {{ 'web.inventory.services.lblAdd' | translate }}
     </button>
   </div>
 
@@ -17,25 +17,25 @@
     <div class="sv-toolbar">
       <label class="sv-search">
         <img src="assets/images/inventory-request/search.svg" alt="" width="16" height="16" />
-        <input type="text" [(ngModel)]="searchQuery" (keyup.enter)="onSearchChange()" placeholder="Search services" />
+        <input type="text" [(ngModel)]="searchQuery" (keyup.enter)="onSearchChange()" [placeholder]="'web.inventory.services.phSearch' | translate" />
       </label>
       <div class="sv-toolbar__right">
         <button type="button" class="sv-column-btn">
           <img src="assets/images/work-orders/columns.svg" alt="" width="16" height="16" />
-          Column
+          {{ 'web.inventory.common.lblColumn' | translate }}
         </button>
       </div>
     </div>
 
     <div class="sv-table">
       <div class="sv-table__head">
-        <div class="sv-col sv-col--id">ID</div>
-        <div class="sv-col sv-col--name">Name</div>
-        <div class="sv-col sv-col--desc">Description</div>
-        <div class="sv-col sv-col--duration">Duration (Hr)</div>
-        <div class="sv-col sv-col--pay">Payment Type</div>
-        <div class="sv-col sv-col--status">Status</div>
-        <div class="sv-col sv-col--actions">Actions</div>
+        <div class="sv-col sv-col--id">{{ 'web.inventory.common.lblId' | translate }}</div>
+        <div class="sv-col sv-col--name">{{ 'web.inventory.common.lblName' | translate }}</div>
+        <div class="sv-col sv-col--desc">{{ 'web.inventory.common.lblDescription' | translate }}</div>
+        <div class="sv-col sv-col--duration">{{ 'web.inventory.services.colDurationHr' | translate }}</div>
+        <div class="sv-col sv-col--pay">{{ 'web.inventory.services.colPaymentType' | translate }}</div>
+        <div class="sv-col sv-col--status">{{ 'web.inventory.common.lblStatus' | translate }}</div>
+        <div class="sv-col sv-col--actions">{{ 'web.inventory.common.lblActions' | translate }}</div>
       </div>
 
       <div
@@ -78,7 +78,7 @@
 
     <div class="sv-foot">
       <div class="sv-foot__meta">
-        <span class="sv-foot__label">Show</span>
+        <span class="sv-foot__label">{{ 'web.inventory.common.lblShow' | translate }}</span>
         <div class="sv-foot__size">
           <select [(ngModel)]="pageSize" (ngModelChange)="onPageSizeChange()">
             <option [ngValue]="10">10</option>
@@ -87,10 +87,10 @@
           </select>
           <img src="assets/images/inventory-request/chevron.svg" alt="" width="14" height="14" />
         </div>
-        <span>Showing {{ startRecord }} to {{ endRecord }} of {{ totalRecords | number }} records</span>
+        <span>{{ 'web.inventory.common.lblShowing' | translate }} {{ startRecord }} {{ 'web.inventory.common.lblTo' | translate }} {{ endRecord }} {{ 'web.inventory.common.lblOf' | translate }} {{ totalRecords | number }} {{ 'web.inventory.common.lblRecords' | translate }}</span>
       </div>
       <div class="sv-foot__nav">
-        <span>Page {{ pageIndex + 1 }} of {{ totalPages }}</span>
+        <span>{{ 'web.inventory.common.lblPage' | translate }} {{ pageIndex + 1 }} {{ 'web.inventory.common.lblOf' | translate }} {{ totalPages }}</span>
         <button type="button" class="sv-page-btn" [disabled]="pageIndex === 0" (click)="prevPage()" aria-label="Previous page">‹</button>
         <button type="button" class="sv-page-btn sv-page-btn--active" aria-current="page">{{ pageIndex + 1 }}</button>
         <button type="button" class="sv-page-btn" [disabled]="pageIndex + 1 >= totalPages" (click)="nextPage()" aria-label="Next page">›</button>

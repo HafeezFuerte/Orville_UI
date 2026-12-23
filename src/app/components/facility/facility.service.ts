@@ -52,4 +52,32 @@ export class FacilityService {
      savePreventiveMaintenence(payload: any): Observable<any> { 
       return this.http.post(environment.apiurl+'api/Application/save_update_preventive_maintenance', payload, { headers: this.commonservice.updateHeaders() });
      }
+
+   private postInventory(url: string, payload: any): Observable<any> {
+      let headers = this.commonservice.updateHeaders();
+      if (payload instanceof FormData) {
+         headers = headers.delete('Content-Type').set('Accept', '*/*');
+      }
+      return this.http.post(url, payload, { headers });
+   }
+
+   saveInventoryItemType(payload: FormData): Observable<any> {
+      return this.postInventory(environment.apiurl + 'api/Inventory/save_update_item_types', payload);
+   }
+
+   saveInventoryStoreRoom(payload: any): Observable<any> {
+      return this.postInventory(environment.apiurl + 'api/Inventory/save_update_store_room', payload);
+   }
+
+   saveInventoryToolType(payload: FormData): Observable<any> {
+      return this.postInventory(environment.apiurl + 'api/Inventory/save_update_tool_types', payload);
+   }
+
+   saveInventoryTool(payload: FormData): Observable<any> {
+      return this.postInventory(environment.apiurl + 'api/Inventory/save_update_tools', payload);
+   }
+
+   saveInventoryService(payload: any): Observable<any> {
+      return this.postInventory(environment.apiurl + 'api/Inventory/save_update_services', payload);
+   }
 }

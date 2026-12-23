@@ -2,9 +2,9 @@
 <div class="ttx-list">
   <div class="ttx-list__header">
     <div class="ttx-list__titles">
-      <h1>Tool Transactions</h1>
+      <h1>{{ 'web.inventory.toolTransactions.lblTitle' | translate }}</h1>
       <p class="ttx-list__subtitle">
-        Record and manage all movements and usage logs for tools
+        {{ 'web.inventory.toolTransactions.lblSubtitle' | translate }}
       </p>
     </div>
   </div>
@@ -13,36 +13,36 @@
     <div class="ttx-toolbar">
       <label class="ttx-search">
         <img src="assets/images/inventory-request/search.svg" alt="" width="16" height="16" />
-        <input type="text" [(ngModel)]="searchQuery" placeholder="Search transactions" />
+        <input type="text" [(ngModel)]="searchQuery" [placeholder]="'web.inventory.toolTransactions.phSearch' | translate" />
       </label>
       <div class="ttx-toolbar__right">
         <div class="ttx-filter-select">
           <select [(ngModel)]="typeFilter">
-            <option *ngFor="let opt of typeOptions" [ngValue]="opt">{{ opt }}</option>
+            <option *ngFor="let opt of typeOptions" [ngValue]="opt">{{ getTypeLabelKey(opt) | translate }}</option>
           </select>
           <img src="assets/images/inventory-request/chevron.svg" alt="" width="14" height="14" />
         </div>
         <button type="button" class="ttx-column-btn">
           <img src="assets/images/inventory-detail/filter.svg" alt="" width="16" height="16" />
-          Filter
+          {{ 'web.inventory.common.lblFilter' | translate }}
         </button>
         <button type="button" class="ttx-column-btn">
           <img src="assets/images/work-orders/columns.svg" alt="" width="16" height="16" />
-          Column
+          {{ 'web.inventory.common.lblColumn' | translate }}
         </button>
       </div>
     </div>
 
     <div class="ttx-table">
       <div class="ttx-table__head">
-        <div class="ttx-col ttx-col--id">ID</div>
-        <div class="ttx-col ttx-col--tool">Tool</div>
-        <div class="ttx-col ttx-col--room">Storeroom</div>
-        <div class="ttx-col ttx-col--qty">Quantity</div>
-        <div class="ttx-col ttx-col--rem">Remaining Qty</div>
-        <div class="ttx-col ttx-col--issued">Issued To</div>
-        <div class="ttx-col ttx-col--type">Type</div>
-        <div class="ttx-col ttx-col--time">Transaction Time</div>
+        <div class="ttx-col ttx-col--id">{{ 'web.inventory.common.lblId' | translate }}</div>
+        <div class="ttx-col ttx-col--tool">{{ 'web.inventory.toolTransactions.colTool' | translate }}</div>
+        <div class="ttx-col ttx-col--room">{{ 'web.inventory.toolTransactions.colStoreroom' | translate }}</div>
+        <div class="ttx-col ttx-col--qty">{{ 'web.inventory.toolTransactions.colQuantity' | translate }}</div>
+        <div class="ttx-col ttx-col--rem">{{ 'web.inventory.toolTransactions.colRemainingQty' | translate }}</div>
+        <div class="ttx-col ttx-col--issued">{{ 'web.inventory.toolTransactions.colIssuedTo' | translate }}</div>
+        <div class="ttx-col ttx-col--type">{{ 'web.inventory.toolTransactions.colType' | translate }}</div>
+        <div class="ttx-col ttx-col--time">{{ 'web.inventory.toolTransactions.colTransactionTime' | translate }}</div>
       </div>
 
       <div class="ttx-table__row" *ngFor="let row of filteredRows">
@@ -63,7 +63,7 @@
 
     <div class="ttx-foot">
       <div class="ttx-foot__meta">
-        <span class="ttx-foot__label">Show</span>
+        <span class="ttx-foot__label">{{ 'web.inventory.common.lblShow' | translate }}</span>
         <div class="ttx-foot__size">
           <select [(ngModel)]="pageSize">
             <option [ngValue]="10">10</option>
@@ -72,10 +72,10 @@
           </select>
           <img src="assets/images/inventory-request/chevron.svg" alt="" width="14" height="14" />
         </div>
-        <span>Showing {{ startRecord }} to {{ endRecord }} of {{ demoTotalRecords | number }} records</span>
+        <span>{{ 'web.inventory.common.lblShowing' | translate }} {{ startRecord }} {{ 'web.inventory.common.lblTo' | translate }} {{ endRecord }} {{ 'web.inventory.common.lblOf' | translate }} {{ demoTotalRecords | number }} {{ 'web.inventory.common.lblRecords' | translate }}</span>
       </div>
       <div class="ttx-foot__nav">
-        <span>Page 1 of {{ demoTotalPages }}</span>
+        <span>{{ 'web.inventory.common.lblPage' | translate }} 1 {{ 'web.inventory.common.lblOf' | translate }} {{ demoTotalPages }}</span>
         <button type="button" class="ttx-page-btn" disabled aria-label="Previous page">‹</button>
         <button type="button" class="ttx-page-btn ttx-page-btn--active" aria-current="page">1</button>
         <button type="button" class="ttx-page-btn" aria-label="Next page">›</button>

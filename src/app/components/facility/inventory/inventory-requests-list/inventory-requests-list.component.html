@@ -2,21 +2,21 @@
 <div class="ir-list">
   <div class="ir-list__header">
     <div class="ir-list__titles">
-      <h1>Inventory Requests</h1>
+      <h1>{{ 'web.inventory.requests.lblTitle' | translate }}</h1>
       <p class="ir-list__crumb">
-        <span>Inventory</span>
+        <span>{{ 'web.inventory.common.lblInventory' | translate }}</span>
         <span class="ir-list__sep">/</span>
-        <strong>Inventory Requests</strong>
+        <strong>{{ 'web.inventory.requests.lblTitle' | translate }}</strong>
       </p>
     </div>
     <div class="ir-list__actions">
       <button type="button" class="ir-btn">
         <img src="assets/images/inventory-request/export.svg" alt="" width="16" height="16" />
-        Export
+        {{ 'web.inventory.requests.lblExport' | translate }}
       </button>
       <button type="button" class="ir-btn ir-btn--primary" (click)="createRequest()">
         <img src="assets/images/inventory-request/plus.svg" alt="" width="16" height="16" />
-        New Inventory Request
+        {{ 'web.inventory.requests.lblNewBtn' | translate }}
       </button>
     </div>
   </div>
@@ -24,13 +24,13 @@
   <div class="ir-list__kpis">
     <article class="ir-kpi" *ngFor="let kpi of kpis">
       <div class="ir-kpi__top">
-        <span>{{ kpi.label }}</span>
+        <span>{{ kpi.label | translate }}</span>
         <span class="ir-kpi__chip">
           <img [src]="kpi.icon" alt="" width="20" height="20" />
         </span>
       </div>
       <strong>{{ kpi.value }}</strong>
-      <p>{{ kpi.hint }}</p>
+      <p>{{ kpi.hint | translate }}</p>
     </article>
   </div>
 
@@ -51,18 +51,18 @@
     <div class="ir-filters">
       <label class="ir-search">
         <img src="assets/images/inventory-request/search.svg" alt="" width="16" height="16" />
-        <input type="text" [(ngModel)]="searchQuery" placeholder="Search request, item or work order" />
+        <input type="text" [(ngModel)]="searchQuery" [placeholder]="'web.inventory.requests.phSearch' | translate" />
       </label>
       <button type="button" class="ir-filter">
-        All storerooms
+        {{ 'web.inventory.requests.lblAllStorerooms' | translate }}
         <img src="assets/images/inventory-request/chevron.svg" alt="" width="14" height="14" />
       </button>
       <button type="button" class="ir-filter">
-        All sites
+        {{ 'web.inventory.requests.lblAllSites' | translate }}
         <img src="assets/images/inventory-request/chevron.svg" alt="" width="14" height="14" />
       </button>
       <button type="button" class="ir-filter">
-        Requested by
+        {{ 'web.inventory.requests.lblRequestedBy' | translate }}
         <img src="assets/images/inventory-request/chevron.svg" alt="" width="14" height="14" />
       </button>
       <button type="button" class="ir-filter">
@@ -85,14 +85,14 @@
             (change)="toggleAll($any($event.target).checked)"
             aria-label="Select all" />
         </div>
-        <div class="ir-col ir-col--id">Request ID</div>
-        <div class="ir-col ir-col--name">Name</div>
-        <div class="ir-col ir-col--wo">Work order</div>
-        <div class="ir-col ir-col--store">Storeroom</div>
-        <div class="ir-col ir-col--by">Requested by</div>
-        <div class="ir-col ir-col--dates">Requested / needed</div>
-        <div class="ir-col ir-col--items">Items</div>
-        <div class="ir-col ir-col--status">Status</div>
+        <div class="ir-col ir-col--id">{{ 'web.inventory.requests.colRequestId' | translate }}</div>
+        <div class="ir-col ir-col--name">{{ 'web.inventory.common.lblName' | translate }}</div>
+        <div class="ir-col ir-col--wo">{{ 'web.inventory.requests.colWorkOrder' | translate }}</div>
+        <div class="ir-col ir-col--store">{{ 'web.inventory.requests.colStoreroom' | translate }}</div>
+        <div class="ir-col ir-col--by">{{ 'web.inventory.requests.colRequestedBy' | translate }}</div>
+        <div class="ir-col ir-col--dates">{{ 'web.inventory.requests.colRequestedNeeded' | translate }}</div>
+        <div class="ir-col ir-col--items">{{ 'web.inventory.requests.colItems' | translate }}</div>
+        <div class="ir-col ir-col--status">{{ 'web.inventory.common.lblStatus' | translate }}</div>
         <div class="ir-col ir-col--menu"></div>
       </div>
 

@@ -9,7 +9,7 @@ import { ToastrService } from 'ngx-toastr';
 
 import { AttachmentsComponent } from '../../../child-tables/attachments/attachments.component';
 import { NotesComponent } from '../../../child-tables/notes/notes.component'; 
-import { TranslateService } from '@ngx-translate/core';
+import { TranslateModule, TranslateService } from '@ngx-translate/core';
 export type IrStatusVariant = 'awaiting-fm' | 'awaiting-pm' | 'ready';
 
 interface StatusOption {
@@ -40,7 +40,7 @@ interface ActivityRow {
 @Component({
   selector: 'app-inventory-request-detail',
   standalone: true,
-  imports: [CommonModule,AttachmentsComponent,NotesComponent, FormsModule, RouterModule],
+  imports: [CommonModule,AttachmentsComponent,NotesComponent, FormsModule, RouterModule, TranslateModule],
   templateUrl: './inventory-request-detail.component.html',
   styleUrl: './inventory-request-detail.component.scss'
 })

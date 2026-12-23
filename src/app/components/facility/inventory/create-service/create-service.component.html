@@ -6,13 +6,13 @@
         <img src="assets/images/inventory-request/arrow-left.svg" alt="" width="18" height="18" />
       </button>
       <div class="sv-form__titles">
-        <h1 class="sv-form__title">Create Service</h1>
-        <p class="sv-form__crumb">Inventory / Services / <span>New Service</span></p>
+        <h1 class="sv-form__title">{{ 'web.inventory.services.lblCreateTitle' | translate }}</h1>
+        <p class="sv-form__crumb">{{ 'web.inventory.common.lblInventory' | translate }} / {{ 'web.inventory.services.lblTitle' | translate }} / <span>{{ 'web.inventory.services.lblNewCrumb' | translate }}</span></p>
       </div>
     </div>
     <div class="sv-form__header-actions">
-      <button type="button" class="sv-btn" (click)="goBack()">Cancel</button>
-      <button type="button" class="sv-btn sv-btn--primary" (click)="save()">Save Service</button>
+      <button type="button" class="sv-btn" (click)="goBack()">{{ 'web.inventory.common.lblCancel' | translate }}</button>
+      <button type="button" class="sv-btn sv-btn--primary" (click)="save()">{{ 'web.inventory.services.lblSaveBtn' | translate }}</button>
     </div>
   </div>
 
@@ -20,25 +20,25 @@
     <div class="sv-form__main">
       <section class="sv-card">
         <div class="sv-card__head">
-          <h2 class="sv-card__title">Service Information</h2>
+          <h2 class="sv-card__title">{{ 'web.inventory.services.lblInfo' | translate }}</h2>
         </div>
         <div class="sv-card__body">
           <label class="sv-field">
-            <span class="sv-label">Name <em>*</em></span>
-            <input class="sv-input" type="text" [(ngModel)]="name" name="name" placeholder="Enter your text here" />
+            <span class="sv-label">{{ 'web.inventory.common.lblName' | translate }} <em>*</em></span>
+            <input class="sv-input" type="text" [(ngModel)]="name" name="name" [placeholder]="'web.inventory.common.phEnterText' | translate" />
           </label>
           <label class="sv-field">
-            <span class="sv-label">Description</span>
+            <span class="sv-label">{{ 'web.inventory.common.lblDescription' | translate }}</span>
             <textarea
               class="sv-input sv-input--area"
               rows="3"
               [(ngModel)]="description"
               name="description"
-              placeholder="Type your description here"></textarea>
+              [placeholder]="'web.inventory.common.phDescription' | translate"></textarea>
           </label>
           <div class="sv-field-row">
             <label class="sv-field">
-              <span class="sv-label">Duration (Hr) <em>*</em></span>
+              <span class="sv-label">{{ 'web.inventory.services.lblDurationHr' | translate }} <em>*</em></span>
               <input
                 class="sv-input"
                 type="number"
@@ -46,42 +46,42 @@
                 step="1"
                 [(ngModel)]="durationHr"
                 name="durationHr"
-                placeholder="Input numerical value" />
+                [placeholder]="'web.inventory.common.phNumericValue' | translate" />
             </label>
             <label class="sv-field">
-              <span class="sv-label">Payment Type <em>*</em></span>
+              <span class="sv-label">{{ 'web.inventory.services.lblPaymentType' | translate }} <em>*</em></span>
               <ng-select
                 class="sv-select"
                 [items]="paymentTypeOptions"
                 [(ngModel)]="paymentType"
                 name="paymentType"
-                placeholder="Select an option"
+                [placeholder]="'web.inventory.common.phSelectOption' | translate"
                 appendTo="body">
               </ng-select>
             </label>
           </div>
           <div class="sv-field-row">
             <label class="sv-field">
-              <span class="sv-label">Buying Price</span>
+              <span class="sv-label">{{ 'web.inventory.common.lblBuyingPrice' | translate }}</span>
               <div class="sv-input-suffix">
                 <input
                   class="sv-input"
                   type="text"
                   [(ngModel)]="buyingPrice"
                   name="buyingPrice"
-                  placeholder="Enter Amount (AED)" />
+                  [placeholder]="'web.inventory.common.phEnterAmount' | translate" />
                 <span class="sv-input-suffix__tag">AED</span>
               </div>
             </label>
             <label class="sv-field">
-              <span class="sv-label">Selling Price <em>*</em></span>
+              <span class="sv-label">{{ 'web.inventory.common.lblSellingPrice' | translate }} <em>*</em></span>
               <div class="sv-input-suffix">
                 <input
                   class="sv-input"
                   type="text"
                   [(ngModel)]="sellingPrice"
                   name="sellingPrice"
-                  placeholder="Enter Amount (AED)" />
+                  [placeholder]="'web.inventory.common.phEnterAmount' | translate" />
                 <span class="sv-input-suffix__tag">AED</span>
               </div>
             </label>
@@ -92,7 +92,7 @@
   </div>
 
   <div class="sv-form__footer">
-    <button type="button" class="sv-btn" (click)="goBack()">Cancel</button>
-    <button type="button" class="sv-btn sv-btn--primary" (click)="save()">Save Service</button>
+    <button type="button" class="sv-btn" (click)="goBack()">{{ 'web.inventory.common.lblCancel' | translate }}</button>
+    <button type="button" class="sv-btn sv-btn--primary" (click)="save()">{{ 'web.inventory.services.lblSaveBtn' | translate }}</button>
   </div>
 </div>

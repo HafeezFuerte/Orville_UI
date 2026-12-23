@@ -2,6 +2,7 @@ import { Component } from '@angular/core';
 import { CommonModule } from '@angular/common';
 import { FormsModule } from '@angular/forms';
 import { RouterModule } from '@angular/router';
+import { TranslateModule } from '@ngx-translate/core';
 
 interface ItemTxRow {
   id: string;
@@ -17,7 +18,7 @@ interface ItemTxRow {
 @Component({
   selector: 'app-item-transaction-list',
   standalone: true,
-  imports: [CommonModule, FormsModule, RouterModule],
+  imports: [CommonModule, FormsModule, RouterModule, TranslateModule],
   templateUrl: './item-transaction-list.component.html',
   styleUrl: './item-transaction-list.component.scss'
 })
@@ -26,6 +27,17 @@ export class ItemTransactionListComponent {
   pageSize = 50;
   movementFilter = 'Stock Movement';
   movementOptions = ['Stock Movement', 'Issue', 'Return', 'Addition', 'Adjustment'];
+
+  getMovementLabelKey(opt: string): string {
+    const map: Record<string, string> = {
+      'Stock Movement': 'web.inventory.itemTransactions.optStockMovement',
+      'Issue': 'web.inventory.itemTransactions.optIssue',
+      'Return': 'web.inventory.itemTransactions.optReturn',
+      'Addition': 'web.inventory.itemTransactions.optAddition',
+      'Adjustment': 'web.inventory.itemTransactions.optAdjustment'
+    };
+    return map[opt] || opt;
+  }
 
   readonly demoTotalRecords = 6291;
   readonly demoTotalPages = 126;

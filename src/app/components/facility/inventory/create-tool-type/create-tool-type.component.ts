@@ -3,14 +3,16 @@ import { CommonModule } from '@angular/common';
 import { FormsModule } from '@angular/forms';
 import { ActivatedRoute, Router, RouterModule } from '@angular/router';
 import { NgSelectModule } from '@ng-select/ng-select';
+import { TranslateModule, TranslateService } from '@ngx-translate/core';
 import { ToastrService } from 'ngx-toastr';
 import { Common_TabsService } from '../../../portfolio/services/common_tabs.service';
+import { FacilityService } from '../../facility.service';
 import { CommonService } from '../../../../services/common.service';
 
 @Component({
   selector: 'app-create-tool-type',
   standalone: true,
-  imports: [CommonModule, FormsModule, RouterModule, NgSelectModule],
+  imports: [CommonModule, FormsModule, RouterModule, NgSelectModule, TranslateModule],
   templateUrl: './create-tool-type.component.html',
   styleUrl: './create-tool-type.component.scss'
 })
@@ -18,8 +20,10 @@ export class CreateToolTypeComponent implements OnInit {
   private router = inject(Router);
   private route = inject(ActivatedRoute);
   private commonTabsService = inject(Common_TabsService);
+  private facilityService = inject(FacilityService);
   private commonService = inject(CommonService);
   private toastr = inject(ToastrService);
+  private translate = inject(TranslateService);
 
   editCode = '';
   name = '';
@@ -133,7 +137,7 @@ export class CreateToolTypeComponent implements OnInit {
 
   save(): void {
     if (!this.name.trim()) {
-      this.toastr.error('Tool Name is required', 'Validation');
+      this.toastr.error(this.translate.instant('web.inventory.toolTypes.msgNameRequired'));
       return;
     }
     if (this.saving) return;
@@ -164,17 +168,18 @@ export class CreateToolTypeComponent implements OnInit {
     }
 
     this.saving = true;
-    this.commonTabsService.saveInventoryToolType(formData).subscribe({
+    this.facilityService.saveInventoryToolType(formData).subscribe({
       next: (res: any) => {
         this.saving = false;
         if (res?.statusCode == 200 || res?.statusCode === '200') {
           this.toastr.success(
-            this.editCode ? 'Tool type updated successfully' : 'Tool type created successfully',
-            'Success'
+            this.translate.instant(
+              this.editCode ? 'web.inventory.toolTypes.msgUpdated' : 'web.inventory.toolTypes.msgCreated'
+            )
           );
           void this.router.navigate(['/facility/inventory/tool-types']);
         } else {
-          this.toastr.error(res?.message || 'Failed to save tool type', 'Error');
+          this.toastr.error(res?.message || this.translate.instant('web.inventory.toolTypes.msgSaveFailed'));
         }
       },
       error: () => {

@@ -2,6 +2,7 @@ import { CommonModule } from '@angular/common';
 import { Component, OnInit, inject } from '@angular/core';
 import { FormsModule } from '@angular/forms';
 import { ActivatedRoute, Router, RouterModule } from '@angular/router';
+import { TranslateModule, TranslateService } from '@ngx-translate/core';
 import { ToastrService } from 'ngx-toastr';
 import { Common_TabsService } from '../../../portfolio/services/common_tabs.service';
 
@@ -34,7 +35,7 @@ interface Pager {
 @Component({
   selector: 'app-tool-type-detail',
   standalone: true,
-  imports: [CommonModule, FormsModule, RouterModule],
+  imports: [CommonModule, FormsModule, RouterModule, TranslateModule],
   templateUrl: './tool-type-detail.component.html',
   styleUrl: './tool-type-detail.component.scss'
 })
@@ -43,6 +44,7 @@ export class ToolTypeDetailComponent implements OnInit {
   private route = inject(ActivatedRoute);
   private commonTabsService = inject(Common_TabsService);
   private toastr = inject(ToastrService);
+  private translate = inject(TranslateService);
 
   activeTab: DetailTab = 'summary';
   notesTab: NotesTab = 'notes';
