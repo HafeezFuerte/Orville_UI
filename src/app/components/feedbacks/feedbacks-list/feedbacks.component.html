@@ -68,62 +68,64 @@
     </div>
 
     <div class="px-5 pb-5 pt-5">
-      <app-shared-table
-        [columns]="visibleColumns"
-        [data]="pagedRows"
-        [hasActions]="false"
-        [emptyMessage]="'No feedbacks found'"
-        [totalRecords]="totalRecords"
-        [pageSize]="pageSize"
-        [pageIndex]="pageNo"
-        [pageSizeOptions]="pageSizeOptions"
-        (pageChange)="onSharedTablePageChange($event)">
+      <app-shared-table [columns]="visibleColumns" [data]="allRows" [loading]="false"
+      [totalRecords]="totalRecords" [pageSizeOptions]="pageSizeOptions" [pageSize]="pageSize" [pageIndex]="pageNo"
+      (pageChange)="onSharedTablePageChange($event)"   [hasActions]="false" [showPaginator]="false">
         <ng-template #colTemplate let-row="row" let-col="col">
           <ng-container [ngSwitch]="col.key">
-            <ng-container *ngSwitchCase="'id'">
-              <a href="javascript:void(0)" class="ov-link font-semibold" (click)="$event.preventDefault(); viewFeedback(row)">
-                {{ row.id }}
-              </a>
-            </ng-container>
-            <ng-container *ngSwitchCase="'propertyUnit'">
-              <span class="fb-ellipsis" [title]="row.propertyUnit">{{ row.propertyUnit }}</span>
-            </ng-container>
-            <ng-container *ngSwitchCase="'response'">
-              <span *ngIf="row.response; else noResponse" [class]="responseClass(row.response)">
+            <a *ngSwitchCase="'code'" class="ov-link" href="javascript:void(0)"
+              >{{ row.code }}</a>
+            <a *ngSwitchCase="'title'"    class="ov-link" href="javascript:void(0)">{{ row.title }}</a>
+            <ng-container *ngSwitchCase="'rating'">
+              <span *ngIf="row.rating; else noResponse" [class]="responseClass(row.rating)">
                 <span class="fb-response__dot" aria-hidden="true"></span>
-                {{ row.response }}
+                {{ row.rating }}
               </span>
               <ng-template #noResponse>
                 <span class="text-textmuted">—</span>
               </ng-template>
-            </ng-container>
-            <ng-container *ngSwitchCase="'comment'">
-              <span class="fb-ellipsis" [title]="row.comment">{{ row.comment }}</span>
-            </ng-container>
-            <ng-container *ngSwitchCase="'action'">
-              <div class="relative inline-flex" (click)="$event.stopPropagation()">
-                <button
-                  type="button"
-                  class="ov-icon-btn ov-icon-btn--bare"
-                  (click)="toggleActionMenu(row.id, $event)"
-                  aria-label="Actions">
-                  <img src="assets/images/common/dots-vertical.svg" alt="" width="16" height="16" />
-                </button>
-                <div
-                  *ngIf="openActionId === row.id"
-                  class="absolute end-0 z-30 mt-1 min-w-[120px] rounded-lg border border-defaultborder bg-white py-1 shadow-lg dark:bg-bodybg">
-                  <button
-                    type="button"
-                    class="block w-full border-0 bg-transparent px-3 py-2 text-start text-[13px] text-defaulttextcolor hover:bg-light"
-                    (click)="viewFeedback(row)">
-                    View
-                  </button>
-                </div>
-              </div>
-            </ng-container>
+            </ng-container> 
+            <span *ngSwitchCase="'source_nm'" class="tk-chip tk-chip--soft">
+              {{ row.source_nm }}
+            </span>  
+             <span *ngSwitchCase="'site'" class="tk-chip tk-chip--soft">
+              <span class="fb-ellipsis" [title]="row.site">{{ row.site }}</span>
+            </span> 
+            <div *ngSwitchCase="'message'" class="tk-details" [attr.title]="row.message">
+              {{ row.message }}
+            </div> 
+            <span *ngSwitchDefault>{{ row[col.key] }}</span>
           </ng-container>
         </ng-template>
       </app-shared-table>
+    </div>
+    <div class="ov-page">
+      <div class="ov-page__meta">
+        <span class="ov-page__label">{{ 'web.common.show' | translate }}</span>
+        <div class="ov-page__size">
+          <select [(ngModel)]="pageSize" (change)="onPageSizeChange($event)">
+            <option *ngFor="let size of pageSizeOptions" [ngValue]="size">{{ size }}</option>
+          </select>
+          <img src="assets/images/common/chevron-down.svg" alt="" width="14" height="14" />
+        </div>
+        <span>{{ 'web.common.showing' | translate }} {{ startRecord }} {{ 'web.common.to' | translate }} {{ endRecord }} {{ 'web.common.of' | translate }} {{ totalRecords }} {{ 'web.common.records' | translate }}</span>
+      </div>
+      <div class="ov-page__nav">
+        <span class="ov-page__label">{{ 'web.common.page' | translate }} {{ displayPage }} {{ 'web.common.of' | translate }} {{ totalPages || 1 }}</span>
+        <div class="ov-page__btns">
+          <button type="button" class="ov-page__btn" (click)="previousPage()" [disabled]="displayPage <= 1" aria-label="Previous page">
+            <img src="assets/images/common/chevron-down.svg" alt="" width="14" height="14" class="ov-page__chevron ov-page__chevron--prev" />
+          </button>
+          <ng-container *ngFor="let item of pagerItems">
+            <span *ngIf="item === '...'" class="ov-page__ellipsis">...</span>
+            <button *ngIf="item !== '...'" type="button" class="ov-page__btn"
+              [class.is-active]="item === displayPage" (click)="goToPage(+item)">{{ item }}</button>
+          </ng-container>
+          <button type="button" class="ov-page__btn" (click)="nextPage()" [disabled]="displayPage >= totalPages" aria-label="Next page">
+            <img src="assets/images/common/chevron-down.svg" alt="" width="14" height="14" class="ov-page__chevron ov-page__chevron--next" />
+          </button>
+        </div>
+      </div>
     </div>
   </div>
 </div>

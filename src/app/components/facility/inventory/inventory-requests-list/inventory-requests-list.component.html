@@ -51,24 +51,52 @@
     <div class="ir-filters">
       <label class="ir-search">
         <img src="assets/images/inventory-request/search.svg" alt="" width="16" height="16" />
-        <input type="text" [(ngModel)]="searchQuery" [placeholder]="'web.inventory.requests.phSearch' | translate" />
+        <input type="text" [(ngModel)]="searchQuery" (input)="onSearch()" [placeholder]="'web.inventory.requests.phSearch' | translate" />
+        
       </label>
-      <button type="button" class="ir-filter">
-        {{ 'web.inventory.requests.lblAllStorerooms' | translate }}
-        <img src="assets/images/inventory-request/chevron.svg" alt="" width="14" height="14" />
-      </button>
-      <button type="button" class="ir-filter">
-        {{ 'web.inventory.requests.lblAllSites' | translate }}
-        <img src="assets/images/inventory-request/chevron.svg" alt="" width="14" height="14" />
-      </button>
-      <button type="button" class="ir-filter">
-        {{ 'web.inventory.requests.lblRequestedBy' | translate }}
-        <img src="assets/images/inventory-request/chevron.svg" alt="" width="14" height="14" />
-      </button>
-      <button type="button" class="ir-filter">
-        Nov 2026
-        <img src="assets/images/inventory-request/chevron.svg" alt="" width="14" height="14" />
-      </button>
+      <ng-container *ngTemplateOutlet="commonDropdown; context: {
+              title: 'All storerooms',
+              items: masters.store_rooms,
+              column: 'P.store_code'
+            }">
+      </ng-container>
+      <ng-container *ngTemplateOutlet="commonDropdown; context: {
+        title: 'All sites',
+        items: masters.properties,
+        column: 'w.property_code'
+      }">
+      </ng-container>
+      <ng-container *ngTemplateOutlet="commonDropdown; context: {
+        title: ' Requested by',
+        items: masters.requested_by,
+        column: 'P.requested_by'
+      }">
+      </ng-container>
+      <ng-container *ngTemplateOutlet="commonDropdown; context: {
+        title: 'Year',
+        items: masters.year,
+        column: &quot;FORMAT(P.created_date, 'MMM yyyy')&quot;
+      }">
+      </ng-container>
+      
+      <ng-template #commonDropdown let-title="title" let-items="items" let-column="column">
+        <div class="wo-v3-plans__ir" (click)="$event.stopPropagation()">
+      
+          <button type="button" class="ir-filter" (click)="activeMenu = activeMenu === title ? '' : title">
+            {{ title }}
+            <img src="assets/images/work-order-detail/v3/chevron-down.svg" alt="" width="14" height="14" />
+          </button>
+      
+          <div class="wo-v3-plans__ir-menu" *ngIf="activeMenu === title">
+            <button type="button" *ngFor="let item of items" (click)="searchData(item.code, column); activeMenu = ''">
+              {{ item.name || item.code }}
+            </button>
+          </div>
+      
+        </div>
+      </ng-template>
+
+     
       <button type="button" class="ir-more-filters" aria-label="More filters">
         <img src="assets/images/inventory-request/filter.svg" alt="" width="16" height="16" />
       </button>

@@ -75,7 +75,7 @@ export class CreateTicketComponent {
 
   ngOnInit() {
     this.loadmasters(81, 1, '', ''); 
-    this.form.dateValue=this.commonService.formatDateForInput(new Date().toString());
+    this.form.dateValue=this.commonService.formatDateForInput(new Date().toString()); 
     this.route.paramMap.subscribe((params) => {
       this.editId=params.get('code'); 
       if(this.editId)
@@ -185,6 +185,10 @@ export class CreateTicketComponent {
             this.visitingSlots = res.objResult.visitingslot || [];
             this.departments = res.objResult.department || [];
             this.users=res.objResult.users || [];
+            
+            if(this.currentUser?.roleCode=="T"){
+              this.form.selectedSource=314;
+            }
           }
           //(this as any)[targetProperty] = res.objResult.table || [];
         }

@@ -59,6 +59,9 @@
         {{ primaryCtaLabel }}
       </button>
     </ng-container>
+    <div class="ird-banner__actions" *appHasPermission="['IssueItems', 'IssueItem']">
+      <button type="button" class="ov-btn ov-btn-primary !h-[35px] gap-2"  *ngIf="request_dtls?.status==410" (click)="onIssueItems()">
+        Issue Available Items
     <div class="ird-banner__actions" *ngIf="request_dtls?.status==410">
       <button type="button" class="ov-btn ov-btn-primary !h-[35px] gap-2" (click)="onIssueItems()">
         {{ 'web.inventory.requests.lblIssueAvailableItems' | translate }}
@@ -66,7 +69,7 @@
     </div>
     <div class="ird-banner__actions" *ngIf="request_dtls?.status==407">
       <button type="button" class="ov-btn ov-btn-primary !h-[35px] gap-2" (click)="onPrimaryCta()">
-        {{ 'web.inventory.requests.lblSendForApproval' | translate }}
+        Send For Approval
       </button>
     </div>
   </div>

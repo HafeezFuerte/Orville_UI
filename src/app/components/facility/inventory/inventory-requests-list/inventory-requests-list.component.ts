@@ -8,6 +8,7 @@ import { ToastrService } from 'ngx-toastr';
 import { TranslateModule, TranslateService } from '@ngx-translate/core';
 import { OvPaginatorComponent } from '../../../../shared/components/ov-paginator/ov-paginator.component';
 import { PageEvent } from '@angular/material/paginator';
+import { NgSelectModule } from '@ng-select/ng-select';
 type RequestStatus =
   | 'Draft'
   | 'Submitted'
@@ -35,7 +36,7 @@ interface InventoryRequestRow {
 @Component({
   selector: 'app-inventory-requests-list',
   standalone: true,
-  imports: [CommonModule, FormsModule,OvPaginatorComponent, RouterModule, TranslateModule],
+  imports: [CommonModule, FormsModule,NgSelectModule,OvPaginatorComponent,TranslateModule, RouterModule, TranslateModule],
   templateUrl: './inventory-requests-list.component.html',
   styleUrl: './inventory-requests-list.component.scss'
 })
@@ -55,6 +56,11 @@ export class InventoryRequestsListComponent {
   totalPages = 0; 
   activeTab: 'All' | RequestStatus = 'All';
   selectedIds = new Set<string>();
+  selectedmaster:string='';
+  masterType:string='';
+  activeMenu: string = ''; 
+  showmastersMenu=false;
+  masters :any= [];
 
   kpis = [
     {
@@ -84,6 +90,7 @@ export class InventoryRequestsListComponent {
   ];
 
   tabs: any=[];
+  store_rooms: any=[];
   // Array<{ key: 'All' | RequestStatus; label: string; count: number }> = [
   //   { key: 'All', label: 'All', count: 24 },
   //   { key: 'Draft', label: 'Draft', count: 2 },
@@ -96,7 +103,7 @@ export class InventoryRequestsListComponent {
   // ];
 
   rows:any=[];
-  
+  allrows:any=[];
   // InventoryRequestRow[] = [
   //   {
   //     id: 'IR-2026-0052',
@@ -212,6 +219,12 @@ export class InventoryRequestsListComponent {
   getArabicLookupName(row:any,key:string){
     return row[(localStorage.getItem("selectedLang")=="EN" ? key : key+'_ar')];
   } 
+  searchData(selectedValue:string,masterType:string){
+    this.selectedmaster=selectedValue;
+    this.masterType=masterType;
+    this.showmastersMenu=false;
+    this.loadData();
+  }
   loadMetrics() {
     const payload = {
       typeId: this.currentUser?.roleCode=="T" ? 118 : 39,
@@ -243,10 +256,28 @@ export class InventoryRequestsListComponent {
   ngOnInit() {
      
     this.loadData();
-    this.loadMetrics();
+    //this.loadMetrics();
     this.loadLookup(128,0, 'tabs', 'lookup_name');
   }
-
+  onSearch():void{ 
+    if(!this.searchQuery){
+      this.rows= this.allrows;
+      return;
+    }
+    
+    const q = this.searchQuery.trim().toLowerCase();
+    this.rows= this.allrows.filter((row:any) => { 
+      if (!q) {
+        return true;
+      }
+      return (
+        row.code.toLowerCase().includes(q) ||
+        row.name.toLowerCase().includes(q) ||
+        row.store_name.toLowerCase().includes(q) ||
+        row.requestedby.toLowerCase().includes(q)
+      );
+    });
+  }
   loadLookup(Typeid:number,filterId: number, targetProperty: string, filterText: string) {
     this.commontabService.getMasterByType({
       typeId: Typeid,
@@ -255,16 +286,19 @@ export class InventoryRequestsListComponent {
       filterText1: ''
     }).subscribe({
       next: (res: any) => {
-        if (res.statusCode == 200 && res.objResult && res.objResult.table) {
+        if (res.statusCode == 200 && res.objResult && res.objResult) {
           if(Typeid==71){
             this.toastr.success("Successfully marked as inactive");
             this.requestId='';
             this.loadData();
         }
         else{
+          this.masters=res.objResult || [];
           this.tabs.push({"id":"All","name":"All"}); 
-          this.tabs.push(...res.objResult.table1); 
-          this.kpis=res.objResult.table || [];
+          this.tabs.push(...this.masters.status); 
+          this.kpis=this.masters.metrics || [];
+          this.store_rooms.push({"code":"All Storerooms","name":"All Storerooms"});  
+          this.store_rooms.push(...this.masters.store_rooms); 
         }
         }
         else
@@ -287,6 +321,9 @@ export class InventoryRequestsListComponent {
     if (this.activeTab && this.activeTab!="All") {
       filterList.push({'key':'P.status','value': this.activeTab});
     }
+    if(this.selectedmaster!="" && this.selectedmaster!=null){
+      filterList.push({'key':this.masterType,'value':this.selectedmaster});
+    }
     const payload = {
       userid: this.currentUser?.userId || 1,
       company_id: this.currentUser?.companyId || 1,
@@ -306,7 +343,7 @@ export class InventoryRequestsListComponent {
       next: (res: any) => {
         
         if (res && res.objResult && res.objResult.inventory_requests) {
-          this.rows = res.objResult.inventory_requests || []; 
+          this.rows =this.allrows= res.objResult.inventory_requests || []; 
           if(res.objResult.rows_info)
           {
             this.totalRecords=res.objResult.rows_info[0].totalrecords; 
@@ -321,21 +358,17 @@ export class InventoryRequestsListComponent {
       }
     });
   }
-  get filteredRows(): InventoryRequestRow[] {
+  get filteredRows(): any {
     const q = this.searchQuery.trim().toLowerCase();
-    return this.rows.filter((row:any) => {
-      const tabOk = this.activeTab === 'All' || row.status === this.activeTab;
-      if (!tabOk) {
-        return false;
-      }
+    return this.rows.filter((row:any) => { 
       if (!q) {
         return true;
       }
       return (
-        row.id.toLowerCase().includes(q) ||
-        row.name.toLowerCase().includes(q) ||
-        row.workOrder.toLowerCase().includes(q) ||
-        row.subtitle.toLowerCase().includes(q)
+        row.code.toLowerCase().includes(q) ||
+        row.title.toLowerCase().includes(q) ||
+        row.store_name.toLowerCase().includes(q) ||
+        row.requestedby.toLowerCase().includes(q)
       );
     });
   }
@@ -399,21 +432,21 @@ export class InventoryRequestsListComponent {
   }
   get allSelected(): boolean {
     const rows = this.filteredRows;
-    return rows.length > 0 && rows.every((row) => this.selectedIds.has(row.id));
+    return rows.length > 0 && rows.every((row:any) => this.selectedIds.has(row.id));
   }
 
   get someSelected(): boolean {
     const rows = this.filteredRows;
-    const count = rows.filter((row) => this.selectedIds.has(row.id)).length;
+    const count = rows.filter((row:any) => this.selectedIds.has(row.id)).length;
     return count > 0 && count < rows.length;
   }
 
   toggleAll(checked: boolean): void {
     if (checked) {
-      this.filteredRows.forEach((row) => this.selectedIds.add(row.id));
+      this.filteredRows.forEach((row:any) => this.selectedIds.add(row.id));
       return;
     }
-    this.filteredRows.forEach((row) => this.selectedIds.delete(row.id));
+    this.filteredRows.forEach((row:any) => this.selectedIds.delete(row.id));
   }
 
   onSharedTablePageChange(event: any): void {

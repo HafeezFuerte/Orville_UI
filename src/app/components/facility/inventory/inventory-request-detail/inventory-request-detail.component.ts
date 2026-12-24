@@ -6,7 +6,9 @@ import { CommonService } from '../../../../services/common.service';
 import { FacilityService } from '../../facility.service';
 import { Common_TabsService } from '../../../portfolio/services/common_tabs.service';
 import { ToastrService } from 'ngx-toastr'; 
-
+import { ScreenId } from '../../../../shared/config/screen-ids.config';
+import { PagePermissionService } from '../../../../shared/services/page-permission.service';
+import { HasPermissionDirective } from '../../../../shared/directives/has-permission.directive';
 import { AttachmentsComponent } from '../../../child-tables/attachments/attachments.component';
 import { NotesComponent } from '../../../child-tables/notes/notes.component'; 
 import { TranslateModule, TranslateService } from '@ngx-translate/core';
@@ -40,7 +42,7 @@ interface ActivityRow {
 @Component({
   selector: 'app-inventory-request-detail',
   standalone: true,
-  imports: [CommonModule,AttachmentsComponent,NotesComponent, FormsModule, RouterModule, TranslateModule],
+  imports: [CommonModule,AttachmentsComponent,HasPermissionDirective,NotesComponent, FormsModule, RouterModule, TranslateModule],
   templateUrl: './inventory-request-detail.component.html',
   styleUrl: './inventory-request-detail.component.scss'
 })
@@ -53,6 +55,7 @@ export class InventoryRequestDetailComponent implements OnInit {
   private toastr = inject(ToastrService);
   private translate = inject(TranslateService);
   currentUser = this.commonService.getCurrentUser();
+  public pagePermissionService = inject(PagePermissionService);
   requestId = '';
   editCode = '';
   request_dtls :any={};
@@ -182,6 +185,7 @@ export class InventoryRequestDetailComponent implements OnInit {
   // ];
 
   ngOnInit(): void { 
+    this.pagePermissionService.loadPagePermissions(ScreenId.InventoryRequests).subscribe();
     this.route.paramMap.subscribe(params => {
       this.editCode = params.get('code') ?? ''; 
       this.loadTabs();
