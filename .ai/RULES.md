@@ -35,6 +35,9 @@ Rules change only on explicit user instruction (record it in `DECISIONS.md`).
   request/response fields or `formControlName`s, new environment URLs.
 - If Figma says "Email" but the control is `username`, change the visible label/placeholder only;
   keep `formControlName="username"` and `loginWithApi`.
+- **Procurement / Purchase menu (user instruction, 2026-12-29):** front-end design only. Every page under
+  `/procurement` uses static sample data; do not add services, HTTP calls, NgRx or backend work there
+  until the user explicitly lifts this rule. See DEC-20261229-001.
 
 ## 3. Preserve labels, content and data [H][C]
 

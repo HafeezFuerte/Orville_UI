@@ -26,6 +26,11 @@ export const content: Routes = [
       import('../../components/facility/facility.routes').then((m) => m.facilityRoutingModule),
   },
   {
+    path: 'procurement',
+    loadChildren: () =>
+      import('../../components/procurement/procurement.routes').then((m) => m.procurementRoutes),
+  },
+  {
     path: 'leases',
     loadChildren: () =>
       import('../../components/leases/leases.routes').then((m) => m.leasesRoutingModule),

@@ -211,6 +211,7 @@ export class SidebarComponent {
         }
 
       //  this.menuItems = this.ensureInventoryMenu(this.menuItems);
+        this.menuItems = this.ensureProcurementMenu(this.menuItems);
         this.menuItems = this.ensureVisitorsMenu(this.menuItems);
        // this.menuItems = this.ensurePropertyListingsMenu(this.menuItems);
         this.menuItems = this.ensureMoreMenuDefaults(this.menuItems);
@@ -991,6 +992,47 @@ export class SidebarComponent {
     return [...result, inventoryMenu];
   }
 
+  private readonly procurementChildren: Array<{ title: string; path: string }> = [
+    { title: 'Purchase Request', path: '/procurement/purchase-requests' },
+    { title: 'RFQ', path: '/procurement/rfqs' },
+    { title: 'Purchase Order', path: '/procurement/purchase-orders' },
+    { title: 'Receivables', path: '/procurement/receivables' },
+    { title: 'Vendor Quote', path: '/procurement/vendor-quotes' },
+    { title: 'Manifest', path: '/procurement/manifests' },
+  ];
+
+  /**
+   * Figma: Procurement is a top-level menu below Inventory. The API does not send it yet,
+   * so it is added here for users who already have the Inventory or Facility menu.
+   */
+  private ensureProcurementMenu(items: Menu[]): Menu[] {
+    const inventoryIndex = items.findIndex((item) => this.isInventoryParent(item.title));
+    const anchor =
+      inventoryIndex >= 0 ? inventoryIndex : items.findIndex((item) => this.isFacilityMenu(item.title));
+    if (anchor < 0) {
+      return items;
+    }
+
+    const procurementMenu: Menu = {
+      title: 'Procurement',
+      type: 'sub',
+      icon: './assets/images/nav/procurement.svg',
+      active: false,
+      selected: false,
+      children: this.procurementChildren.map((child) => ({
+        ...child,
+        type: 'link',
+        active: false,
+        selected: false,
+      })),
+    };
+    const isProcurement = (item: Menu) => (item.title || '').trim().toLowerCase() === 'procurement';
+    if (items.some(isProcurement)) {
+      return items.map((item) => (isProcurement(item) ? procurementMenu : item));
+    }
+    return [...items.slice(0, anchor + 1), procurementMenu, ...items.slice(anchor + 1)];
+  }
+
   private isTicketMenu(title?: string): boolean {
     const name = (title || '').trim().toLowerCase();
     return name === 'ticket' || name === 'tickets';
@@ -1361,6 +1403,7 @@ export class SidebarComponent {
     'work orders': './assets/images/nav/facility.svg',
     'assets': './assets/images/nav/facility.svg',
     'inventory': './assets/images/nav/inventory.svg',
+    'procurement': './assets/images/nav/procurement.svg',
     'guests': './assets/images/nav/guests.svg',
     'visitors': './assets/images/nav/guests.svg',
     'visitor': './assets/images/nav/guests.svg',

@@ -1,0 +1,207 @@
+@use '../procurement' as pr;
+@include pr.base;
+
+.pl {
+  display: flex;
+  flex-direction: column;
+  gap: 20px;
+  padding-block: 24px 40px;
+
+  &__head {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: flex-start;
+    justify-content: space-between;
+    gap: 16px;
+  }
+
+  &__titles {
+    display: flex;
+    flex-direction: column;
+    gap: 6px;
+
+    h1 {
+      color: var(--pr-text);
+      font-size: 24px;
+      font-weight: 600;
+      line-height: 31px;
+    }
+
+    p {
+      color: var(--pr-muted);
+      font-size: 13px;
+      line-height: 17px;
+    }
+  }
+
+  &__card {
+    display: flex;
+    flex-direction: column;
+    gap: 8px;
+    min-width: 0;
+    padding: 20px;
+    border: 1px solid var(--pr-border);
+    border-radius: 14px;
+    background: var(--pr-card);
+  }
+
+  &__toolbar {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    justify-content: space-between;
+    gap: 12px;
+  }
+
+  &__search {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    width: min(440px, 100%);
+    height: 40px;
+    margin: 0;
+    padding: 0 14px;
+    border: 1px solid var(--pr-border);
+    border-radius: 8px;
+    background: var(--pr-search);
+
+    &:focus-within {
+      border-color: var(--pr-link);
+    }
+
+    input {
+      flex: 1;
+      min-width: 0;
+      padding: 0;
+      border: 0;
+      outline: 0;
+      background: none;
+      box-shadow: none;
+      color: var(--pr-text);
+      font-size: 13px;
+      line-height: 17px;
+
+      &::placeholder {
+        color: var(--pr-muted);
+        opacity: 1;
+      }
+    }
+  }
+
+  &__actions {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 10px;
+  }
+
+  &__scroll {
+    overflow-x: auto;
+    scrollbar-width: thin;
+
+    /* Figma scroll thumb sits 6px under the last row, beside the pinned block */
+    &--pinned {
+      scrollbar-color: auto;
+      scrollbar-width: auto;
+
+      &::-webkit-scrollbar {
+        height: 12px !important;
+      }
+
+      &::-webkit-scrollbar-track {
+        margin-inline-start: 258px;
+        background: transparent;
+      }
+
+      &::-webkit-scrollbar-thumb {
+        border-top: 6px solid transparent;
+        border-radius: 0 0 3px 3px;
+        background: var(--pr-border) padding-box;
+      }
+    }
+  }
+
+  &__row {
+    display: flex;
+    min-height: 58px;
+    border-bottom: 1px solid var(--pr-border);
+    font-size: 13px;
+    line-height: 17px;
+
+    &--head {
+      min-height: 56px;
+      font-weight: 600;
+
+      .pl__group {
+        align-items: flex-end;
+        padding-bottom: 16px;
+      }
+    }
+  }
+
+  &__group {
+    display: flex;
+    flex: none;
+    align-items: center;
+    gap: 10px;
+    padding-inline-start: 16px;
+
+    &--rest {
+      flex: 1 1 0;
+      min-width: 0;
+      padding-inline: 10px 16px;
+    }
+
+    &--pinned {
+      position: sticky;
+      inset-inline-start: 0;
+      z-index: 1;
+      width: 258px;
+      padding-inline-end: 9px;
+      border-inline-end: 1px solid var(--pr-border);
+      background: var(--pr-card);
+
+      + .pl__group--rest {
+        padding-inline-start: 14px;
+      }
+    }
+  }
+
+  &__cell {
+    display: flex;
+    align-items: center;
+    min-width: 0;
+    white-space: nowrap;
+  }
+
+  &__text {
+    display: -webkit-box;
+    overflow: hidden;
+    -webkit-box-orient: vertical;
+    -webkit-line-clamp: 2;
+    font-size: 13px;
+    line-height: 17px;
+    white-space: normal;
+
+    &--one {
+      display: block;
+      text-overflow: ellipsis;
+      white-space: nowrap;
+    }
+
+    &--strong,
+    &--blue {
+      font-weight: 600;
+    }
+
+    &--blue {
+      color: var(--pr-link);
+    }
+  }
+
+  &__empty {
+    padding: 28px 16px;
+    color: var(--pr-muted);
+    font-size: 13px;
+    text-align: center;
+  }
+}

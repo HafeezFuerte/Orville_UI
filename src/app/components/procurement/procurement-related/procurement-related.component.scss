@@ -1,0 +1,139 @@
+@use '../procurement' as pr;
+@include pr.base;
+
+.rl {
+  border: 1px solid var(--pr-border);
+  border-radius: 14px;
+  background: var(--pr-card);
+
+  &__head {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    justify-content: space-between;
+    gap: 12px;
+    min-height: 53px;
+    padding: 10px 20px;
+    border-bottom: 1px solid var(--pr-border);
+
+    &--tools {
+      min-height: 60px;
+    }
+  }
+
+  &__toggle {
+    display: inline-flex;
+    align-items: center;
+    gap: 12px;
+    padding: 0;
+    border: 0;
+    background: none;
+    color: var(--pr-text);
+    font-size: 14px;
+    font-weight: 600;
+    line-height: 18px;
+    text-align: start;
+    cursor: pointer;
+
+    img.is-collapsed {
+      transform: rotate(-90deg);
+    }
+
+    span {
+      padding: 1px 8px;
+      border-radius: 999px;
+      background: var(--pr-soft);
+      color: var(--pr-muted);
+      font-size: 11.5px;
+      line-height: 15px;
+    }
+  }
+
+  &__tools {
+    display: flex;
+    gap: 12px;
+  }
+
+  &__search {
+    height: 36px;
+    padding: 0 10px;
+    border: 1px solid var(--pr-border);
+    border-radius: 6px;
+    background: var(--pr-field);
+    color: var(--pr-text);
+  }
+
+  &__scroll {
+    overflow-x: auto;
+    scrollbar-color: auto;
+    scrollbar-width: auto;
+
+    &::-webkit-scrollbar {
+      height: 12px !important;
+    }
+
+    &::-webkit-scrollbar-track {
+      background: transparent;
+    }
+
+    &::-webkit-scrollbar-thumb {
+      border-top: 6px solid transparent;
+      border-radius: 0 0 3px 3px;
+      background: var(--pr-border) padding-box;
+    }
+  }
+
+  &__row {
+    display: flex;
+    align-items: center;
+    gap: 12px;
+    min-height: 54px;
+    padding: 14px 20px;
+    border-bottom: 1px solid var(--pr-border);
+    font-size: 13px;
+    line-height: 17px;
+
+    span {
+      flex: none;
+      overflow: hidden;
+      text-overflow: ellipsis;
+      white-space: nowrap;
+    }
+
+    .is-strong {
+      font-weight: 600;
+    }
+
+    .is-link {
+      color: var(--pr-link);
+    }
+
+    &--head {
+      min-height: 46px;
+      font-weight: 600;
+    }
+  }
+
+  &__foot {
+    padding: 4px 20px 14px;
+  }
+
+  &__empty {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    gap: 12px;
+    padding: 36px 20px;
+    font-size: 13px;
+    font-weight: 600;
+    line-height: 17px;
+    text-align: center;
+
+    span {
+      display: flex;
+      padding: 10px;
+      border-radius: 8px;
+      background: var(--pr-soft);
+    }
+  }
+}

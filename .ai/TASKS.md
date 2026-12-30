@@ -5,6 +5,13 @@ Old Cursor plans were all marked completed and were not imported as active tasks
 
 ## IN PROGRESS
 
+### TASK-20261229-01 — Procurement menu, all pages (397:12340)
+Owner/last agent: Claude Code
+Started: 2026-12-29
+Status: **DONE (UI + browser QA, not signed in).** 6 lists, 4 create forms, 4 record pages with tabs and popups; sample data only. **Uncommitted** on `feature/procurement-ui`.
+Files: `src/app/components/procurement/*`, `sidebar.component.ts`, `content.routes.ts`, `en.js` / `ar.js`, `src/assets/images/procurement/*`
+Next step: user QA while signed in; commit on request.
+
 ### TASK-20261212-06 — Items list + Item Details (338:5880 / 351:9963 / 351:10593)
 Owner/last agent: Cursor
 Started: 2026-12-12

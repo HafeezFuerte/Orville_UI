@@ -1,7 +1,8 @@
 # Current Project State
 
-Last updated: 2026-12-12 (Asia/Dubai)
-Updated by: Cursor — **Items list + Item Details** (Label · 10, `338:5880` / `351:9963` / `351:10593`). Also Item/Tool Transactions, Stock Transfer, Services, Tools, Tool Types, Item Types. **Uncommitted.**
+Last updated: 2026-12-29 (Asia/Dubai)
+Updated by: Claude Code — **Procurement menu** (Labels · 17–26, `397:12340`) on branch `feature/procurement-ui`, **uncommitted**.
+Earlier: Cursor — **Items list + Item Details** (Label · 10, `338:5880` / `351:9963` / `351:10593`). Also Item/Tool Transactions, Stock Transfer, Services, Tools, Tool Types, Item Types. **Uncommitted.**
 Previous: Item/Tool Transactions + Stock Transfer Labels · 14–16 earlier 2026-12-12.
 
 Sources: git reflog/commit subjects (12 Aug – 30 Sep 2026), git index, route files,
@@ -66,6 +67,8 @@ Figma-only work (no code), per Cursor plans: mobile-app screens in the Mobile Ap
 Unit Overview mobile, Property tab add screens, mobile bottom nav, A4 V2 font bump.
 
 ## Work in progress
+
+- **Procurement menu (2026-12-29, Claude Code, uncommitted, `feature/procurement-ui`).** `/procurement/*`: Purchase Request, RFQ, Purchase Order, Receivables, Vendor Quote, Manifest. Lists, create forms and record pages match Figma; static sample data, nothing saved. Backend is out of scope (RULES §2).
 
 - **Inventory top-level menu + Requests list (2026-12-07+, Cursor, uncommitted).**
   Figma: Inventory is separate from Facility with 10 children. Sidebar `ensureInventoryMenu` + gold active child.

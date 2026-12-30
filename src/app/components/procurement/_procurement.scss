@@ -1,0 +1,301 @@
+/* Procurement — shared tokens and controls (Figma Portals, page 397:12340, labels 17–26) */
+@mixin base {
+  :host {
+    --pr-ink: #252536;
+    --pr-text: #252536;
+    --pr-muted: #6b6b7d;
+    --pr-border: #e4e4ec;
+    --pr-card: #fff;
+    --pr-field: #f8f8fb;
+    --pr-soft: #eeeef5;
+    --pr-search: #f3f3f7;
+    --pr-link: #2f5bb7;
+    --pr-disabled: #c5c5ce;
+    --pr-danger: #e5484d;
+    --pr-danger-bg: #fdecec;
+    --pr-accent: #bd9759;
+    --pr-accent-bg: #f7f1e7;
+    display: block;
+    color: var(--pr-text);
+  }
+
+  :host-context(.dark) {
+    --pr-ink: #3a3d52;
+    --pr-text: rgb(255 255 255 / 0.9);
+    --pr-muted: rgb(255 255 255 / 0.6);
+    --pr-border: rgb(var(--default-border));
+    --pr-card: rgb(var(--dark-bg));
+    --pr-field: rgb(var(--light));
+    --pr-soft: rgb(var(--light));
+    --pr-search: rgb(var(--light));
+    --pr-link: rgb(var(--link));
+    --pr-disabled: rgb(255 255 255 / 0.3);
+    --pr-danger-bg: rgb(229 72 77 / 0.15);
+    --pr-accent-bg: rgb(189 151 89 / 0.15);
+
+    /* Dark-stroke icons only; coloured icons keep their own colour. */
+    .pr-ico {
+      filter: invert(1) brightness(1.4);
+    }
+  }
+
+  h1, h2, h3, p {
+    margin: 0;
+  }
+
+  button {
+    font-family: inherit;
+  }
+
+  .pr-btn {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    gap: 8px;
+    height: 40px;
+    padding: 0 18px;
+    border: 1px solid var(--pr-border);
+    border-radius: 6px;
+    background: var(--pr-card);
+    color: var(--pr-text);
+    font-size: 14px;
+    font-weight: 600;
+    line-height: 18px;
+    white-space: nowrap;
+    cursor: pointer;
+
+    &--primary {
+      border-color: var(--pr-ink);
+      background: var(--pr-ink);
+      color: #fff;
+    }
+
+    &--sm {
+      height: 39px;
+      padding: 0 14px;
+      font-size: 13px;
+      font-weight: 500;
+      line-height: 17px;
+    }
+  }
+
+  .pr-btn:focus-visible,
+  .pr-page:focus-visible,
+  .pr-link:focus-visible {
+    outline: 2px solid var(--pr-link);
+    outline-offset: 2px;
+  }
+
+  .pr-link {
+    padding: 0;
+    border: 0;
+    background: none;
+    color: var(--pr-link);
+    font-weight: 600;
+    text-align: start;
+    cursor: pointer;
+  }
+
+  .pr-muted {
+    color: var(--pr-muted);
+  }
+
+  .pr-badge {
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+    height: 25px;
+    padding: 0 10px;
+    border-radius: 999px;
+    background: var(--pr-soft);
+    color: var(--pr-muted);
+    font-size: 12px;
+    font-weight: 600;
+    line-height: 1.4;
+    white-space: nowrap;
+
+    &::before {
+      content: '';
+      flex: none;
+      width: 6px;
+      height: 6px;
+      border-radius: 50%;
+      background: currentColor;
+    }
+
+    &--info {
+      background: #e5eefa;
+      color: #3e6fa8;
+    }
+
+    &--warning {
+      background: #fdf1df;
+      color: #d08a28;
+    }
+
+    &--success {
+      background: #e4f4ea;
+      color: #2e8b57;
+    }
+  }
+
+  .pr-chip {
+    display: inline-flex;
+    align-items: center;
+    height: 25px;
+    padding: 0 10px;
+    border-radius: 4px;
+    background: var(--pr-soft);
+    font-size: 12px;
+    font-weight: 600;
+  }
+
+  .pr-check {
+    appearance: none;
+    flex: none;
+    width: 16px;
+    height: 16px;
+    margin: 0;
+    border: 1px solid var(--pr-border);
+    border-radius: 4px;
+    background: var(--pr-card);
+    cursor: pointer;
+
+    &:checked {
+      border-color: var(--pr-ink);
+      background: var(--pr-ink) url('data:image/svg+xml,%3Csvg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 16 16" fill="none" stroke="white" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"%3E%3Cpath d="M4 8.5l2.5 2.5L12 5.5"/%3E%3C/svg%3E') center / 14px no-repeat;
+    }
+  }
+
+  /* Native select with the Figma chevron */
+  .pr-select {
+    position: relative;
+    display: inline-flex;
+
+    select {
+      appearance: none;
+      field-sizing: content;
+      height: 39px;
+      padding-block: 0;
+      padding-inline: 14px 36px;
+      border: 1px solid var(--pr-border);
+      border-radius: 6px;
+      background: var(--pr-card);
+      color: var(--pr-text);
+      font-size: 13px;
+      font-weight: 500;
+      line-height: 17px;
+      font-family: inherit;
+      cursor: pointer;
+    }
+
+    img {
+      position: absolute;
+      inset-inline-end: 14px;
+      top: 50%;
+      transform: translateY(-50%);
+      pointer-events: none;
+    }
+  }
+
+  .pr-pop {
+    position: relative;
+
+    &__panel {
+      position: absolute;
+      inset-inline-end: 0;
+      top: calc(100% + 6px);
+      z-index: 20;
+      display: flex;
+      flex-direction: column;
+      gap: 10px;
+      min-width: 220px;
+      max-height: 320px;
+      padding: 14px;
+      overflow: auto;
+      border: 1px solid var(--pr-border);
+      border-radius: 8px;
+      background: var(--pr-card);
+      box-shadow: 0 8px 24px rgb(37 37 54 / 0.12);
+      font-size: 13px;
+
+      label {
+        display: flex;
+        align-items: center;
+        gap: 8px;
+        margin: 0;
+        cursor: pointer;
+      }
+
+      label.pr-pop__field {
+        flex-direction: column;
+        align-items: stretch;
+        gap: 6px;
+        font-weight: 500;
+      }
+
+      .pr-select select {
+        width: 100%;
+      }
+    }
+  }
+
+  .pr-foot {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    justify-content: space-between;
+    gap: 10px;
+    padding-top: 14px;
+    color: var(--pr-muted);
+    font-size: 13px;
+    line-height: 17px;
+
+    &__side {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      gap: 10px;
+    }
+
+    .pr-select select {
+      width: 73px;
+      height: 35px;
+      padding-inline: 11px 28px;
+      font-weight: 400;
+    }
+
+    .pr-select img {
+      inset-inline-end: 11px;
+    }
+  }
+
+  .pr-page {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    width: 32px;
+    height: 32px;
+    padding: 0;
+    border: 1px solid var(--pr-border);
+    border-radius: 6px;
+    background: var(--pr-card);
+    color: var(--pr-text);
+    font-size: 14px;
+    font-weight: 600;
+    cursor: pointer;
+
+    &--active {
+      border-color: var(--pr-ink);
+      background: var(--pr-ink);
+      color: #fff;
+    }
+
+    &--off {
+      border-color: transparent;
+      background: var(--pr-search);
+      color: var(--pr-disabled);
+      cursor: default;
+    }
+  }
+}

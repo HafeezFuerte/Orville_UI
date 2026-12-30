@@ -1,0 +1,59 @@
+<section class="rl">
+  <header class="rl__head" [class.rl__head--tools]="list.columns.length">
+    <button type="button" class="rl__toggle" [attr.aria-expanded]="!collapsed" (click)="collapsed = !collapsed">
+      <img class="pr-ico" [class.is-collapsed]="collapsed" src="assets/images/procurement/chevron-dark.svg" alt="" width="14" height="14" />
+      {{ 'web.procurement.' + list.title | translate }}
+      <span *ngIf="!list.hideCount">{{ list.rows.length }}</span>
+    </button>
+
+    <div *ngIf="list.columns.length" class="rl__tools">
+      <div class="pr-pop">
+        <button type="button" class="pr-btn pr-btn--sm" [attr.aria-expanded]="panel === 'filter'"
+          (click)="panel = panel === 'filter' ? null : 'filter'">
+          <img class="pr-ico" src="assets/images/procurement/filter.svg" alt="" width="16" height="16" />
+          {{ 'web.procurement.filter' | translate }}
+        </button>
+        <div *ngIf="panel === 'filter'" class="pr-pop__panel">
+          <input type="search" class="rl__search" [(ngModel)]="query" [placeholder]="'web.procurement.search' | translate"
+            [attr.aria-label]="'web.procurement.search' | translate" />
+        </div>
+      </div>
+      <div class="pr-pop">
+        <button type="button" class="pr-btn pr-btn--sm" [attr.aria-expanded]="panel === 'column'"
+          (click)="panel = panel === 'column' ? null : 'column'">
+          <img class="pr-ico" src="assets/images/procurement/clipboard.svg" alt="" width="16" height="16" />
+          {{ 'web.procurement.column' | translate }}
+        </button>
+        <div *ngIf="panel === 'column'" class="pr-pop__panel">
+          <label *ngFor="let c of list.columns.slice(1)">
+            <input type="checkbox" class="pr-check" [checked]="!hidden.has(c.key)" (change)="toggleColumn(c.key)" />
+            {{ 'web.procurement.' + c.label | translate }}
+          </label>
+        </div>
+      </div>
+    </div>
+  </header>
+
+  <ng-container *ngIf="!collapsed">
+    <div *ngIf="!list.columns.length" class="rl__empty">
+      <span><img class="pr-ico" src="assets/images/procurement/clipboard.svg" alt="" width="20" height="20" /></span>
+      {{ 'web.procurement.' + list.empty | translate }}
+    </div>
+
+    <ng-container *ngIf="list.columns.length">
+      <div class="rl__scroll" tabindex="0" role="region" [attr.aria-label]="'web.procurement.' + list.title | translate">
+        <div role="table" [style.min-width.px]="width">
+          <div class="rl__row rl__row--head" role="row">
+            <span *ngFor="let c of columns" role="columnheader" [style.width.px]="c.width">{{ 'web.procurement.' + c.label | translate }}</span>
+          </div>
+          <div *ngFor="let row of rows" class="rl__row" role="row">
+            <span *ngFor="let c of columns" role="cell" [style.width.px]="c.width" [title]="row[c.key]"
+              [class.pr-muted]="row[c.key] === 'N/A'" [class.is-strong]="c.kind && row[c.key] !== 'N/A'"
+              [class.is-link]="c.kind === 'link' && row[c.key] !== 'N/A'"><bdi>{{ row[c.key] }}</bdi></span>
+          </div>
+        </div>
+      </div>
+      <app-procurement-pager class="rl__foot" [total]="rows.length"></app-procurement-pager>
+    </ng-container>
+  </ng-container>
+</section>

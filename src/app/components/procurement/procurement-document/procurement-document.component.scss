@@ -1,0 +1,303 @@
+@use '../procurement' as pr;
+@include pr.base;
+
+.pd {
+  overflow: hidden;
+  border: 1px solid var(--pr-border);
+  border-radius: 14px;
+  background: var(--pr-card);
+  font-size: 13px;
+  line-height: 17px;
+
+  strong,
+  b {
+    font-weight: 600;
+  }
+
+  b {
+    font-weight: 500;
+  }
+
+  small {
+    display: block;
+    color: var(--pr-muted);
+    font-size: 12px;
+    line-height: 16px;
+  }
+
+  hr {
+    height: 1px;
+    margin: 24px 0;
+    border: 0;
+    background: var(--pr-border);
+    opacity: 1;
+  }
+
+  &__bar {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    min-height: 53px;
+    padding: 9px 20px;
+    border-bottom: 1px solid var(--pr-border);
+
+    h2 {
+      color: var(--pr-text);
+      font-size: 15px;
+      font-weight: 600;
+      line-height: 20px;
+    }
+
+    div {
+      display: flex;
+      gap: 8px;
+    }
+
+    button {
+      display: flex;
+      padding: 9px;
+      border: 1px solid var(--pr-border);
+      border-radius: 6px;
+      background: var(--pr-card);
+      cursor: pointer;
+    }
+  }
+
+  &__page {
+    padding: 36px 48px;
+  }
+
+  &__split {
+    display: flex;
+    justify-content: space-between;
+    gap: 16px;
+  }
+
+  &__end {
+    text-align: end;
+  }
+
+  &__bottom {
+    display: flex;
+    flex-direction: column;
+    justify-content: flex-end;
+  }
+
+  &__letterhead {
+    h3 {
+      margin-bottom: 4px;
+      color: var(--pr-text);
+      font-size: 18px;
+      font-weight: 600;
+      line-height: 23px;
+    }
+
+    p + p {
+      margin-top: 4px;
+    }
+
+    .pd__company {
+      margin-top: 12px;
+      font-size: 14px;
+      font-weight: 600;
+      line-height: 18px;
+
+      ~ p {
+        margin-top: 3px;
+      }
+    }
+  }
+
+  &__logo {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    width: 112px;
+    height: 48px;
+    border: 1px dashed #c9c9d6;
+    border-radius: 6px;
+    background: var(--pr-field);
+    color: var(--pr-muted);
+    font-size: 12px;
+    line-height: 16px;
+    vertical-align: top;
+  }
+
+  &__block p {
+    margin-top: 4px;
+  }
+
+  &__strong {
+    font-weight: 600;
+  }
+
+  &__blocks {
+    display: flex;
+    flex-direction: column;
+    gap: 14px;
+  }
+
+  &__half {
+    flex: 1 1 0;
+  }
+
+  &--quotation &__parties {
+    gap: 0;
+  }
+
+  &__details p {
+    display: flex;
+    gap: 12px;
+    margin-top: 8px;
+
+    span {
+      width: 110px;
+    }
+  }
+
+  &__table-wrap {
+    margin-top: 24px;
+    overflow-x: auto;
+    border: 1px solid var(--pr-border);
+    border-radius: 8px;
+  }
+
+  &__table {
+    min-width: 640px;
+  }
+
+  &__tr {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    padding: 14px 12px;
+
+    &:not(:last-child) {
+      border-bottom: 1px solid var(--pr-border);
+    }
+
+    span {
+      min-width: 0;
+    }
+
+    small {
+      margin-top: 2px;
+    }
+
+    b {
+      display: block;
+    }
+
+    &--head {
+      background: var(--pr-field);
+      font-weight: 600;
+    }
+  }
+
+  &--request &__tr {
+    gap: 16px;
+    padding: 12px 16px;
+  }
+
+  &__totals {
+    margin: 0;
+    padding: 8px 12px;
+    background: var(--pr-field);
+
+    div {
+      display: flex;
+      justify-content: flex-end;
+      gap: 10px;
+      padding: 5px 0;
+    }
+
+    dt {
+      color: var(--pr-muted);
+      font-weight: 400;
+    }
+
+    dd {
+      width: 110px;
+      margin: 0;
+      font-weight: 600;
+      text-align: end;
+    }
+
+    .is-strong * {
+      color: var(--pr-text);
+      font-weight: 700;
+    }
+  }
+
+  &__record {
+    p {
+      display: flex;
+      gap: 6px;
+
+      + p {
+        margin-top: 4px;
+      }
+    }
+  }
+
+  &__signoff {
+    margin-top: 24px;
+
+    .pd__split {
+      margin: 24px 0;
+    }
+
+    .pd__bottom p {
+      margin-top: 4px;
+    }
+  }
+
+  &__sign strong {
+    display: block;
+    margin-bottom: 6px;
+    padding-bottom: 6px;
+    border-bottom: 1px solid var(--pr-border);
+  }
+
+  &__generated {
+    color: var(--pr-muted);
+    font-size: 12px;
+    font-weight: 600;
+    line-height: 16px;
+    text-align: center;
+  }
+}
+
+@media (max-width: 767.98px) {
+  .pd__page {
+    padding: 24px 16px;
+  }
+}
+
+:host(.procurement-print) {
+  display: none;
+}
+
+@media print {
+  ::ng-deep body:has(> .procurement-print) > :not(.procurement-print) {
+    display: none !important;
+  }
+
+  /* Paper is always light, also when the app is in dark mode. */
+  :host(.procurement-print) {
+    --pr-text: #252536 !important;
+    --pr-muted: #6b6b7d !important;
+    --pr-border: #e4e4ec !important;
+    --pr-card: #fff !important;
+    --pr-field: #f8f8fb !important;
+    display: block !important;
+
+    .pd {
+      border: 0;
+    }
+
+    .pd__bar {
+      display: none;
+    }
+  }
+}

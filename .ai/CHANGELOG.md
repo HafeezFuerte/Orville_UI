@@ -2,6 +2,14 @@
  
 Append-only. Newest entry at the top. Keep entries short; no pasted conversations.
 
+## 2026-12-29 — Claude Code, Procurement menu and pages (397:12340)
+
+Task: New Procurement sidebar menu with all sub-pages from Portals Labels · 17–26, front-end design only.
+1. Lists (6), create forms (4), record pages (4) with Summary/Vendors/Previous Purchase/Metrics/Notes/Related/History tabs and detail popups; print view of the summary document.
+2. Static sample data, EN/AR keys under `web.procurement`, no API calls.
+3. Changed: `components/procurement/*`, `sidebar.component.ts`, `content.routes.ts`, `en.js`, `ar.js`, `assets/images/procurement/*`, `.ai/*`.
+4. Next: user QA while signed in; commit on request.
+
 ## 2026-12-12 — Cursor, Items list + Item Details (338:5880 / 351:9963 / 351:10593)
 
 Task: Redesign Items pages from Portals Label · 10.

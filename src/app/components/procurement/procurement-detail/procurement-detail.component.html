@@ -1,0 +1,308 @@
+<header class="dt-head">
+  <div class="dt-head__title">
+    <a class="dt-head__back" [routerLink]="config.listPath" [attr.aria-label]="'web.procurement.back' | translate">
+      <img class="pr-ico" src="assets/images/procurement/arrow.svg" alt="" width="18" height="18" />
+    </a>
+    <div>
+      <div class="dt-head__row">
+        <h1>{{ config.name }}</h1>
+        <span *ngIf="config.badge as b" class="pr-badge" [ngClass]="'pr-badge--' + b.tone">{{ b.label }}</span>
+      </div>
+      <p>
+        {{ 'web.procurement.procurement' | translate }}/
+        <a [routerLink]="config.listPath">{{ 'web.procurement.' + config.module | translate }}</a>/ <b><bdi>#{{ config.id }}</bdi></b>
+      </p>
+    </div>
+  </div>
+  <div class="dt-head__actions">
+    <button *ngFor="let a of config.actions" type="button" class="pr-btn" [class.pr-btn--primary]="a.primary" (click)="run(a.path)">
+      {{ 'web.procurement.' + a.label | translate }}
+    </button>
+    <button type="button" class="dt-icon-btn dt-icon-btn--lg" (click)="preview()" [attr.aria-label]="'web.procurement.moreActions' | translate">
+      <img class="pr-ico" src="assets/images/procurement/dots.svg" alt="" width="16" height="16" />
+    </button>
+  </div>
+</header>
+
+<div class="dt-body">
+  <aside class="dt-info">
+    <div class="dt-info__top">
+      <span class="dt-tile"><img class="pr-ico" src="assets/images/procurement/clipboard.svg" alt="" width="20" height="20" /></span>
+      <div>
+        <h2>{{ config.name }}</h2>
+        <p>{{ 'web.procurement.' + config.module | translate }} <bdi>#{{ config.id }}</bdi></p>
+      </div>
+    </div>
+    <button type="button" class="dt-info__edit" (click)="preview()">
+      {{ 'web.procurement.' + config.editLabel | translate }}
+      <img class="pr-ico dt-flip" src="assets/images/procurement/arrow.svg" alt="" width="14" height="14" />
+    </button>
+    <hr />
+    <h3>{{ 'web.procurement.' + config.infoTitle | translate }}</h3>
+
+    <section *ngFor="let s of config.info" class="dt-sub">
+      <h4>{{ 'web.procurement.' + s.title | translate }}</h4>
+      <div class="dt-sub__body">
+        <p *ngFor="let f of s.fields">
+          <span>{{ 'web.procurement.' + f.label | translate }}:</span>
+          <b [class.is-link]="f.kind === 'link'"><bdi>{{ f.value || '-' }}</bdi></b>
+        </p>
+        <button *ngIf="s.more" type="button" class="dt-sub__more" (click)="openPopup()">
+          {{ 'web.procurement.viewMoreDetails' | translate }}
+          <img src="assets/images/procurement/chevron-link.svg" alt="" width="12" height="12" />
+        </button>
+      </div>
+    </section>
+  </aside>
+
+  <div class="dt-main">
+    <div class="dt-tabs" role="tablist" [attr.aria-label]="config.name"
+      (keydown.arrowright)="moveTab($any($event), 1)" (keydown.arrowleft)="moveTab($any($event), -1)">
+      <button *ngFor="let t of config.tabs" type="button" role="tab" [id]="'dt-tab-' + t" aria-controls="dt-panel"
+        [attr.aria-selected]="tab === t" [tabindex]="tab === t ? 0 : -1" [class.is-active]="tab === t" (click)="tab = t">
+        {{ 'web.procurement.' + t | translate }}
+      </button>
+    </div>
+
+    <div class="dt-panel" id="dt-panel" role="tabpanel" [attr.aria-labelledby]="'dt-tab-' + tab" [ngSwitch]="tab">
+      <ng-container *ngSwitchCase="'summary'">
+        <app-procurement-document *ngIf="config.document as doc" [doc]="doc"></app-procurement-document>
+        <ng-container *ngIf="config.summary as cards">
+          <section *ngFor="let s of cards" class="dt-card">
+            <header class="dt-card__head"><h2>{{ 'web.procurement.' + s.title | translate }}</h2></header>
+            <div class="dt-fields dt-fields--card">
+              <ng-container *ngFor="let f of s.fields" [ngTemplateOutlet]="field" [ngTemplateOutletContext]="{ f: f }"></ng-container>
+            </div>
+          </section>
+          <ng-container [ngTemplateOutlet]="notes"></ng-container>
+        </ng-container>
+      </ng-container>
+
+      <ng-container *ngSwitchCase="'notesDocuments'" [ngTemplateOutlet]="notes"></ng-container>
+
+      <section *ngSwitchCase="'vendors'" class="dt-card">
+        <header class="dt-card__head dt-card__head--tall">
+          <h2>{{ 'web.procurement.vendors' | translate }}</h2>
+          <div>
+            <button type="button" class="pr-btn pr-btn--sm" (click)="preview()">{{ 'web.procurement.removeAll' | translate }}</button>
+            <button type="button" class="pr-btn pr-btn--sm" (click)="preview()">{{ 'web.procurement.selectEligibleVendors' | translate }}</button>
+          </div>
+        </header>
+        <div class="dt-tools">
+          <label class="dt-search">
+            <img class="pr-ico" src="assets/images/procurement/search.svg" alt="" width="16" height="16" />
+            <input type="search" [(ngModel)]="vendorQuery" [placeholder]="'web.procurement.searchVendors' | translate"
+              [attr.aria-label]="'web.procurement.searchVendors' | translate" />
+          </label>
+          <span class="pr-select">
+            <select [attr.aria-label]="'web.procurement.vendors' | translate">
+              <option>{{ 'web.procurement.allVendors' | translate }}</option>
+            </select>
+            <img class="pr-ico" src="assets/images/procurement/chevron-dark.svg" alt="" width="14" height="14" />
+          </span>
+        </div>
+        <div class="dt-scroll">
+          <table class="dt-table dt-table--vendors">
+            <thead>
+              <tr>
+                <th class="dt-table__check">
+                  <input type="checkbox" class="pr-check" [checked]="allPicked" (change)="pickAll()" [attr.aria-label]="'web.procurement.selectAll' | translate" />
+                </th>
+                <th>{{ 'web.procurement.name' | translate }}</th>
+                <th>{{ 'web.procurement.primaryContactName' | translate }}</th>
+                <th class="dt-table__last">{{ 'web.procurement.primaryContactEMail' | translate }}</th>
+              </tr>
+            </thead>
+            <tbody>
+              <tr *ngFor="let v of vendors">
+                <td class="dt-table__check">
+                  <input type="checkbox" class="pr-check" [checked]="picked.has(v['name'])" (change)="pick(v['name'])" [attr.aria-label]="v['name']" />
+                </td>
+                <td><b>{{ v['name'] }}</b></td>
+                <td>{{ v['contact'] }}</td>
+                <td [class.pr-muted]="v['email'] === 'N/A'">{{ v['email'] }}</td>
+              </tr>
+            </tbody>
+          </table>
+        </div>
+        <app-procurement-pager class="dt-pager" [total]="vendors.length"></app-procurement-pager>
+      </section>
+
+      <section *ngSwitchCase="'previousPurchaseHistory'" class="dt-card">
+        <header class="dt-card__head"><h2>{{ 'web.procurement.purchasedPrice' | translate }}</h2></header>
+        <div class="dt-report">
+          <div class="dt-report__head">
+            <div class="dt-report__company">
+              <img src="assets/images/procurement/logo.svg" alt="Orville Real Estate" />
+              <p><b>Orville Real Estate</b>Al Muraqqabat, Dubai<br />United Arab Emirates</p>
+            </div>
+            <div class="dt-report__title">
+              <h3>{{ 'web.procurement.purchasePriceReport' | translate }}</h3>
+              <p>{{ 'web.procurement.lastTransactions' | translate }}</p>
+              <p class="is-link">{{ 'web.procurement.supplier' | translate }}: {{ config.supplier }}</p>
+            </div>
+          </div>
+          <hr />
+          <section *ngFor="let p of config.priceHistory; let i = index" class="dt-price">
+            <header>
+              <span>{{ i + 1 }}</span>
+              <h4>{{ p.item }}</h4>
+              <span class="pr-badge" [class.pr-badge--warning]="!p.rows.length">
+                {{ (p.rows.length ? 'web.procurement.transactionCount' : 'web.procurement.noPreviousTransactions') | translate : { count: p.rows.length } }}
+              </span>
+            </header>
+            <div class="dt-price__row dt-price__row--head">
+              <span>{{ 'web.procurement.purchaseDate' | translate }}</span><span>{{ 'web.procurement.unitPriceAed' | translate }}</span>
+            </div>
+            <div *ngFor="let r of p.rows" class="dt-price__row"><span>{{ r.date }}</span><b>{{ r.price }}</b></div>
+            <p *ngIf="!p.rows.length" class="dt-price__empty">{{ 'web.procurement.noTransactionsForItem' | translate }}</p>
+            <p *ngIf="p.average" class="dt-price__avg">
+              {{ 'web.procurement.averageUnitPrice' | translate : { count: p.rows.length } }} <b>{{ p.average }}</b>
+            </p>
+          </section>
+        </div>
+      </section>
+
+      <ng-container *ngSwitchCase="'metrics'">
+        <section class="dt-card">
+          <header class="dt-card__head">
+            <h2>{{ 'web.procurement.slaMetrics' | translate }}</h2>
+            <div class="dt-toggle">
+              <button type="button" [class.is-active]="slaTab === 'active'" [attr.aria-pressed]="slaTab === 'active'" (click)="slaTab = 'active'">{{ 'web.procurement.active' | translate }}</button>
+              <button type="button" [class.is-active]="slaTab === 'history'" [attr.aria-pressed]="slaTab === 'history'" (click)="slaTab = 'history'">{{ 'web.procurement.history' | translate }}</button>
+            </div>
+          </header>
+          <div class="dt-empty">
+            <span class="dt-tile"><img class="pr-ico" src="assets/images/procurement/clipboard.svg" alt="" width="20" height="20" /></span>
+            {{ 'web.procurement.noLogsAvailable' | translate }}
+          </div>
+        </section>
+        <section class="dt-card">
+          <header class="dt-card__head">
+            <h2>{{ 'web.procurement.statusLog' | translate }}</h2>
+            <button type="button" class="dt-icon-btn" (click)="preview()" [attr.aria-label]="'web.procurement.refresh' | translate">
+              <img class="pr-ico" src="assets/images/procurement/refresh.svg" alt="" width="14" height="14" />
+            </button>
+          </header>
+          <div class="dt-scroll">
+            <table class="dt-table dt-table--log">
+              <thead>
+                <tr>
+                  <th *ngFor="let c of ['state', 'startTime', 'endTime', 'performedBy', 'duration']">{{ 'web.procurement.' + c | translate }}</th>
+                </tr>
+              </thead>
+              <tbody>
+                <tr *ngFor="let l of config.statusLog">
+                  <td><span class="pr-badge pr-badge--info">{{ l['state'] }}</span></td>
+                  <td *ngFor="let c of ['startTime', 'endTime', 'performedBy', 'duration']" [class.pr-muted]="l[c] === 'N/A'"><bdi>{{ l[c] }}</bdi></td>
+                </tr>
+              </tbody>
+            </table>
+          </div>
+          <app-procurement-pager class="dt-pager" [total]="config.statusLog?.length ?? 0"></app-procurement-pager>
+        </section>
+      </ng-container>
+
+      <ng-container *ngSwitchCase="'related'">
+        <header class="dt-related">
+          <h2>{{ 'web.procurement.relatedList' | translate }}</h2>
+          <p>{{ 'web.procurement.relatedListSub' | translate }}</p>
+        </header>
+        <app-procurement-related *ngFor="let r of config.related" [list]="r"></app-procurement-related>
+      </ng-container>
+
+      <section *ngSwitchCase="'history'" class="dt-card">
+        <header class="dt-card__head"><h2>{{ 'web.procurement.history' | translate }}</h2></header>
+        <ol class="dt-timeline">
+          <li *ngFor="let e of config.history; let first = first">
+            <span class="dt-timeline__rail">
+              <img [src]="'assets/images/procurement/' + (first ? 'dot-active' : 'dot') + '.svg'" alt="" width="12" height="12" />
+            </span>
+            <span class="dt-avatar" aria-hidden="true">{{ initials(e.by) }}</span>
+            <div>
+              <p><ng-container *ngFor="let part of e.text.split('*'); let odd = odd"><b *ngIf="odd; else plain">{{ part }}</b><ng-template #plain>{{ part }}</ng-template></ng-container></p>
+              <time><bdi>{{ e.time }}</bdi></time>
+            </div>
+          </li>
+        </ol>
+      </section>
+    </div>
+  </div>
+</div>
+
+<dialog #popup *ngIf="config.popup as pop" class="dt-pop" aria-labelledby="dt-pop-title" (click)="$event.target === popup && closePopup()">
+  <div class="dt-pop__wrap">
+    <button type="button" class="dt-pop__close" (click)="closePopup()" [attr.aria-label]="'web.procurement.close' | translate">
+      <img class="pr-ico" src="assets/images/procurement/close.svg" alt="" />
+    </button>
+    <div class="dt-pop__card">
+      <header class="dt-pop__head">
+        <div>
+          <h2 id="dt-pop-title">{{ 'web.procurement.' + pop.title | translate }}</h2>
+          <span class="dt-pop__id">#{{ config.id }}</span>
+          <span *ngIf="config.badge as b" class="pr-badge" [ngClass]="'pr-badge--' + b.tone">{{ b.label }}</span>
+        </div>
+        <p>{{ config.name }}</p>
+      </header>
+      <nav class="dt-pop__nav">
+        <button *ngFor="let s of pop.sections; let i = index" type="button" [class.is-active]="section === i" (click)="goSection(i, body)">
+          {{ 'web.procurement.' + s.title | translate }}
+        </button>
+      </nav>
+      <div #body class="dt-pop__body" tabindex="0">
+        <section *ngFor="let s of pop.sections; let first = first">
+          <h3>
+            <img [src]="'assets/images/procurement/' + (first ? 'clipboard-gold' : 'folder') + '.svg'" alt="" width="16" height="16" />
+            {{ 'web.procurement.' + s.title | translate }}
+          </h3>
+          <div class="dt-pop__content">
+            <div *ngIf="s.description" class="dt-pop__desc">
+              <span>{{ 'web.procurement.description' | translate }}</span>
+              <p>{{ s.description }}</p>
+            </div>
+            <div class="dt-fields">
+              <ng-container *ngFor="let f of s.fields" [ngTemplateOutlet]="field" [ngTemplateOutletContext]="{ f: f }"></ng-container>
+            </div>
+          </div>
+        </section>
+      </div>
+      <footer class="dt-pop__foot">
+        <button type="button" class="pr-btn" (click)="closePopup()">{{ 'web.procurement.close' | translate }}</button>
+      </footer>
+    </div>
+  </div>
+</dialog>
+
+<ng-template #field let-f="f">
+  <div class="dt-field">
+    <span>{{ 'web.procurement.' + f.label | translate }}</span>
+    <div *ngIf="f.kind === 'person'; else text" class="dt-field__person">
+      <i class="dt-avatar" aria-hidden="true">{{ initials(f.value) }}</i><b>{{ f.value }}</b>
+    </div>
+    <ng-template #text>
+      <b dir="auto" [title]="f.value" [class.is-link]="f.kind === 'link'" [class.is-empty]="!f.value">{{ f.value || '—' }}</b>
+    </ng-template>
+  </div>
+</ng-template>
+
+<ng-template #notes>
+  <section class="dt-card">
+    <div class="dt-notes__tabs">
+      <button *ngFor="let n of $any(['notes', 'documents'])" type="button" [class.is-active]="notesTab === n" [attr.aria-pressed]="notesTab === n" (click)="notesTab = n">
+        {{ 'web.procurement.' + n | translate }}
+      </button>
+    </div>
+    <div class="dt-notes">
+      <span><img src="assets/images/procurement/chat-gold.svg" alt="" width="26" height="26" /></span>
+      <div *ngIf="notesTab === 'notes'; else docs">
+        <h3>{{ 'web.procurement.noNotesAddedYet' | translate }}</h3>
+        <p>{{ 'web.procurement.startJotting' | translate }}</p>
+        <button type="button" (click)="preview()">
+          <img class="pr-ico" src="assets/images/procurement/chat.svg" alt="" width="14" height="14" />
+          {{ 'web.procurement.addNote' | translate }}
+        </button>
+      </div>
+      <ng-template #docs><h3>{{ 'web.procurement.noDocumentsAddedYet' | translate }}</h3></ng-template>
+    </div>
+  </section>
+</ng-template>

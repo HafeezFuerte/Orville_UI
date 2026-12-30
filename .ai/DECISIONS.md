@@ -955,3 +955,32 @@ Create is demo UI only; Edit Tool on detail navigates to create for now. No Imag
 
 ### Supersedes
 —
+
+---
+
+## DEC-20261229-001 - Procurement is a new top-level menu, front-end design only
+
+Date: 2026-12-29
+Agent: Claude Code
+Status: Active
+
+### Context
+Figma Portals page 397:12340 (labels 17-26) adds a Procurement menu. The user asked for one new sidebar menu with all its sub-pages, built one page at a time against Figma, and set the rule: "don't work backend do front design only".
+
+### Decision
+Add `ensureProcurementMenu` (below Inventory, or Facility when Inventory is absent; shown only to users who have one of them) with Purchase Request, RFQ, Purchase Order, Receivables, Vendor Quote and Manifest. Build the pages under `/procurement/*` from shared config-driven list, form and detail components, using static sample data copied from Figma.
+
+### Reason
+The six modules share one Figma layout per page type, so one component per type keeps them identical. The user explicitly excluded backend work.
+
+### Consequences
+Nothing is saved or loaded from the API. The existing API-backed `/facility/purchase-orders` pages stay unchanged and separate until the user decides how to join them.
+
+### Related files
+- `src/app/components/procurement/`
+- `src/app/shared/components/sidebar/sidebar.component.ts`
+- `src/app/shared/routes/content.routes.ts`
+- `src/assets/images/procurement/`
+
+### Supersedes
+None (reaffirms DEC-20260817-001 for this area)

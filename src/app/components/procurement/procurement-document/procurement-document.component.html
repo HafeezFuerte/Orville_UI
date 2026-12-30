@@ -1,0 +1,109 @@
+<section class="pd" [ngClass]="'pd--' + doc.layout">
+  <header class="pd__bar">
+    <h2>{{ 'web.procurement.' + doc.heading | translate }}</h2>
+    <div>
+      <button type="button" (click)="print()" [attr.aria-label]="'web.procurement.download' | translate">
+        <img class="pr-ico" src="assets/images/procurement/download.svg" alt="" width="14" height="14" />
+      </button>
+      <button type="button" (click)="print()" [attr.aria-label]="'web.procurement.print' | translate">
+        <img class="pr-ico" src="assets/images/procurement/print.svg" alt="" width="14" height="14" />
+      </button>
+    </div>
+  </header>
+
+  <div class="pd__page">
+    <div class="pd__split pd__letterhead">
+      <div>
+        <span class="pd__logo">{{ 'web.procurement.companyLogo' | translate }}</span>
+        <p *ngFor="let line of doc.company; let first = first" [class.pd__company]="first">{{ line }}</p>
+      </div>
+      <div class="pd__end pd__bottom">
+        <h3>{{ 'web.procurement.' + doc.title | translate }}</h3>
+        <p *ngFor="let m of doc.meta" class="pr-muted">
+          <ng-container *ngIf="m.label">{{ 'web.procurement.' + m.label | translate }}: </ng-container><bdi>{{ m.value }}</bdi>
+        </p>
+      </div>
+    </div>
+
+    <hr />
+
+    <div class="pd__split pd__parties">
+      <ng-container *ngIf="doc.details as details; else twoParties">
+        <div class="pd__half pd__blocks">
+          <ng-container *ngFor="let b of doc.parties" [ngTemplateOutlet]="block" [ngTemplateOutletContext]="{ b: b }"></ng-container>
+        </div>
+        <div class="pd__half pd__details">
+          <strong>{{ 'web.procurement.details' | translate }}</strong>
+          <p *ngFor="let d of details">
+            <span class="pr-muted">{{ 'web.procurement.' + d.label | translate }}</span>{{ d.value }}
+          </p>
+        </div>
+      </ng-container>
+      <ng-template #twoParties>
+        <div *ngFor="let b of doc.parties; let last = last" [class.pd__end]="last">
+          <ng-container [ngTemplateOutlet]="block" [ngTemplateOutletContext]="{ b: b }"></ng-container>
+        </div>
+      </ng-template>
+    </div>
+
+    <hr />
+
+    <div class="pd__blocks">
+      <ng-container *ngFor="let b of doc.subject" [ngTemplateOutlet]="block" [ngTemplateOutletContext]="{ b: b }"></ng-container>
+    </div>
+
+    <div class="pd__table-wrap">
+      <div class="pd__table" role="table">
+        <div class="pd__tr pd__tr--head" role="row">
+          <span *ngFor="let c of doc.columns" role="columnheader" [class.pd__end]="c.end"
+            [style.flex]="c.width ? '0 0 ' + c.width + 'px' : '1 1 0'">{{ 'web.procurement.' + c.label | translate }}</span>
+        </div>
+        <div *ngFor="let row of doc.rows" class="pd__tr" role="row">
+          <span *ngFor="let c of doc.columns" role="cell" [class.pd__end]="c.end" [class.pr-muted]="row[c.key] === 'N/A'"
+            [style.flex]="c.width ? '0 0 ' + c.width + 'px' : '1 1 0'">
+            <ng-container *ngIf="c.key === 'item'; else plain">
+              <b>{{ row['item'] }}</b><small>{{ row['note'] }}</small>
+            </ng-container>
+            <ng-template #plain>{{ row[c.key] }}</ng-template>
+          </span>
+        </div>
+        <dl *ngIf="doc.totals" class="pd__totals">
+          <div *ngFor="let t of doc.totals" [class.is-strong]="t.strong">
+            <dt>{{ 'web.procurement.' + t.label | translate }}</dt>
+            <dd [class.pr-muted]="t.value === 'N/A'">{{ t.value }}</dd>
+          </div>
+        </dl>
+      </div>
+    </div>
+
+    <ng-container *ngIf="doc.layout === 'request'">
+      <hr />
+      <div class="pd__record">
+        <p><strong>{{ 'web.procurement.createdBy' | translate }}:</strong>{{ doc.createdBy }}</p>
+        <p><strong>{{ 'web.procurement.modifiedTime' | translate }}:</strong><bdi>{{ doc.modifiedTime }}</bdi></p>
+      </div>
+    </ng-container>
+
+    <div *ngIf="doc.layout === 'order'" class="pd__signoff">
+      <p>{{ doc.note }}</p>
+      <div class="pd__split">
+        <div class="pd__sign">
+          <strong>{{ doc.createdBy }}</strong>
+          <small>{{ 'web.procurement.createdBy' | translate }}</small>
+        </div>
+        <div class="pd__end pd__bottom">
+          <small>{{ 'web.procurement.modifiedTime' | translate }}</small>
+          <p><bdi>{{ doc.modifiedTime }}</bdi></p>
+        </div>
+      </div>
+      <p class="pd__generated">{{ 'web.procurement.systemGenerated' | translate }}</p>
+    </div>
+  </div>
+</section>
+
+<ng-template #block let-b="b">
+  <div class="pd__block">
+    <strong>{{ 'web.procurement.' + b.title | translate }}</strong>
+    <p *ngFor="let line of b.lines; let i = index" [class.pr-muted]="line === 'N/A'" [class.pd__strong]="b.strong === i">{{ line }}</p>
+  </div>
+</ng-template>

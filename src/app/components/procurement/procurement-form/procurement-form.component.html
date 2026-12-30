@@ -1,0 +1,208 @@
+<form class="pf" novalidate autocomplete="off" (ngSubmit)="submit()">
+  <header class="pf__head">
+    <div class="pf__lead">
+      <button type="button" class="pf__back" (click)="back()" [attr.aria-label]="'web.procurement.back' | translate">
+        <img class="pr-ico" src="assets/images/procurement/arrow.svg" alt="" width="18" height="18" />
+      </button>
+      <div>
+        <h1>{{ 'web.procurement.' + config.title | translate }}</h1>
+        <p>{{ 'web.procurement.procurement' | translate }}/ {{ 'web.procurement.' + config.module | translate }}/ {{ 'web.procurement.' + config.title | translate }}</p>
+      </div>
+    </div>
+    <div class="pf__buttons">
+      <span class="pr-select pf__type">
+        <select [attr.aria-label]="'web.procurement.formType' | translate">
+          <option>{{ 'web.procurement.' + config.formType | translate }}</option>
+        </select>
+        <img class="pr-ico" src="assets/images/procurement/chevron.svg" alt="" width="14" height="14" />
+      </span>
+      <ng-container [ngTemplateOutlet]="actions"></ng-container>
+    </div>
+  </header>
+
+  <div class="pf__body">
+    <nav class="pf__card pf__nav" [attr.aria-label]="'web.procurement.sections' | translate">
+      <h2>{{ 'web.procurement.sections' | translate }}</h2>
+      <div>
+        <button *ngFor="let s of nav" type="button" [class.is-active]="active === s.title"
+          [attr.aria-current]="active === s.title ? 'true' : null" (click)="goTo(s)">
+          {{ 'web.procurement.' + s.title | translate }}
+        </button>
+      </div>
+    </nav>
+
+    <div class="pf__main">
+      <section *ngFor="let s of config.sections" class="pf__card" [id]="'pf-' + s.title">
+        <h2>{{ 'web.procurement.' + s.title | translate }}</h2>
+
+        <div *ngIf="s.kind === 'fields'" class="pf__fields">
+          <div *ngFor="let f of s.fields" class="pf__field" [class.pf__field--full]="f.full"
+            [class.pf__field--error]="error(s, f)" [ngSwitch]="f.type">
+            <label [attr.for]="id(s, f)">{{ 'web.procurement.' + f.label | translate }}<b *ngIf="f.required"> *</b></label>
+
+            <textarea *ngSwitchCase="'textarea'" class="pf__control" [id]="id(s, f)" [name]="id(s, f)"
+              [(ngModel)]="values[id(s, f)]" [placeholder]="placeholder(f) | translate"></textarea>
+
+            <span *ngSwitchCase="'date'" class="pf__date">
+              <button type="button" (click)="picker.showPicker()" [attr.aria-label]="'web.procurement.openCalendar' | translate">
+                <img class="pr-ico" src="assets/images/procurement/calendar.svg" alt="" width="16" height="16" />
+              </button>
+              <input class="pf__control" type="text" inputmode="numeric" maxlength="10" [id]="id(s, f)" [name]="id(s, f)"
+                [(ngModel)]="values[id(s, f)]" [placeholder]="placeholder(f) | translate" />
+              <input #picker type="date" class="pf__picker" tabindex="-1" aria-hidden="true"
+                (change)="setDate(id(s, f), picker.value)" />
+            </span>
+
+            <span *ngSwitchCase="'select'" class="pf__select">
+              <select class="pf__control" [class.is-empty]="!values[id(s, f)]" [id]="id(s, f)" [name]="id(s, f)"
+                [(ngModel)]="values[id(s, f)]">
+                <option value="">{{ placeholder(f) | translate }}</option>
+                <option *ngFor="let o of f.options" [value]="o">{{ o }}</option>
+              </select>
+              <img class="pr-ico" src="assets/images/procurement/chevron.svg" alt="" width="14" height="14" />
+            </span>
+
+            <app-procurement-lookup *ngSwitchCase="'lookup'" [options]="f.options || []" [disabled]="!!f.disabled"
+              [placeholder]="placeholder(f) | translate" [label]="'web.procurement.' + f.label | translate"
+              [(value)]="picks[id(s, f)]"></app-procurement-lookup>
+            <app-procurement-lookup *ngSwitchCase="'multi'" [multiple]="true" [options]="f.options || []"
+              [placeholder]="placeholder(f) | translate" [label]="'web.procurement.' + f.label | translate"
+              [(value)]="picks[id(s, f)]"></app-procurement-lookup>
+
+            <span *ngSwitchCase="'amount'" class="pf__amount">
+              <input class="pf__control" type="number" min="0" step="0.01" [id]="id(s, f)" [name]="id(s, f)"
+                [(ngModel)]="values[id(s, f)]" [placeholder]="placeholder(f) | translate" />
+              <span>AED</span>
+            </span>
+
+            <input *ngSwitchDefault class="pf__control" [type]="f.type" [id]="id(s, f)" [name]="id(s, f)"
+              [(ngModel)]="values[id(s, f)]" [placeholder]="placeholder(f) | translate" />
+
+            <small *ngIf="error(s, f) as e" role="alert">{{ 'web.procurement.' + e | translate }}</small>
+          </div>
+        </div>
+
+        <div *ngIf="s.kind === 'photo'" class="pf__photos">
+          <label class="pf__drop">
+            <input #photo type="file" accept="image/*" (change)="pickFile('photo', photo)" />
+            <span class="pf__drop-icon"><img src="assets/images/procurement/camera.svg" alt="" width="18" height="18" /></span>
+            <strong>{{ files['photo'] || ('web.procurement.addPhoto' | translate) }}</strong>
+          </label>
+          <label class="pf__drop">
+            <input #file type="file" (change)="pickFile('file', file)" />
+            <span class="pf__drop-icon"><img src="assets/images/procurement/upload.svg" alt="" width="18" height="18" /></span>
+            <strong>{{ files['file'] || ('web.procurement.singleFileUpload' | translate) }}</strong>
+            <span class="pf__browse">{{ 'web.procurement.browseFiles' | translate }}</span>
+          </label>
+        </div>
+
+        <div *ngIf="s.kind === 'lineItems'" class="pf__items">
+          <div class="pf__table-wrap">
+            <div class="pf__table" [class.pf__table--plain]="!s.priced">
+              <div class="pf__tr pf__tr--head">
+                <span>{{ 'web.procurement.select' | translate }}</span>
+                <span>{{ 'web.procurement.nameAndDescription' | translate }}</span>
+                <span *ngIf="s.priced">{{ 'web.procurement.unitPrice' | translate }}</span>
+                <span>{{ 'web.procurement.qty' | translate }}</span>
+                <span>{{ 'web.procurement.unit' | translate }}</span>
+                <span *ngIf="s.priced">{{ 'web.procurement.tax' | translate }} (%)</span>
+                <span *ngIf="s.priced" class="pf__end">{{ 'web.procurement.totalAmount' | translate }}</span>
+                <span *ngIf="s.priced"></span>
+              </div>
+              <div *ngFor="let line of lines; let i = index" class="pf__tr">
+                <span class="pf__select">
+                  <select class="pf__control" [name]="'line-type-' + i" [(ngModel)]="line.type"
+                    [attr.aria-label]="'web.procurement.select' | translate">
+                    <option value="Item">{{ 'web.procurement.item' | translate }}</option>
+                    <option value="Service">{{ 'web.procurement.service' | translate }}</option>
+                  </select>
+                  <img class="pr-ico" src="assets/images/procurement/chevron.svg" alt="" width="14" height="14" />
+                </span>
+                <span class="pf__stack">
+                  <app-procurement-lookup [options]="itemNames" [(value)]="line.name"
+                    [placeholder]="'web.procurement.select' | translate"
+                    [label]="'web.procurement.nameAndDescription' | translate"></app-procurement-lookup>
+                  <textarea class="pf__control" [name]="'line-desc-' + i" [(ngModel)]="line.description"
+                    [placeholder]="'web.procurement.enterDescription' | translate"
+                    [attr.aria-label]="'web.procurement.description' | translate"></textarea>
+                </span>
+                <span *ngIf="s.priced">
+                  <input class="pf__control" type="number" min="0" step="0.01" [name]="'line-price-' + i" [(ngModel)]="line.price"
+                    [placeholder]="'web.procurement.enterPrice' | translate" [attr.aria-label]="'web.procurement.unitPrice' | translate" />
+                </span>
+                <span>
+                  <input class="pf__control" type="number" min="0" [name]="'line-qty-' + i" [(ngModel)]="line.qty"
+                    [placeholder]="'web.procurement.qty' | translate" [attr.aria-label]="'web.procurement.qty' | translate" />
+                </span>
+                <span class="pf__text pr-muted">{{ unit(line) }}</span>
+                <span *ngIf="s.priced" class="pf__select">
+                  <select class="pf__control" [class.is-empty]="!line.tax" [name]="'line-tax-' + i" [(ngModel)]="line.tax"
+                    [attr.aria-label]="'web.procurement.tax' | translate">
+                    <option value="">{{ 'web.procurement.tax' | translate }}</option>
+                    <option value="0">0</option>
+                    <option value="5">5</option>
+                  </select>
+                  <img class="pr-ico" src="assets/images/procurement/chevron.svg" alt="" width="14" height="14" />
+                </span>
+                <span *ngIf="s.priced" class="pf__text pf__end"><b>{{ lineTotal(line) | number : '1.2-2' }}</b></span>
+                <span *ngIf="s.priced" class="pf__remove-cell">
+                  <button type="button" class="pf__remove" (click)="removeLine(i)"
+                    [attr.aria-label]="'web.procurement.removeLine' | translate">
+                    <img src="assets/images/procurement/plus-red.svg" alt="" width="16" height="16" />
+                  </button>
+                </span>
+              </div>
+            </div>
+          </div>
+
+          <button type="button" class="pr-btn pf__add" (click)="addLine()">
+            <img class="pr-ico" src="assets/images/procurement/plus.svg" alt="" width="14" height="14" />
+            {{ 'web.procurement.addNew' | translate }}
+          </button>
+
+          <ng-container *ngIf="s.priced">
+            <div class="pf__charges">
+              <strong>{{ 'web.procurement.additionalCharges' | translate }}</strong>
+              <label>
+                <input type="checkbox" class="pr-check" name="addDiscount" [(ngModel)]="addDiscount" />
+                {{ 'web.procurement.addDiscount' | translate }}
+              </label>
+              <input *ngIf="addDiscount" class="pf__control pf__discount" type="number" min="0" step="0.01" name="discount"
+                [(ngModel)]="discount" [placeholder]="'web.procurement.enterAmount' | translate"
+                [attr.aria-label]="'web.procurement.discount' | translate" />
+            </div>
+            <dl class="pf__totals">
+              <div class="is-strong">
+                <dt>{{ 'web.procurement.charges' | translate }}</dt>
+                <dd>{{ 'web.procurement.amountAed' | translate }}</dd>
+              </div>
+              <div>
+                <dt>{{ 'web.procurement.subTotal' | translate }}</dt>
+                <dd>{{ subTotal | number : '1.2-2' }}</dd>
+              </div>
+              <div *ngIf="addDiscount">
+                <dt>{{ 'web.procurement.discount' | translate }}</dt>
+                <dd>{{ discount || 0 | number : '1.2-2' }}</dd>
+              </div>
+              <div class="is-bold">
+                <dt>{{ 'web.procurement.grandTotal' | translate }}</dt>
+                <dd>{{ grandTotal | number : '1.2-2' }}</dd>
+              </div>
+            </dl>
+          </ng-container>
+        </div>
+      </section>
+    </div>
+  </div>
+
+  <footer class="pf__foot">
+    <ng-container [ngTemplateOutlet]="actions"></ng-container>
+  </footer>
+</form>
+
+<ng-template #actions>
+  <button type="button" class="pr-btn" (click)="back()">{{ 'web.procurement.cancel' | translate }}</button>
+  <button type="button" class="pr-btn pr-btn--primary pf__submit" (click)="submit()">
+    {{ 'web.procurement.submitDetails' | translate }}
+  </button>
+</ng-template>

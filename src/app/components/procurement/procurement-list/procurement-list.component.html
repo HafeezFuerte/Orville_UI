@@ -1,0 +1,174 @@
+<div class="pl">
+  <header class="pl__head">
+    <div class="pl__titles">
+      <h1>{{ 'web.procurement.' + config.title | translate }}</h1>
+      <p>{{ 'web.procurement.' + config.subtitle | translate }}</p>
+    </div>
+    <button *ngIf="config.createLabel" type="button" class="pr-btn pr-btn--primary" (click)="create()">
+      <img src="assets/images/procurement/plus-white.svg" alt="" width="16" height="16" />
+      {{ 'web.procurement.' + config.createLabel | translate }}
+    </button>
+  </header>
+
+  <section class="pl__card">
+    <div class="pl__toolbar">
+      <label class="pl__search">
+        <img class="pr-ico" src="assets/images/procurement/search.svg" alt="" width="16" height="16" />
+        <input
+          type="search"
+          [(ngModel)]="search"
+          (ngModelChange)="page = 1"
+          [placeholder]="'web.procurement.' + config.search | translate"
+          [attr.aria-label]="'web.procurement.' + config.search | translate"
+        />
+      </label>
+
+      <div class="pl__actions">
+        <div class="pr-select">
+          <select
+            [(ngModel)]="view"
+            (ngModelChange)="page = 1"
+            [attr.aria-label]="'web.procurement.' + config.viewAll | translate"
+          >
+            <option value="">{{ 'web.procurement.' + config.viewAll | translate }}</option>
+            <ng-container *ngIf="config.viewKey as key">
+              <option *ngFor="let o of options(key)" [value]="o">{{ o }}</option>
+            </ng-container>
+          </select>
+          <img class="pr-ico" src="assets/images/procurement/chevron-dark.svg" alt="" width="14" height="14" />
+        </div>
+
+        <div class="pr-pop">
+          <button
+            type="button"
+            class="pr-btn pr-btn--sm"
+            [attr.aria-expanded]="openPanel === 'filter'"
+            (click)="openPanel = openPanel === 'filter' ? null : 'filter'"
+          >
+            <img class="pr-ico" src="assets/images/procurement/filter.svg" alt="" width="16" height="16" />
+            {{ 'web.procurement.filter' | translate }}
+          </button>
+          <div *ngIf="openPanel === 'filter'" class="pr-pop__panel">
+            <label *ngFor="let key of config.filters" class="pr-pop__field">
+              {{ 'web.procurement.' + columnLabel(key) | translate }}
+              <span class="pr-select">
+                <select [(ngModel)]="filterValues[key]" (ngModelChange)="page = 1">
+                  <option [ngValue]="undefined">{{ 'web.procurement.all' | translate }}</option>
+                  <option *ngFor="let o of options(key)" [ngValue]="o">{{ o }}</option>
+                </select>
+                <img class="pr-ico" src="assets/images/procurement/chevron-dark.svg" alt="" width="14" height="14" />
+              </span>
+            </label>
+          </div>
+        </div>
+
+        <div class="pr-pop">
+          <button
+            type="button"
+            class="pr-btn pr-btn--sm"
+            [attr.aria-expanded]="openPanel === 'column'"
+            (click)="openPanel = openPanel === 'column' ? null : 'column'"
+          >
+            <img class="pr-ico" src="assets/images/procurement/clipboard.svg" alt="" width="16" height="16" />
+            {{ 'web.procurement.column' | translate }}
+          </button>
+          <div *ngIf="openPanel === 'column'" class="pr-pop__panel">
+            <label *ngFor="let c of hideable">
+              <input type="checkbox" class="pr-check" [checked]="!hidden.has(c.key)" (change)="toggleColumn(c.key)" />
+              {{ 'web.procurement.' + c.label | translate }}
+            </label>
+          </div>
+        </div>
+
+        <button type="button" class="pr-btn pr-btn--sm" (click)="exportCsv()">
+          <img class="pr-ico" src="assets/images/procurement/download.svg" alt="" width="16" height="16" />
+          {{ 'web.procurement.export' | translate }}
+        </button>
+      </div>
+    </div>
+
+    <div class="pl__scroll" [class.pl__scroll--pinned]="pinned.length" tabindex="0" role="region"
+      [attr.aria-label]="'web.procurement.' + config.title | translate">
+      <div class="pl__table" role="table" [style.min-width.px]="tableWidth">
+        <div class="pl__row pl__row--head" role="row">
+          <div class="pl__group" [class.pl__group--pinned]="pinned.length">
+            <span class="pl__cell" style="flex: 0 0 16px" role="columnheader">
+              <input type="checkbox" class="pr-check" [checked]="allSelected" (change)="toggleAll()"
+                [attr.aria-label]="'web.procurement.selectAll' | translate" />
+            </span>
+            <span *ngFor="let c of pinned" class="pl__cell" [style.flex]="flex(c)" role="columnheader">
+              {{ 'web.procurement.' + c.label | translate }}
+            </span>
+          </div>
+          <div class="pl__group pl__group--rest">
+            <span *ngFor="let c of scrolling" class="pl__cell" [style.flex]="flex(c)" role="columnheader">
+              {{ 'web.procurement.' + c.label | translate }}
+            </span>
+          </div>
+        </div>
+
+        <div *ngFor="let row of rows" class="pl__row" role="row">
+          <div class="pl__group" [class.pl__group--pinned]="pinned.length">
+            <span class="pl__cell" style="flex: 0 0 16px" role="cell">
+              <input type="checkbox" class="pr-check" [checked]="selected.has(row)" (change)="toggleRow(row)"
+                [attr.aria-label]="row['id']" />
+            </span>
+            <ng-container *ngFor="let c of pinned"
+              [ngTemplateOutlet]="cell" [ngTemplateOutletContext]="{ c: c, value: row[c.key], row: row }"></ng-container>
+          </div>
+          <div class="pl__group pl__group--rest">
+            <ng-container *ngFor="let c of scrolling"
+              [ngTemplateOutlet]="cell" [ngTemplateOutletContext]="{ c: c, value: row[c.key], row: row }"></ng-container>
+          </div>
+        </div>
+
+        <p *ngIf="!rows.length" class="pl__empty">{{ 'web.procurement.noRecords' | translate }}</p>
+      </div>
+    </div>
+
+    <footer class="pr-foot">
+      <div class="pr-foot__side">
+        <span>{{ 'web.procurement.show' | translate }}</span>
+        <span class="pr-select">
+          <select [(ngModel)]="pageSize" (ngModelChange)="page = 1" [attr.aria-label]="'web.procurement.show' | translate">
+            <option [ngValue]="10">10</option>
+            <option [ngValue]="25">25</option>
+            <option [ngValue]="50">50</option>
+          </select>
+          <img class="pr-ico" src="assets/images/procurement/chevron-sm.svg" alt="" width="12" height="12" />
+        </span>
+        <span *ngIf="total === 1; else range">{{ 'web.procurement.showingOne' | translate }}</span>
+        <ng-template #range>
+          <span>{{ 'web.procurement.showingRange' | translate : { start: start, end: end, total: (total | number) } }}</span>
+        </ng-template>
+      </div>
+      <div class="pr-foot__side">
+        <span>{{ 'web.procurement.pageOf' | translate : { page: page, pages: pages } }}</span>
+        <button type="button" class="pr-page" [class.pr-page--off]="page === 1" [disabled]="page === 1"
+          (click)="page = page - 1" [attr.aria-label]="'web.procurement.previousPage' | translate">‹</button>
+        <button type="button" class="pr-page pr-page--active" aria-current="page">{{ page }}</button>
+        <button type="button" class="pr-page" [disabled]="!hasNext" (click)="page = page + 1"
+          [attr.aria-label]="'web.procurement.nextPage' | translate">›</button>
+      </div>
+    </footer>
+  </section>
+</div>
+
+<ng-template #cell let-c="c" let-value="value" let-row="row">
+  <span class="pl__cell" [style.flex]="flex(c)" role="cell">
+    <span *ngIf="value === 'N/A'; else filled" class="pr-muted">N/A</span>
+    <ng-template #filled [ngSwitch]="c.kind">
+      <span *ngSwitchCase="'badge'" class="pr-badge" [ngClass]="tone(value)">{{ value }}</span>
+      <span *ngSwitchCase="'chip'" class="pr-chip">{{ value }}</span>
+      <ng-container *ngSwitchCase="'link'">
+        <button *ngIf="config.detailPath; else plainLink" type="button" class="pr-link pl__text"
+          [class.pl__text--one]="c.nowrap" [title]="value" (click)="open(row)">{{ value }}</button>
+        <ng-template #plainLink>
+          <span class="pl__text pl__text--blue" [class.pl__text--one]="c.nowrap" [title]="value">{{ value }}</span>
+        </ng-template>
+      </ng-container>
+      <span *ngSwitchDefault class="pl__text" [class.pl__text--strong]="c.kind === 'strong'"
+        [class.pl__text--one]="c.nowrap" [title]="value">{{ value }}</span>
+    </ng-template>
+  </span>
+</ng-template>
