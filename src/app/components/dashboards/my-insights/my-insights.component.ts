@@ -24,26 +24,49 @@ export class MyInsightsComponent implements OnInit {
     properties: { count: 0 },
     units: { count: '0' },
     rooms: { count: '0' }, 
+    leases: { count: '0',last_year_count: '0',
+    active_count: '0',active_last_year_count: '0',
+    completed_count: '0',completed_last_year_count: '0',
+    renewed_leases: '0',renewed_last_year_leases: '0',
+    draft_leases: '0',draft_last_year_leases: '0'  },
+    workorders: { count: '0',last_year_count: '0',
+    open_count: '0',open_last_year_count: '0',
+    completed_count: '0',completed_last_year_count: '0'  },
     occupancy: { percentage: 0, units: 0 },
     vacant: { percentage: 0, units: 0 }
+  };
+   class_nm = {
+    primary: '#26264F',
+    accent: '#BD9759',
+    accentLight: '#F7F1E7',
+    info: '#3E6FA8',
+    success: '#27865B',
+    warning: '#D08A28',
+    error: '#C94A4A',
+    muted: '#6B6B7D',
+    text: '#252536',
+    track: '#E4E4EC',
+    slate: '#94a3b8'
   };
   highlightMetricsdata:any={};
   // Sparkline Chart Options
   public sparklineLineOptions: any = {};
   public sparklineRoomsOptions: any = {};
   /** Figma 753:15559 — gold pill bars (same heights as lease YTD) */
-  public propertyYtdBars = [35, 68, 88, 31, 61, 30, 0, 0, 0, 0, 0, 0];
+  public propertyYtdBars:any = [];
 
   // Donut Chart Options
   public occupancyRadialOptions: any = {};
   public vacantRadialOptions: any = {};
  
   public propertiesDonutOptions: any = {};
-  public DonutData: any = { "properties": [],  "units":  [],  "rooms":[]};
+  public DonutData: any = { "properties": [],  "units":  [],  "rooms":[],
+  "request_status":[], "workorder_status":[],"workorder_by_category":[]};
   public unitsDonutOptions: any = {};
   public roomsDonutOptions: any = {};
   public parkingData: any = {};
-
+  public contactsData: any = {};
+  public selectedContactTab:any={tab_name: 'All',active:0,in_active:0};
   public contactStatusDonutOptions: any = {};
   public expensePieOptions: any = {};
   public expenseLegend: { label: string; color: string }[] = [];
@@ -64,11 +87,14 @@ export class MyInsightsComponent implements OnInit {
   public landlordPlaceholders = [1, 2, 3];
   public leaseActiveOptions: any = {};
   public leaseDraftOptions: any = {};
-  public leaseYtdBars = [35, 68, 88, 31, 61, 30, 0, 0, 0, 0, 0, 0];
+  public leaseYtdBars:any = []; 
+  public leaseCMdBars:any = [];
+  public leaseRWdBars:any = [];
+  public leaseDRdBars:any = [];
   public incomeOverviewOptions: any = {};
-  public woTotalOrderOptions: any = {};
-  public woNewOrderOptions: any = {};
-  public woTotalResolvedOptions: any = {};
+  public woTotalOrderOptions: any = [];
+  public woNewOrderOptions: any =  [];
+  public woTotalResolvedOptions: any =  [];
   public woResolveRateOptions: any = {};
   public unitHealthOptions: any = {};
   /** Figma 787:18360 — pill bars (value / 40) */
@@ -152,6 +178,21 @@ export class MyInsightsComponent implements OnInit {
             this.highlightMetrics.properties.count=table0.properties
             this.highlightMetrics.units.count=table0.units
             this.highlightMetrics.rooms.count=table0.rooms
+            let temp_leases_cnt=JSON.parse(table0.leases)[0] || {};
+            this.highlightMetrics.leases={
+              count: temp_leases_cnt.leases,last_year_count:temp_leases_cnt.last_year_leases,
+              active_count: temp_leases_cnt.active_leases,active_last_year_count:temp_leases_cnt.active_last_year_leases,
+              completed_count: temp_leases_cnt.completed_leases,completed_last_year_count:temp_leases_cnt.completed_last_year_leases,
+              renewed_leases: temp_leases_cnt.renewed_leases,renewed_last_year_leases:temp_leases_cnt.renewed_last_year_leases,
+              draft_leases: temp_leases_cnt.draft_leases,draft_last_year_leases:temp_leases_cnt.draft_last_year_leases   }
+              
+              let temp_wordorders_cnt=JSON.parse(table0.workorders)[0] || {};
+              this.highlightMetrics.workorders={
+                count: temp_wordorders_cnt.workorders,last_year_count:temp_wordorders_cnt.last_year_workorders,
+                open_count: temp_wordorders_cnt.open_workorders,open_last_year_count:temp_wordorders_cnt.open_last_year_workorders,
+                completed_count: temp_wordorders_cnt.resolved_workorders,completed_last_year_count:temp_wordorders_cnt.resolved_last_year_workorders
+              }
+ 
             this.highlightMetrics.occupancy={percentage:Math.round((table0.occupied/table0.units) *100),units:table0.units }
             this.highlightMetricsdata=table0;
             this.highlightMetrics.vacant={percentage:Math.round((table0.vacant/table0.units) * 100),units:table0.units }
@@ -160,8 +201,26 @@ export class MyInsightsComponent implements OnInit {
           this.DonutData.properties =res.objResult.property_by_type  || [];
           this.DonutData.units =res.objResult.units_by_type  || [];
           this.DonutData.rooms =res.objResult.rooms_by_type  || []; 
+
+          let temp_request_cnt= JSON.parse(table0.requests_by_status) || {};
+          if(temp_request_cnt.length>0){
+            this.DonutData.request_status.push({'status':"Open",cnt:temp_request_cnt[0].Open});
+            this.DonutData.request_status.push({'status':"Accepted",cnt:temp_request_cnt[0].Accepted});
+            this.DonutData.request_status.push({'status':"Resolved",cnt:temp_request_cnt[0].Resolved}); 
+          }
+           
+          this.DonutData.workorder_by_status =JSON.parse(table0.workorder_by_status) ||[];
+          this.DonutData.workorder_by_category =JSON.parse(table0.workorder_by_category) ||[];
+          this.DonutData.workorder_by_category =
+              this.DonutData.workorder_by_category.map((item:any) => ({
+                ...item,
+                randomColor: this.generateAnyRandomColor()
+              }));
+
           this.parkingData=res.objResult.parking_by_status;
+          this.contactsData=JSON.parse(res.objResult.contacts[0].json_result) || {}; 
           this.initCharts();
+          this.setContactTab('All');
           let table1=res.objResult.month_charts[0]  || {};
           if(table1){
             const resJson=JSON.parse(table1.jsonResult);
@@ -176,6 +235,39 @@ export class MyInsightsComponent implements OnInit {
             tbname=resJson.filter((item:any)=>item.TableName=='property_unit_rooms') || [];
             tbname.forEach((element:any) => {
               this.sparklineRoomsOptions.series[0].data.push(element.cnt);
+            });
+
+            //leases
+            tbname=resJson.filter((item:any)=>item.TableName=='leases') || [];
+            tbname.forEach((element:any) => {
+              this.leaseYtdBars.push(element.cnt);
+              this.leaseActiveOptions.series[0].data.push(element.cnt);
+            });
+            tbname=resJson.filter((item:any)=>item.TableName=='completed_leases') || [];
+            tbname.forEach((element:any) => {
+              this.leaseCMdBars.push(element.cnt); 
+            });
+            tbname=resJson.filter((item:any)=>item.TableName=='draft_leases') || [];
+            tbname.forEach((element:any) => { 
+              this.leaseDraftOptions.series[0].data.push(element.cnt);
+            });
+            tbname=resJson.filter((item:any)=>item.TableName=='renewed_leases') || [];
+            tbname.forEach((element:any) => {
+              this.leaseRWdBars.push(element.cnt); 
+            });
+
+            // workorders 
+            tbname=resJson.filter((item:any)=>item.TableName=='workorders') || [];
+            tbname.forEach((element:any) => {
+              this.woTotalOrderOptions.series[0].data.push(element.cnt); 
+            });
+            tbname=resJson.filter((item:any)=>item.TableName=='open_workorders') || [];
+            tbname.forEach((element:any) => {
+              this.woNewOrderOptions.series[0].data.push(element.cnt); 
+            });
+            tbname=resJson.filter((item:any)=>item.TableName=='resolve_workorders') || [];
+            tbname.forEach((element:any) => {
+              this.woTotalResolvedOptions.series[0].data.push(element.cnt); 
             });
           }
          
@@ -192,6 +284,24 @@ export class MyInsightsComponent implements OnInit {
   ngOnInit(): void {  
     this.loadLookup(12,0,this.currentUser?.userCode,'');
   }
+  setContactTab(tab_name:string){
+    this.selectedContactTab.tab_name=tab_name;
+    this.selectedContactTab.active=this.getContactType(this.selectedContactTab.tab_name).active;
+    this.selectedContactTab.in_active=this.getContactType(this.selectedContactTab.tab_name).in_active
+    this.contactStatusDonutOptions = this.createDonut([this.selectedContactTab.active, this.selectedContactTab.in_active], [this.class_nm.success, this.class_nm.warning], ['Active', 'Inactive'], 'none');
+    this.contactStatusDonutOptions.chart = {
+      ...this.contactStatusDonutOptions.chart,
+      height: 254,
+      width: 254,
+      toolbar: { show: false }
+    };
+  }
+  getContactType(str_type:any){
+    let list=this.contactsData?.[str_type]  || []
+    if(list){
+      return (list)[0] || [];
+    }
+  }
   generateAnyRandomColor(): string{
     const letters = '0123456789ABCDEF';
     let color = '#';
@@ -202,26 +312,14 @@ export class MyInsightsComponent implements OnInit {
   }
   private initCharts() {
     const defaultFont = "'Hanken Grotesk', sans-serif";
-    const c = {
-      primary: '#26264F',
-      accent: '#BD9759',
-      accentLight: '#F7F1E7',
-      info: '#3E6FA8',
-      success: '#27865B',
-      warning: '#D08A28',
-      error: '#C94A4A',
-      muted: '#6B6B7D',
-      text: '#252536',
-      track: '#E4E4EC',
-      slate: '#94a3b8'
-    };
+    
 
     // 1. Highlight sparklines — Figma 753:15714
     this.sparklineLineOptions = {
       series: [{ name: 'Units', data: [] }], //[10, 20, 15, 30, 25, 40, 35, 50, 12, 10, 8, 6]
       chart: { type: 'line', height: 128, sparkline: { enabled: true }, fontFamily: defaultFont, toolbar: { show: false } },
       stroke: { curve: 'smooth', width: 2 },
-      colors: [c.accent],
+      colors: [this.class_nm.accent],
       grid: { show: false },
       tooltip: { enabled: false }
     };
@@ -230,7 +328,7 @@ export class MyInsightsComponent implements OnInit {
       series: [{ name: 'Rooms', data: [] }],//[10, 25, 15, 30, 25, 50, 35, 45, 14, 12, 9, 7]
       chart: { type: 'line', height: 128, sparkline: { enabled: true }, fontFamily: defaultFont, toolbar: { show: false } },
       stroke: { curve: 'smooth', width: 2 },
-      colors: [c.info],
+      colors: [this.class_nm.info],
       grid: { show: false },
       tooltip: { enabled: false }
     };
@@ -252,14 +350,14 @@ export class MyInsightsComponent implements OnInit {
               fontSize: '18px',
               fontWeight: 900,
               fontFamily: defaultFont,
-              color: c.text,
+              color: this.class_nm.text,
               offsetY: 6,
               formatter: (val: number) => `${val}%`
             }
           }
         }
       },
-      colors: [c.primary],
+      colors: [this.class_nm.primary],
       stroke: { lineCap: 'round' }
     };
 
@@ -279,7 +377,7 @@ export class MyInsightsComponent implements OnInit {
               fontSize: '18px',
               fontWeight: 900,
               fontFamily: defaultFont,
-              color: c.text,
+              color: this.class_nm.text,
               offsetY: 6,
               formatter: (val: number) => `${val}%`
             }
@@ -312,18 +410,18 @@ export class MyInsightsComponent implements OnInit {
       { label: 'All rooms', value: this.DonutData.rooms.reduce((sum:any, item:any) => sum + Number(item.cnt), 0).toString() }
     );
 
-    // 4. Contact Status Analytics
-    this.contactStatusDonutOptions = this.createDonut([5164, 3], [c.success, c.warning], ['Active', 'Inactive'], 'none');
-    this.contactStatusDonutOptions.chart = {
-      ...this.contactStatusDonutOptions.chart,
-      height: 254,
-      width: 254,
-      toolbar: { show: false }
-    };
+    // // 4. Contact Status Analytics
+    // this.contactStatusDonutOptions = this.createDonut([this.getContactType(this.selectedContactTab).active, this.getContactType(this.selectedContactTab).in_active], [this.class_nm.success, this.class_nm.warning], ['Active', 'Inactive'], 'none');
+    // this.contactStatusDonutOptions.chart = {
+    //   ...this.contactStatusDonutOptions.chart,
+    //   height: 254,
+    //   width: 254,
+    //   toolbar: { show: false }
+    // };
 
     // 6. Lease Highlights
-    this.leaseActiveOptions = this.createLeaseLineSparkline([28, 42, 30, 55, 45, 70, 52, 64, 48, 60, 42, 58], c.accent);
-    this.leaseDraftOptions = this.createLeaseLineSparkline([32, 24, 48, 36, 62, 50, 68, 55, 44, 58, 40, 52], '#4896fe');
+    this.leaseActiveOptions = this.createLeaseLineSparkline([], this.class_nm.accent);
+    this.leaseDraftOptions = this.createLeaseLineSparkline([], '#4896fe');
 
     // 7. Income & Expense
     this.incomeOverviewOptions = {
@@ -331,7 +429,7 @@ export class MyInsightsComponent implements OnInit {
       chart: { type: 'bar', height: 290, toolbar: { show: false }, fontFamily: defaultFont },
       plotOptions: { bar: { borderRadius: 20, columnWidth: '42%', distributed: true, borderRadiusApplication: 'around' } },
       dataLabels: { enabled: false },
-      colors: ['#375dfb', c.error],
+      colors: ['#375dfb', this.class_nm.error],
       legend: { show: false },
       grid: {
         strokeDashArray: 4,
@@ -343,7 +441,7 @@ export class MyInsightsComponent implements OnInit {
         categories: ['Paid', 'Outstanding'],
         axisBorder: { show: false },
         axisTicks: { show: false },
-        labels: { rotate: 0, style: { fontFamily: defaultFont, colors: c.muted, fontSize: '12px', fontWeight: 600 } }
+        labels: { rotate: 0, style: { fontFamily: defaultFont, colors: this.class_nm.muted, fontSize: '12px', fontWeight: 600 } }
       },
       yaxis: {
         min: 0,
@@ -351,7 +449,7 @@ export class MyInsightsComponent implements OnInit {
         tickAmount: 5,
         labels: {
           formatter: (val: number) => (val === 0 ? '0' : Math.round(val / 1000000) + ' M'),
-          style: { fontFamily: defaultFont, colors: c.muted, fontSize: '14px', fontWeight: 600 }
+          style: { fontFamily: defaultFont, colors: this.class_nm.muted, fontSize: '14px', fontWeight: 600 }
         }
       }
     };
@@ -385,9 +483,9 @@ export class MyInsightsComponent implements OnInit {
     };
 
     // 8. Work Order Insights
-    this.woTotalOrderOptions = this.createBarSparkline([5, 10, 8, 15, 12, 20, 18, 25, 22, 30, 28, 35], '#16cbc7', '#EEEEF5');
-    this.woNewOrderOptions = this.createLineSparkline([10, 15, 10, 20, 15, 25, 20, 30], c.info);
-    this.woTotalResolvedOptions = this.createBarSparkline([5, 8, 12, 10, 15, 18, 20, 22, 25, 28, 30, 35], '#5347ce', '#EEEEF5');
+    this.woTotalOrderOptions = this.createBarSparkline([], '#16cbc7', '#EEEEF5');
+    this.woNewOrderOptions = this.createLineSparkline([], this.class_nm.info);
+    this.woTotalResolvedOptions = this.createBarSparkline([], '#5347ce', '#EEEEF5');
 
     // 9. Work Order Donut Charts — Figma 784:18273 palette
     const wo = {
@@ -399,17 +497,18 @@ export class MyInsightsComponent implements OnInit {
       lilac: '#887CFD'
     };
     this.workOrderRequestsOptions = this.withDonutNumberOnTop(
-      this.createDonut([800, 300, 157], [wo.purple, wo.teal, wo.yellow], ['Open', 'Closed', 'Other'], { label: 'Total Requests', value: '1,257' })
+      this.createDonut(this.DonutData.request_status.map((item:any) => item.cnt), [wo.purple,wo.yellow, wo.teal], this.DonutData.request_status.map((item:any) => item.status), { label: 'Total Requests', value:this.DonutData.request_status.reduce((sum:any, item:any) => sum + Number(item.cnt), 0).toString()  })
     );
     this.workOrderStatusOptions = this.withDonutNumberOnTop(
-      this.createDonut([500, 365], [wo.navy, wo.blue], ['New', 'Resolved'], { label: 'Work Orders', value: '865' })
+      this.createDonut(this.DonutData.workorder_by_status.map((item:any) => item.cnt), [wo.purple, wo.teal], this.DonutData.workorder_by_status.map((item:any) => item.status), { label: 'Total Requests', value: this.DonutData.workorder_by_status.reduce((sum:any, item:any) => sum + Number(item.cnt), 0).toString() })
+     // this.createDonut([500, 365], [wo.navy, wo.blue], ['New', 'Resolved'], { label: 'Work Orders', value: '865' })
     );
     this.workOrderDistOptions = this.withDonutNumberOnTop(
       this.createDonut(
-        [300, 200, 150, 100, 65, 50],
-        [wo.navy, wo.blue, wo.lilac, wo.yellow, wo.purple, wo.teal],
-        ['Electrical', 'Doors & Locks', 'Plumbing', 'Air Conditioner', 'Cleaning Issues', 'Joinery'],
-        { label: 'Work Orders', value: '865' }
+        this.DonutData.workorder_by_category.map((item:any) => item.cnt),
+        this.DonutData.workorder_by_category.map((item:any) => item.randomColor),
+        this.DonutData.workorder_by_category.map((item:any) => item.category),
+        { label: 'Work Orders', value: this.DonutData.workorder_by_category.reduce((sum:any, item:any) => sum + Number(item.cnt), 0).toString() }
       ),
       267
     );
@@ -430,7 +529,7 @@ export class MyInsightsComponent implements OnInit {
       plotOptions: { bar: { columnWidth: '18%', borderRadius: 0, borderRadiusApplication: 'around' } },
       xaxis: {
         categories: ['Jan 25', 'Feb 25', 'Mar 25', 'Apr 25', 'May 25', 'Jun 25', 'Jul 25', 'Aug 25', 'Sep 25', 'Oct 25', 'Nov 25', 'Dec 25'],
-        labels: { style: { fontFamily: defaultFont, colors: c.muted, fontSize: '14px', fontWeight: 500 }, rotate: 0, hideOverlappingLabels: false },
+        labels: { style: { fontFamily: defaultFont, colors: this.class_nm.muted, fontSize: '14px', fontWeight: 500 }, rotate: 0, hideOverlappingLabels: false },
         axisBorder: { show: false },
         axisTicks: { show: false }
       },
@@ -438,7 +537,7 @@ export class MyInsightsComponent implements OnInit {
         min: 0,
         max: 100,
         tickAmount: 4,
-        labels: { style: { fontFamily: defaultFont, colors: c.muted, fontSize: '14px', fontWeight: 600 } }
+        labels: { style: { fontFamily: defaultFont, colors: this.class_nm.muted, fontSize: '14px', fontWeight: 600 } }
       },
       grid: { strokeDashArray: 4, borderColor: '#E4E4EC', xaxis: { lines: { show: false } }, padding: { left: 8, right: 4 } },
       colors: ['#2563EB', '#316EF3', '#4F84F9', '#87ACFF'],
@@ -504,7 +603,7 @@ export class MyInsightsComponent implements OnInit {
     };
 
     this.unitStatsOccupancyOptions = this.withDonutNumberOnTop(
-      this.createDonut([82, 12, 6], [c.primary, c.info, '#A78BFA'], ['Occupied', 'Vacant', 'Sold'], {
+      this.createDonut([82, 12, 6], [this.class_nm.primary, this.class_nm.info, '#A78BFA'], ['Occupied', 'Vacant', 'Sold'], {
         label: 'Occupancy Rate',
         value: '82%'
       }),
@@ -566,7 +665,7 @@ export class MyInsightsComponent implements OnInit {
         labels: {
           style: {
             fontFamily: defaultFont,
-            colors: Array(11).fill(c.muted),
+            colors: Array(11).fill(this.class_nm.muted),
             fontSize: '14px',
             fontWeight: 600
           }
@@ -577,7 +676,7 @@ export class MyInsightsComponent implements OnInit {
         max: 50,
         tickAmount: 5,
         labels: {
-          style: { fontFamily: defaultFont, colors: c.muted, fontSize: '14px', fontWeight: 600 },
+          style: { fontFamily: defaultFont, colors: this.class_nm.muted, fontSize: '14px', fontWeight: 600 },
           formatter: (val: number) => (val === 0 ? '0' : `${val} M`)
         }
       },
@@ -609,7 +708,7 @@ export class MyInsightsComponent implements OnInit {
       dataLabels: { enabled: false },
       legend: { show: false },
       xaxis: { categories: ['Indonesia', 'Bangladesh', 'Philippines', 'United Arab Emirates', 'India', 'Cameroon'], labels: { show: false } },
-      colors: [c.info]
+      colors: [this.class_nm.info]
     };
     
   }

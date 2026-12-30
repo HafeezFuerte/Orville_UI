@@ -205,7 +205,7 @@ accounts: any = [];
     // Right panel
     propertyType: ['', Validators.required],
     purchaseValue: [0, Validators.required],
-
+    tourCode: [''],
     serviceRequest: [true],
     includeAmenities: [false],
 
@@ -275,6 +275,7 @@ accounts: any = [];
                   tags: this.property.tags ?? '',
                   description: this.property.strdesc ?? this.property.desc ?? this.property.description ?? '',
                   propertyType: this.property.property_type ?? this.property.propertyType,
+                  tourCode:this.property.tour_code ??'',
                   purchaseValue: this.property.purchase_value ?? this.property.purchage_value ?? this.property.purchaseValue
               });
             this.loadMasterDataByType( 2, 1001, 'states', this.property.country_id.toString(), '', () => { this.propertyForm.patchValue({ state: this.property.state_id }); } );
@@ -526,6 +527,7 @@ onPropertyImageSelected(files: File[]): void {
       purchage_value: Number(form.purchaseValue) || 0,
       purchase_value: Number(form.purchaseValue) || 0,
       amenities: this.selectedAmenities.join(','),
+      tour_code:form.tourCode,
       id: this.property?.id || 0,
       fixedPayments: form.payments.map((payment: any) => ({
         account_id: Number(payment.selectAccount),

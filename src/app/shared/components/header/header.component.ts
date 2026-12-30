@@ -7,6 +7,7 @@ import { Common_TabsService } from '../../../components/portfolio/services/commo
 import { AuthPayload } from '../../../components/common/store/login-auth-params/auth.models';
 import { CommonService } from '../../../services/common.service';
 import { HeaderScopeService } from '../../services/header-scope.service';
+import { ToastrService } from 'ngx-toastr';
 interface Item {
   id: number;
   name: string;
@@ -123,18 +124,19 @@ export class HeaderComponent {
     private translate: TranslateService,
     private commontabservice:Common_TabsService,
     private commonservice:CommonService,
-    private scope: HeaderScopeService
+    private scope: HeaderScopeService,
+    private toastr:ToastrService
   ) {
     const savedLang = localStorage.getItem('selectedLang') || 'EN';
     this.selectedLanguage = this.languages.find(l => l.code === savedLang) || this.languages[0];
     this.isDarkTheme = localStorage.getItem('ynex-theme-mode') === 'dark';
   }
-  loadLookup(typeId:number,filterId: number, targetProperty: string, nameField: string) {
+  loadLookup(typeId:number,filterId: number, filterText?: string, filterText1?: string) {
     this.commontabservice.getMasterByType({
       typeId: typeId,
       filterId: filterId,
-      filterText: '',
-      filterText1: ''
+      filterText: filterText,
+      filterText1: filterText1
     }).subscribe({
       next: (res: any) => {
         if (res.statusCode == 200 && res.objResult && res.objResult.table) {  
@@ -143,6 +145,13 @@ export class HeaderComponent {
           else if (typeId==105){
             this.notifications=res.objResult.table;
             this.notificationCount= this.notifications.filter((n) => !n.is_read).length
+          }
+          else if (typeId==135)
+          {
+            this.toastr.success("Successfully marked as read");
+            setTimeout(() => {
+              this.loadLookup(105,0,'0',this.currentUser?.roleCode);
+            }, 2000);
           }
          
         }
@@ -286,8 +295,8 @@ export class HeaderComponent {
     const htmlElement = this.elementRef.nativeElement.ownerDocument.documentElement;
     this.renderer.setAttribute(htmlElement, 'dir', savedLang === 'AR' ? 'rtl' : 'ltr');
     if(this.currentUser?.roleCode=="A"  )
-    this.loadLookup(11,0,'','');
-    this.loadLookup(105,0,'','');
+      this.loadLookup(11,0,'',this.currentUser?.roleCode);
+    this.loadLookup(105,0,'0',this.currentUser?.roleCode);
     this.navServices.items.subscribe((menuItems) => {
       this.items = menuItems;
     });
@@ -374,11 +383,17 @@ export class HeaderComponent {
     }
   }
   removeNotify(id: string): void {
-    this.notifications = this.notifications.filter((item) => item.code !== id);
+    //this.notifications = this.notifications.filter((item) => item.code !== id);
+    this.loadLookup(135,0,'',id);
   }
 
   markAllNotificationsRead(): void {
-    this.notifications = this.notifications.map((item) => ({ ...item, is_read: false }));
+    let selected_codes='';
+    this.notifications.map((row:any) => 
+      selected_codes += !row.is_read ? row.code + "," : ''
+  );
+  this.loadLookup(135,0,'',selected_codes);
+    //this.notifications = this.notifications.map((item) => ({ ...item, is_read: false }));
   }
   handleCardClick(event: MouseEvent) {
     // Prevent the click event from propagating to the container

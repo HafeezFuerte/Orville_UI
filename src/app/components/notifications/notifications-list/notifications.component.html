@@ -24,7 +24,7 @@
         [class.is-active]="activeType === 'all'"
         (click)="setType('all')">
         <span class="nt-type__label">All</span>
-        <span class="nt-type__count" *ngIf="rows.length > 0">{{ rows.length }}</span>
+        <span class="nt-type__count" *ngIf="rows.length > 0">{{ typeCount('all')}}</span>
       </button>
 
         <button
@@ -34,7 +34,7 @@
           [class.is-active]="activeType === type.label"
           (click)="setType(type.label)">
           <span class="nt-type__label">{{ type.label }}</span>
-          <span class="nt-type__count" *ngIf="type.count > 0">{{ type.count }}</span>
+          <span class="nt-type__count">{{ type.count }}</span>
         </button>
       </nav>
     </aside>
@@ -43,13 +43,22 @@
       <article
         class="nt-card"
         *ngFor="let item of filteredRows"
-        [class.is-unread]="item.unread"
-        (click)="markOneRead(item)">
+        [class.is-unread]="item.is_read">
         <div class="nt-card__main">
           <h5 class="nt-card__title">{{ item.description }}</h5>
           <p class="nt-card__body">{{ item.message }}</p>
         </div>
-        <span class="nt-card__time">{{ item.format_time }}</span>
+        
+        <div class="ov-notify-item__meta">
+          <span class="ov-notify-item__time">{{ item.format_time }}</span>
+          <button *ngIf="!item.is_read"
+            type="button"
+            class="ov-notify-item__close"
+            aria-label="Dismiss notification"
+            (click)="markOneRead(item)">
+            <i class="ti ti-x"></i>
+          </button>
+        </div>
       </article>
 
       <div class="nt-empty" *ngIf="filteredRows.length === 0">

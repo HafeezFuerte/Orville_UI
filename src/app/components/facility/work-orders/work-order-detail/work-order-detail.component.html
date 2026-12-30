@@ -1136,26 +1136,14 @@ class="mt-4"
                 <div class="wo-v3-details-field">
                   <span class="wo-v3-details-field__label">IR Creation Time</span>
                   <span class="wo-v3-details-field__value is-empty">{{ir_details?.requested_date | date:'MM-dd-yyyy hh:mm a'}}</span>
-                </div>
+                </div> 
                 <div class="wo-v3-details-field">
-                  <span class="wo-v3-details-field__label">FM Coordinator Approved Time</span>
-                  <span class="wo-v3-details-field__value is-empty">—</span>
-                </div>
-                <div class="wo-v3-details-field">
-                  <span class="wo-v3-details-field__label">FM Approved Time</span>
-                  <span class="wo-v3-details-field__value is-empty">—</span>
-                </div>
-                <div class="wo-v3-details-field">
-                  <span class="wo-v3-details-field__label">PM Approval Time</span>
-                  <span class="wo-v3-details-field__value is-empty">—</span>
-                </div>
-                <div class="wo-v3-details-field">
-                  <span class="wo-v3-details-field__label">IR Requred Time</span>
+                  <span class="wo-v3-details-field__label">IR Required Time</span>
                   <span class="wo-v3-details-field__value is-empty">{{ir_details?.required_date |  date:'MM-dd-yyyy  hh:mm a'}}</span>
                 </div>
                 <div class="wo-v3-details-field">
                   <span class="wo-v3-details-field__label">IR Issue Time</span>
-                  <span class="wo-v3-details-field__value is-empty">-</span>
+                  <span class="wo-v3-details-field__value is-empty">{{ir_details?.issued_date |  date:'MM-dd-yyyy  hh:mm a'}}</span>
                 </div>
                 <div class="wo-v3-details-field">
                   <span class="wo-v3-details-field__label">Sign &amp; Acknowledge Materials Received</span>
@@ -2221,22 +2209,22 @@ class="mt-4"
             <button type="button" class="wo-v3-plans-tabs__btn" *ngFor="let sub of plansSubTabs"
               [class.is-active]="plansSubTab === sub" (click)="setPlansSubTab(sub)">{{ sub }}</button>
           </div>
-          <div class="wo-v3-actuals__actions" (click)="$event.stopPropagation()">
-            <button type="button" class="wo-v3-btn wo-v3-btn--primary wo-v3-btn--sm" (click)="onPlansEmptyCta($event)">
-              + {{ plansEmptyCta }}
-            </button>
-            
-            <button type="button" class="wo-v3-btn wo-v3-btn--sm  wo-v3-btn--ghost" (click)="updatelineItems()">Update Line Items</button>
-       
-            <button type="button" class="wo-v3-btn wo-v3-btn--sm  wo-v3-btn--sm" (click)="showInventoryMenu = !showInventoryMenu">
+          <div class="wo-v3-actuals__actions">
+          <div class="wo-v3-plans__ir" (click)="$event.stopPropagation()">
+            <button type="button" class="wo-v3-btn wo-v3-btn--sm" (click)="showActualInventoryMenu = !showActualInventoryMenu">
               Inventory Request
               <img src="assets/images/work-order-detail/v3/chevron-down.svg" alt="" width="14" height="14" />
             </button>
-            <div class="wo-v3-plans__ir-menu" *ngIf="showInventoryMenu">
-              <button type="button" (click)="onInventoryMenu('select', $event, 'Plans')">Select Item Types</button>
-              <button type="button" (click)="onInventoryMenu('create', $event, 'Plans')">Create Inventory Request</button>
+            <div class="wo-v3-plans__ir-menu" *ngIf="showActualInventoryMenu">
+              <button type="button" (click)="onInventoryMenu('select', $event, 'Actuals')">Select Item Types</button>
+              <button type="button" (click)="onInventoryMenu('create', $event, 'Actuals')">Create Inventory Request</button>
             </div>
           </div>
+          <button type="button" class="wo-v3-btn wo-v3-btn--primary wo-v3-btn--sm" (click)="onPlansEmptyCta($event)">
+            + {{ plansEmptyCta }}
+          </button> 
+          <button type="button" class="wo-v3-btn wo-v3-btn--sm  wo-v3-btn--ghost" (click)="updatelineItems()">Update Line Items</button>
+      </div>
         </div>
         <div class="wo-v3-plans__divider"></div>
 

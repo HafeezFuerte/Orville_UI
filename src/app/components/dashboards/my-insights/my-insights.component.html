@@ -194,11 +194,11 @@
       </div>
 
       <div class="orville-tabs">
-        <button type="button" class="orville-tabs__btn is-active">All</button>
-        <button type="button" class="orville-tabs__btn">Tenants</button>
-        <button type="button" class="orville-tabs__btn">Landlords</button>
-        <button type="button" class="orville-tabs__btn">Vendors</button>
-        <button type="button" class="orville-tabs__btn">Support</button>
+        <button type="button" class="orville-tabs__btn" [class.is-active]="selectedContactTab.tab_name === 'All'"  (click)="setContactTab('All')">All</button>
+        <button type="button" [class.is-active]="selectedContactTab.tab_name === 'tenants'" class="orville-tabs__btn" (click)="setContactTab('tenants')">Tenants</button>
+        <button type="button" class="orville-tabs__btn"  [class.is-active]="selectedContactTab.tab_name === 'landlords'" (click)="setContactTab('landlords')">Landlords</button>
+        <button type="button" class="orville-tabs__btn"  [class.is-active]="selectedContactTab.tab_name === 'vendors'" (click)="setContactTab('vendors')">Vendors</button>
+        <button type="button" class="orville-tabs__btn" [class.is-active]="selectedContactTab.tab_name === 'users'" (click)="setContactTab('users')">Support</button>
       </div>
 
       <div class="orville-contact-body">
@@ -219,7 +219,7 @@
             </div>
             <div>
               <p class="orville-contact-tile__label">Active</p>
-              <p class="orville-contact-tile__val">5,164</p>
+              <p class="orville-contact-tile__val">{{selectedContactTab.active}}</p>
             </div>
           </div>
           <div class="orville-contact-tile">
@@ -228,7 +228,7 @@
             </div>
             <div>
               <p class="orville-contact-tile__label">Inactive</p>
-              <p class="orville-contact-tile__val">3</p>
+              <p class="orville-contact-tile__val">{{selectedContactTab.in_active}}</p>
             </div>
           </div>
         </div>
@@ -269,10 +269,10 @@
     <article class="orville-hl">
       <div>
         <div class="orville-hl__value-row">
-          <span class="orville-hl__value">24,106</span>
+          <span class="orville-hl__value">{{ highlightMetrics.leases.count }}</span>
           <span class="orville-hl__unit">Total current</span>
         </div>
-        <h4 class="orville-hl__name">23,489 last year</h4>
+        <h4 class="orville-hl__name">{{ highlightMetrics.leases.last_year_count }} last year</h4>
         <p class="orville-hl__sub">New leases per month (calendar year)</p>
       </div>
       <div class="orville-hl__chart">
@@ -287,10 +287,10 @@
     <article class="orville-hl">
       <div>
         <div class="orville-hl__value-row">
-          <span class="orville-hl__value">2,330</span>
+          <span class="orville-hl__value">{{ highlightMetrics.leases.active_count }}</span>
           <span class="orville-hl__unit">Total Active</span>
         </div>
-        <h4 class="orville-hl__name">2,331 last year</h4>
+        <h4 class="orville-hl__name">{{ highlightMetrics.leases.active_last_year_count }} last year</h4>
         <p class="orville-hl__sub">Active leases per month (calendar year)</p>
       </div>
       <div class="orville-hl__chart orville-hl__chart--line">
@@ -305,15 +305,15 @@
     <article class="orville-hl">
       <div>
         <div class="orville-hl__value-row">
-          <span class="orville-hl__value">11,269</span>
+          <span class="orville-hl__value">{{ highlightMetrics.leases.completed_count }}</span>
           <span class="orville-hl__unit">Total Completed</span>
         </div>
-        <h4 class="orville-hl__name">21,178 last year</h4>
+        <h4 class="orville-hl__name">{{ highlightMetrics.leases.completed_last_year_count }} last year</h4>
         <p class="orville-hl__sub">Completed leases per month (calendar year)</p>
       </div>
       <div class="orville-hl__chart">
         <div class="orville-hl__bars orville-hl__bars--purple">
-          <div class="orville-hl__bar-track" *ngFor="let h of leaseYtdBars">
+          <div class="orville-hl__bar-track" *ngFor="let h of leaseCMdBars">
             <span class="orville-hl__bar-fill" [style.height.%]="h"></span>
           </div>
         </div>
@@ -323,15 +323,15 @@
     <article class="orville-hl">
       <div>
         <div class="orville-hl__value-row">
-          <span class="orville-hl__value">17,161</span>
+          <span class="orville-hl__value">{{ highlightMetrics.leases.renewed_leases }}</span>
           <span class="orville-hl__unit">Total Renewed</span>
         </div>
-        <h4 class="orville-hl__name">9,424 last year</h4>
+        <h4 class="orville-hl__name">{{ highlightMetrics.leases.renewed_last_year_leases }} last year</h4>
         <p class="orville-hl__sub">Renewed leases per month (calendar year)</p>
       </div>
       <div class="orville-hl__chart">
         <div class="orville-hl__bars orville-hl__bars--blue">
-          <div class="orville-hl__bar-track" *ngFor="let h of leaseYtdBars">
+          <div class="orville-hl__bar-track" *ngFor="let h of leaseRWdBars">
             <span class="orville-hl__bar-fill" [style.height.%]="h"></span>
           </div>
         </div>
@@ -341,10 +341,10 @@
     <article class="orville-hl">
       <div>
         <div class="orville-hl__value-row">
-          <span class="orville-hl__value">465</span>
+          <span class="orville-hl__value">{{ highlightMetrics.leases.draft_leases }}</span>
           <span class="orville-hl__unit">Total Draft</span>
         </div>
-        <h4 class="orville-hl__name">598 last year</h4>
+        <h4 class="orville-hl__name">{{ highlightMetrics.leases.draft_last_year_leases }} last year</h4>
         <p class="orville-hl__sub">Draft leases per month (calendar year)</p>
       </div>
       <div class="orville-hl__chart orville-hl__chart--line">
@@ -428,10 +428,10 @@
     <article class="orville-hl">
       <div>
         <div class="orville-hl__value-row">
-          <span class="orville-hl__value">91</span>
+          <span class="orville-hl__value">{{highlightMetrics.workorders.count}}</span>
           <span class="orville-hl__unit">Total Order</span>
         </div>
-        <h4 class="orville-hl__name">865 Last year</h4>
+        <h4 class="orville-hl__name">{{highlightMetrics.workorders.last_year_count}} Last year</h4>
         <p class="orville-hl__sub">Created during the current year</p>
       </div>
       <div class="orville-hl__chart">
@@ -443,7 +443,7 @@
     <article class="orville-hl">
       <div>
         <div class="orville-hl__value-row">
-          <span class="orville-hl__value">20</span>
+          <span class="orville-hl__value">{{highlightMetrics.workorders.open_count}}</span>
           <span class="orville-hl__unit">New Order</span>
         </div>
         <p class="orville-hl__sub mt-2">Created during the current year</p>
@@ -457,10 +457,10 @@
     <article class="orville-hl">
       <div>
         <div class="orville-hl__value-row">
-          <span class="orville-hl__value">87</span>
+          <span class="orville-hl__value">{{highlightMetrics.workorders.completed_count}}</span>
           <span class="orville-hl__unit">Total Resolved</span>
         </div>
-        <h4 class="orville-hl__name">845 last year</h4>
+        <h4 class="orville-hl__name">{{highlightMetrics.workorders.completed_last_year_count}} last year</h4>
         <p class="orville-hl__sub">Resolved during the current year</p>
       </div>
       <div class="orville-hl__chart">
@@ -487,8 +487,8 @@
       </div>
       <div class="orville-chip-legend">
         <span><i class="orville-chip-legend__dot" style="background:#5347CE"></i>Open</span>
-        <span><i class="orville-chip-legend__dot" style="background:#16CBC7"></i>Closed</span>
-        <span><i class="orville-chip-legend__dot" style="background:#FACC15"></i>Other</span>
+        <span><i class="orville-chip-legend__dot" style="background:#16CBC7"></i>Accepted</span> 
+        <span><i class="orville-chip-legend__dot" style="background:#FACC15"></i>Resolved</span> 
       </div>
     </article>
 
@@ -525,12 +525,8 @@
           [dataLabels]="workOrderDistOptions.dataLabels" [legend]="workOrderDistOptions.legend"></apx-chart>
       </div>
       <div class="orville-chip-legend orville-chip-legend--grid">
-        <span><i class="orville-chip-legend__dot" style="background:#1E40AF"></i>Electrical</span>
-        <span><i class="orville-chip-legend__dot" style="background:#2563EB"></i>Doors &amp; Locks</span>
-        <span><i class="orville-chip-legend__dot" style="background:#887CFD"></i>Plumbing</span>
-        <span><i class="orville-chip-legend__dot" style="background:#FACC15"></i>Air Conditioner</span>
-        <span><i class="orville-chip-legend__dot" style="background:#5347CE"></i>Cleaning Issues</span>
-        <span><i class="orville-chip-legend__dot" style="background:#16CBC7"></i>Joinery</span>
+        <span *ngFor="let item of DonutData.workorder_by_category"><i class="orville-chip-legend__dot" [style.background]="item.randomColor"></i>{{item.category}}</span>
+        
       </div>
     </article>
   </div>
