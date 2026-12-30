@@ -318,6 +318,7 @@ export class AddUnitComponent implements OnInit {
       estimatedStreetValue: detail.estimate_stree_value || 0,
       estimatedRevenueYear: detail.estimate_revenue_per_year || 0,
       estimatedOpexYear: detail.estimate_opex_per_year || 0,
+      tourCode:detail.tour_code ||'',
       automationPublishUnit: detail.is_published || false,
       automationFlag: detail.flag || '',
       automationDisableMaintenance: detail.disable_maintenance || false,
@@ -541,6 +542,7 @@ export class AddUnitComponent implements OnInit {
       total_washrooms: [0],
       total_balconies: [0],
       total_area_sqfeet: [''],
+      tourCode:[''],
       // Automation Section
       automationPublishUnit: [true],
       automationFlag: [false],
@@ -726,6 +728,7 @@ export class AddUnitComponent implements OnInit {
       estimate_opex_per_year: Number(form.estimatedOpexYear) || 0,
       management_fee_type: Number(form.feeType) || 0,
       management_fee: Number(form.purchaseValue) || 0,
+      tour_code:form.tourCode,
       landlord_codes: this.selectedLandlords.map(l => l.id).join(','),
       quickbooks_account_id: Number(form.quickbooksClass) || 0
     };

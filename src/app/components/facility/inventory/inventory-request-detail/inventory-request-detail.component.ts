@@ -114,7 +114,7 @@ export class InventoryRequestDetailComponent implements OnInit {
   showApproveModal = false;showDuplicateModal = false;
   showRejectModal = false;
   showLineModal = false;showIssueItemsModal = false;
-  selectedLine: LineItemRow | null = null;
+  selectedLine: any | null = null;
 
   duplicateComment = '';
   approveComment = '';
@@ -132,6 +132,7 @@ export class InventoryRequestDetailComponent implements OnInit {
   statusOptions:any =[];
 
    lineItems:any=[];
+   alllineItems:any=[];
   //   LineItemRow[] = [
   //   {
   //     itemId: 'ITM-LED-4060',
@@ -203,7 +204,7 @@ export class InventoryRequestDetailComponent implements OnInit {
         if (res.statusCode == 200 && res.objResult && res.objResult) {
           if (typeId == 127) {  
             this.request_dtls=res.objResult.request_dtls[0] || {}; 
-            this.lineItems=res.objResult.line_items || [];
+            this.lineItems =this.alllineItems=res.objResult.line_items || [];
              this.activityRows=res.objResult.activities || [];
              this.noteData=res.objResult.notes || [];
              this.approvalUser= res.objResult.approval_dtls[0] || {}
@@ -276,7 +277,11 @@ export class InventoryRequestDetailComponent implements OnInit {
       return "Duplicate";
     return this.statusOptions.find((o:any) => o.status === 'current')?.label ?? '';
   }
-
+  filterLineItem(filterType:string){
+    this.lineItems = this.alllineItems.filter((row:any) => {  
+      return (row.entity==filterType);
+    });
+  }
   get bannerTitle(): string {
     return `Status: ${this.statusLabel}`;
   }

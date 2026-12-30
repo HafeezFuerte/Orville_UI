@@ -126,7 +126,7 @@
       <div class="t-lease__progress-section">
         <div class="t-lease__progress-label-row">
           <span class="t-lease__progress-title">Lease progress</span>
-          <span class="t-lease__progress-count">Day {{ active_lease.currentDay }} of {{ active_lease.totalDays }}</span>
+          <span class="t-lease__progress-count" *ngIf="active_lease.totalDays>active_lease.currentDay">Day {{ active_lease.currentDay }} of {{ active_lease.totalDays }}</span>
         </div>
         <div class="t-lease__progress-track">
           <div class="t-lease__progress-bar" [style.width.%]="leaseProgressPercentage"></div>
@@ -182,7 +182,7 @@
       <div class="t-card__header">
         <div>
           <h2 class="t-card__title">Maintenance requests</h2>
-          <p class="t-card__sub">Track the status of your service requests</p>
+          <p class="t-card__sub">Track the 5 of {{maintenanceRequests.length}} recent  status of your service requests</p>
         </div>
         <a class="t-link t-link--gold" routerLink="/facility/tickets">View all</a>
       </div>
@@ -200,7 +200,7 @@
             </tr>
           </thead>
           <tbody>
-            <tr *ngFor="let req of maintenanceRequests">
+            <tr *ngFor="let req of maintenanceRequests.slice(0,5)">
               <td class="t-table__primary"><a href="facility/tickets/{{req.code}}">{{ req.code }}</a></td>
               <td class="t-table__primary">{{ req.title }}</td>
               <td class="t-table__muted">{{ req.created_date  | date:'MM-dd-yyyy'  }}</td>

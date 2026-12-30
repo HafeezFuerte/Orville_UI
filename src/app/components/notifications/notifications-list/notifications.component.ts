@@ -8,7 +8,10 @@ import {
   NOTIFICATION_TYPES,
   NotificationTypeId,
 } from '../notifications.data';
+import { AuthPayload } from '../../../components/common/store/login-auth-params/auth.models';
+import { CommonService } from '../../../services/common.service';
 import { Common_TabsService } from '../../portfolio/services/common_tabs.service';
+import { ToastrService } from 'ngx-toastr';
 
 @Component({
   selector: 'app-notifications',
@@ -21,12 +24,14 @@ export class NotificationsComponent {
   types :any=[]; 
   activeType: NotificationTypeId = 'all';
   rows: any=[];
-
-  
+  currentUser=this.commonservice.getCurrentUser(); 
   constructor( 
-    private commontabservice:Common_TabsService
+    private commontabservice:Common_TabsService,
+    private commonservice:CommonService,
+    private toastr:ToastrService
   ) {
-    this.loadLookup(105,1000,'','');
+     
+    this.loadLookup(105,1000,'',this.currentUser?.roleCode);
     
   }
 
@@ -40,12 +45,12 @@ export class NotificationsComponent {
       ? 'You have 1 unread notification'
       : `You have ${count} unread notifications`;
   }
-  loadLookup(typeId:number,filterId: number, targetProperty: string, nameField: string) {
+  loadLookup(typeId:number,filterId: number, filterText?: string, filterText1?: string) {
     this.commontabservice.getMasterByType({
       typeId: typeId,
       filterId: filterId,
-      filterText: '',
-      filterText1: ''
+      filterText: filterText,
+      filterText1: filterText1
     }).subscribe({
       next: (res: any) => {
         if (res.statusCode == 200 && res.objResult && res.objResult.table) {  
@@ -59,6 +64,7 @@ export class NotificationsComponent {
                     count: 0
                   };
                 } 
+                //if(!item.is_read)
                 acc[item.entity].count++;
             
                 return acc;
@@ -66,6 +72,13 @@ export class NotificationsComponent {
             ) ];
 
            // this.notificationCount= this.notifications.filter((n) => !n.is_read).length
+          }
+          else if (typeId==135)
+          {
+            this.toastr.success("Successfully marked as read");
+            setTimeout(() => {
+              this.loadLookup(105,1000,'',this.currentUser?.roleCode);
+            }, 2000);
           }
          
         }
@@ -96,11 +109,17 @@ export class NotificationsComponent {
 
   markAllAsRead(): void {
     this.rows = this.rows.map((row:any) => ({ ...row, is_read: false }));
+    let selected_codes='';
+    this.rows.map((row:any) => 
+      selected_codes += !row.is_read ? row.code + "," : ''
+  );
+  this.loadLookup(135,0,'',selected_codes);
   }
 
   markOneRead(item: any): void {
     this.rows = this.rows.map((row:any) =>
       row.code === item.code ? { ...row, is_read: false } : row
     );
+    this.loadLookup(135,0,'',item.code);
   }
 }

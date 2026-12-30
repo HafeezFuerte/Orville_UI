@@ -62,32 +62,7 @@ export class InventoryRequestsListComponent {
   showmastersMenu=false;
   masters :any= [];
 
-  kpis = [
-    {
-      label: 'web.inventory.requests.lblKpiAwaiting',
-      value: '4',
-      hint: 'web.inventory.requests.lblKpiAwaitingHint',
-      icon: 'assets/images/inventory-request/kpi-clock.svg'
-    },
-    {
-      label: 'web.inventory.requests.lblKpiApproved',
-      value: '3',
-      hint: 'web.inventory.requests.lblKpiApprovedHint',
-      icon: 'assets/images/inventory-request/kpi-approve.svg'
-    },
-    {
-      label: 'web.inventory.requests.lblKpiPartially',
-      value: '2',
-      hint: 'web.inventory.requests.lblKpiPartiallyHint',
-      icon: 'assets/images/inventory-request/kpi-alert.svg'
-    },
-    {
-      label: 'web.inventory.requests.lblKpiIssuedMonth',
-      value: '18',
-      hint: 'web.inventory.requests.lblKpiIssuedMonthHint',
-      icon: 'assets/images/inventory-request/kpi-package.svg'
-    }
-  ];
+  kpis :any= [];
 
   tabs: any=[];
   store_rooms: any=[];
@@ -294,7 +269,7 @@ export class InventoryRequestsListComponent {
         }
         else{
           this.masters=res.objResult || [];
-          this.tabs.push({"id":"All","name":"All"}); 
+          this.tabs.push({"id":"All","name":"All","cnt":this.totalReqLists}); 
           this.tabs.push(...this.masters.status); 
           this.kpis=this.masters.metrics || [];
           this.store_rooms.push({"code":"All Storerooms","name":"All Storerooms"});  
@@ -309,7 +284,9 @@ export class InventoryRequestsListComponent {
       }
     });
   }
-
+  get totalReqLists(): number {
+    return this.masters.status.reduce((sum:any, row:any) => sum + row.cnt, 0);
+  }
   onTabChange(tab: any) {
     this.activeTab = tab?.id;
     this.pageNo = 0;
